@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>積木體積與表面積</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Huninn&family=Chiron+GoRound+TC:wght@400;700&family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 教室裡的操作教具，清楚、明亮、給孩子看得懂
+   IDEA: 一桌真的積木，從上面看格子板、從旁邊看立體
+   PICTURE: 可旋轉的 3D 積木塔，面依方向上色
+   COLOUR and TYPE: 白底；積木三原色 紅(前後) 藍(左右) 黃(上下)；Noto Sans TC 粗體
+   LAYOUT: 寬螢幕 格子板｜3D｜數字；手機 3D→格子→數字 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13151b);--ink:light-dark(#1b1f2a,#eef0f5);--mute:light-dark(#5b6272,#a3a9b8);--panel:light-dark(#f2f3f6,#1d2029);--line:light-dark(#d9dce3,#323745);--red:#e5484d;--blue:#2f6fdf;--yel:#f2b705;--stage:light-dark(#eef3fb,#1a1f2b)}
+:root{--ff:"LXGW WenKai TC";--fs:1}html{font-size:calc(16px * var(--fs))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--ff),"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(3vw,16px) 6px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+h1{font-size:clamp(1.625rem,3.4vw,2.375rem);line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
+header p{margin:0;color:var(--mute);flex:1 1 260px}
+main{display:grid;grid-template-columns:290px minmax(0,1fr) 330px;gap:16px;padding:12px max(3vw,16px) 28px;max-width:1500px;margin:0 auto}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+h2{font-size:1.0625rem;margin:0 0 10px;font-weight:700;line-height:1.3}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.hrow h2{margin:0}
+.stagebox{background:var(--stage);border-radius:16px;padding:0;display:flex;flex-direction:column}
+.fig{position:relative;min-height:460px;flex:1;overflow:hidden;touch-action:none;cursor:grab}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrls{display:grid;gap:6px;padding:6px 10px 10px;width:100%}
+.ctrls button{min-height:40px;padding:3px 8px;font-size:0.9375rem}
+.r4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.r2.c3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.rs{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.zg{display:flex;align-items:center;gap:6px}.zg button{width:44px;padding:0}
+.cnt{position:absolute;top:8px;right:10px;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700;font-size:0.875rem;pointer-events:none}
+.hint{position:absolute;top:10px;left:12px;font-size:0.8125rem;color:var(--mute);pointer-events:none}
+button,select{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:4px 12px;cursor:pointer;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.on{background:light-dark(#eef1f6,#2a2f3b);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+#mDel.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:none}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.lbl{font-size:0.875rem;color:var(--mute);align-self:center}
+#zoomPct{min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+#layers{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}#layers button{min-width:44px}
+#layInfo{font-weight:700;color:var(--ink);margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0 4px;container-type:inline-size}
+.grid button{aspect-ratio:1;min-height:0;padding:0;border-radius:8px;font-weight:700;font-size:clamp(0.875rem,7cqi,1.25rem);border:2px solid var(--line);overflow:hidden}
+.front{text-align:center;font-size:0.8125rem;color:var(--mute);margin-bottom:4px}
+#clear.arm{background:var(--red);border-color:var(--red);color:#fff}
+.toast{min-height:22px;text-align:center;font-size:0.875rem;font-weight:700;color:var(--red);margin-bottom:6px}
+#chalList{display:grid;gap:6px;margin-top:4px}#chalList[hidden]{display:none}
+#chalList button{text-align:left;padding:8px 12px;line-height:1.4}
+.chal{background:var(--bg);border:3px solid var(--blue);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.chal h2{margin:0}.chal p{margin:6px 0}
+.ok{color:light-dark(#1a7f4b,#5fd39a);font-weight:700}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.big div{background:var(--bg);border-radius:12px;padding:10px 12px;container-type:inline-size;overflow:hidden}
+.big b{display:block;font-size:clamp(1.875rem,30cqi,2.875rem);line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+.big span{font-size:0.8125rem;color:var(--mute)}
+.f{background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:0.9375rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tip{background:#fff1c7;color:#5a3d00;border-radius:10px;padding:8px 10px;margin-top:8px;font-weight:700;overflow-wrap:anywhere}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.chip{border:0;border-radius:10px;padding:4px 8px;min-height:40px;color:#fff;font-weight:700;font-size:0.875rem;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.chip.y{color:#2a2000}.chip.hi{outline:3px solid var(--ink);outline-offset:2px}
+.eye{min-height:36px;padding:2px 10px;font-size:0.8125rem;display:inline-flex;align-items:center;gap:5px}
+.eye svg{width:18px;height:18px;flex:none}
+.note{font-size:0.875rem;color:var(--mute);margin:8px 0 0}
+.lab{font-size:0.875rem;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:0.9375rem;font-variant-numeric:tabular-nums}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{font-size:0.8125rem;color:var(--mute);font-weight:400}
+tr.load{cursor:pointer}
+.x{min-height:32px;padding:0 8px;font-size:0.8125rem}
+
+body.big3d .stage{position:fixed;inset:0;z-index:50;padding:10px;background:var(--bg);display:flex}
+body.big3d .stagebox{flex:1}
+body.proj .big b{font-size:clamp(2.5rem,38cqi,5rem)}
+body.proj .f,body.proj .tip{font-size:1.25rem}
+body.proj .chip{font-size:1.25rem;min-height:52px}
+body.proj .grid button{font-size:clamp(1.125rem,9cqi,1.75rem);border-width:3px}
+body.proj h2{font-size:1.375rem}body.proj table{font-size:1.1875rem}
+.net svg{width:100%;height:auto;display:block;background:var(--bg);border-radius:8px;padding:6px;max-height:340px}
+.bad{color:var(--red);font-weight:700}
+body.g4 .g5only{display:none!important}
+body:not(.g4) .g4only{display:none!important}
+body.g4 .acol{display:none}body.g4 .big{grid-template-columns:minmax(0,1fr)}body.g4 .r2{grid-template-columns:minmax(0,1fr)}
+.tag{display:inline-block;font-size:12px;font-weight:400;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:middle;white-space:nowrap;line-height:1.6}
+.kg{flex-basis:100%;background:var(--panel);border-radius:12px;padding:10px 12px;font-size:14px;position:relative;z-index:59}
+.kg[hidden]{display:none}
+.kg .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.kg .seg button{min-height:36px;height:auto;font-size:14px;padding:4px 12px}
+.kg table{font-size:13px}.kg td,.kg th{text-align:left;vertical-align:top;padding:5px 4px}
+.kg p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stage{grid-column:1/-1;order:-1}}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}.fig{min-height:290px}.ctrls button{font-size:0.875rem;padding:2px 6px}.ctrls,.r4,.r2,.zg,#layers{gap:5px}}
+/* ---- 大螢幕投影與平板 ---- */
+@media(min-width:1280px){
+ main{grid-template-columns:minmax(280px,22%) minmax(0,1fr) minmax(330px,27%);align-items:start;max-width:none}
+ .stage{position:sticky;top:12px}
+ .fig{flex:none;min-height:0;height:max(380px,calc(100vh - 262px))}}
+@media(min-width:1600px){html{font-size:calc(18px * var(--fs))}.ctrls button{min-height:46px}.grid{gap:6px}}
+@media(min-width:900px) and (max-width:1279px){
+ main{grid-template-columns:minmax(0,1.1fr) minmax(320px,1fr);grid-template-areas:"stage grid" "stage stats";align-items:start}
+ .stage{grid-area:stage;grid-column:auto;order:0;position:sticky;top:12px}
+ .gcard{grid-area:grid}.scard{grid-area:stats}
+ .fig{flex:none;min-height:0;height:max(340px,calc(100vh - 262px))}}
+@media(min-width:641px) and (max-width:899px){.fig{flex:none;min-height:0;height:max(380px,44vh)}}
+@media(pointer:coarse){button,select{min-height:48px}.ctrls button{min-height:44px}.grid button{font-size:clamp(16px,8cqi,26px)}}
+body.big3d .fig{flex:1;height:auto;min-height:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.fset{flex-basis:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;padding:2px 0;position:relative;z-index:60}
+.fset[hidden]{display:none}
+.fset .fl{color:var(--mute);font-size:13px;flex:none}
+.fset button{min-height:32px;height:32px;font-size:14px;border-width:1.5px;border-radius:8px;padding:0 8px;line-height:1}
+.dd{position:relative;flex:0 1 auto}
+.ddb{display:inline-flex;align-items:center;gap:6px;min-width:96px;justify-content:space-between}
+.ddb i{font-style:normal;font-size:10px;color:var(--mute)}
+.ddl{position:absolute;top:calc(100% + 4px);left:var(--ddx,0px);min-width:150px;max-height:172px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:4px;z-index:70}
+@media(max-width:899px){.ddl{position:static;flex-basis:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;max-height:none;box-shadow:0 2px 8px rgba(0,0,0,.08);min-width:0}}
+.ddl[hidden]{display:none}
+.fset .ddl button{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;height:30px;min-height:30px;font-size:14px;padding:0 8px;border-radius:6px;text-align:left}
+.fset .ddl button:hover,.fset .ddl button:focus-visible{background:var(--panel)}
+.ddl b{width:12px;font-size:11px;color:#1a7f4b;flex:none}
+.fz{display:inline-flex;align-items:center;gap:4px;flex:none}.fz button{width:32px;padding:0}
+#fsPct{min-width:40px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute)}
+.fr{width:32px;padding:0!important;flex:none}
+.hbtns{margin-left:auto;display:flex;gap:6px;align-self:center;flex-wrap:nowrap}.hbtns button{min-height:36px;padding:2px 12px;font-size:14px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+<h1>積木體積與表面積</h1>
+<p id="sub">點格子疊積木，轉一轉看看：體積數「積木」，表面積數「露出來的面」。</p>
+<span class="hbtns"><button id="kgBtn" aria-expanded="false">📘 課綱</button><button id="fontBtn" aria-expanded="false">Aa 字體</button><button id="proj" aria-pressed="false">投影放大：關</button></span>
+<div class="kg" id="kg" hidden role="region" aria-label="十二年國教課綱對應">
+<b>教學年級</b>（依十二年國教數學領綱，切換後只顯示該年級學習內容）
+<div class="seg" role="group" aria-label="教學年級"><button data-g="g4">四年級：認識體積</button><button data-g="g5">五年級：體積與表面積</button></div>
+<div class="scroll"><table><thead><tr><th>學習內容</th><th>年級</th><th>網頁裡的功能</th></tr></thead><tbody>
+<tr><td>S-4-4 體積：具體操作中認識體積，認識 1 立方公分之正方體，計數正方體堆疊的體積</td><td>四年級</td><td>格子板疊積木、數體積、分層檢視</td></tr>
+<tr><td>N-4-12 體積與「立方公分」</td><td>四年級</td><td>每個積木＝1 立方公分</td></tr>
+<tr><td>S-5-5 正方體和長方體：計算體積與表面積，體積公式</td><td>五年級</td><td>表面積、六個方向的面、長×寬×高、展開圖、點面計數</td></tr>
+<tr><td>N-5-14 體積：「立方公尺」，簡單實測、量感、估測與計算</td><td>五年級</td><td>積木邊長、公分／公尺換算</td></tr>
+</tbody></table></div>
+<p>學習表現：n-II-9（四年級認識體積）、n-III-11、s-III-4（五年級）。</p>
+</div>
+<div class="fset" id="fset" hidden role="group" aria-label="字體設定">
+<span class="fl">字體</span>
+<div class="dd"><button id="ddBtn" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span id="ddName">霞鶩文楷</span><i aria-hidden="true">▾</i></button></div>
+<span class="fl">大小</span>
+<span class="fz"><button id="fsDown" aria-label="字變小">－</button><span id="fsPct">100%</span><button id="fsUp" aria-label="字變大">＋</button></span>
+<button id="fsReset" class="fr" aria-label="恢復預設字體與大小" title="恢復預設">↺</button>
+<div id="ddList" class="ddl" role="listbox" aria-label="選擇字體" hidden></div>
+</div>
+</header>
+<main>
+<section class="card gcard" aria-label="積木格子板">
+<h2>① 從上面往下看的格子板<span class="tag">S-4-4</span></h2>
+<div class="row">
+<button id="mAdd" class="on">＋ 疊上</button>
+<button id="mDel">－ 拿走</button>
+<button id="undo">復原</button>
+<button id="clear">清空</button>
+</div>
+<div id="chal" class="chal" hidden aria-live="polite"></div>
+<div class="grid" id="grid"></div>
+<div class="front">▼ 前面（學生這一邊）</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<h2>快速範例</h2>
+<div class="row" id="presets"></div>
+<div class="row"><button id="chalBtn" aria-expanded="false">🏆 挑戰題</button></div>
+<div id="chalList" hidden></div>
+</section>
+
+<section class="stage" aria-label="立體圖">
+<div class="stagebox">
+<div class="fig" id="fig"><canvas id="cv"></canvas><div class="hint" id="hint">拖曳可旋轉 · 兩指或滾輪可放大</div><div class="cnt" id="countTxt" hidden aria-live="polite"></div></div>
+<div class="ctrls">
+<div class="r4" role="group" aria-label="視角">
+<button data-v="iso" class="on">立體</button><button data-v="top">上面看</button><button data-v="front">前面看</button><button data-v="right">右面看</button>
+</div>
+<div class="r2" id="r2">
+<button id="color" class="on" aria-pressed="true"><span>面依方向上色：開</span></button>
+<button id="countBtn" class="g5only" aria-pressed="false">👆 點面計數：關</button>
+<button id="countReset" hidden>重數</button>
+</div>
+<div class="rs">
+<span class="zg" role="group" aria-label="縮放"><button id="zOut" aria-label="縮小">－</button><span id="zoomPct" class="lbl">100%</span><button id="zIn" aria-label="放大">＋</button></span>
+<button id="big">⛶ 大畫面</button>
+</div>
+<div class="rs">
+<span class="lbl">分層檢視<span id="layInfo"></span></span>
+<span id="layers" role="group" aria-label="分層"></span>
+</div>
+</div>
+</div>
+</section>
+
+<section class="card scard" aria-label="計算結果">
+<div class="hrow"><h2>② 算一算<span class="tag" id="calcTag">N-5-14・S-5-5</span></h2><button class="eye" id="eyeCalc" aria-pressed="true"></button></div>
+<div class="big">
+<div><span id="volLab">體積（幾個積木）</span><b id="vol">0</b></div>
+<div class="g5only"><span>表面積（幾個面）</span><b id="area">0</b></div>
+</div>
+<div class="f g4only">每個積木都是邊長 1 公分的正方體，體積是 <b>1 立方公分</b>。數一數有幾個積木，就是幾立方公分。</div>
+<div class="lab g5only"><label for="edge">每個積木邊長</label>
+<select id="edge"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select>
+<select id="unit" aria-label="單位"><option>公分</option><option>公尺</option></select></div>
+<div id="calcBody"></div>
+<div class="chips g5only" id="chips"></div>
+<div class="g5only"><h2 style="margin-top:16px"><span id="netNo">④</span> 展開圖<span class="tag">S-5-5</span></h2>
+<div class="net" id="net"></div></div>
+<h2 style="margin-top:16px"><span id="cmpNo">⑤</span> 比一比</h2>
+<div class="row"><button id="save">記錄這個作品</button></div>
+<table><thead><tr><th>作品</th><th>體積</th><th class="acol">表面積</th><th></th></tr></thead><tbody id="rec"></tbody></table>
+<p class="note" id="cmpNote"></p>
+</section>
+</main>
+
+<script>
+{
+const N=6,MAXH=6;
+const COL={top:'#f2b705',side:'#2f6fdf',front:'#e5484d',plain:'#f08a24'};
+let h=Array.from({length:N},()=>Array(N).fill(0));
+let mode='add',hist=[],byDir=true,yaw=35*Math.PI/180,pitch=32*Math.PI/180,records=[],nextId=1;
+let counting=false,counted=new Set(),lastVis=[],moved=false,downAt=null,zoom=1,chalStart='',layer=0,hiD=null,showCalc=true,opened=new Set(),proj=false,chal=null,hits={min:false,max:false},drag=null,armT=null,toastT=null;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),fig=$('fig'),grid=$('grid');
+const fmt=n=>n.toLocaleString('zh-TW');
+const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.4-1.1"/></svg>';
+
+const PRESETS=[
+ ['正方體 2×2×2',[[2,2,2],[2,3,2],[3,2,2],[3,3,2]]],
+ ['長方體 3×2×2',[[1,2,2],[1,3,2],[2,2,2],[2,3,2],[3,2,2],[3,3,2]]],
+ ['彎彎一排 8 個',[[3,0,1],[3,1,1],[3,2,1],[3,3,1],[3,4,1],[3,5,1],[2,5,1],[1,5,1]]],
+ ['L 形',[[1,2,3],[2,2,1],[3,2,1],[3,3,1]]],
+ ['階梯',[[3,1,1],[3,2,2],[3,3,3],[3,4,4],[2,1,1],[2,2,2],[2,3,3],[2,4,4]]],
+ ['凹槽',[[2,1,2],[2,2,1],[2,3,2],[3,1,2],[3,2,1],[3,3,2]]]
+];
+const HM=list=>{const t=Array.from({length:N},()=>Array(N).fill(0));for(const[r,c,v]of list)t[r][c]=v;return t};
+let hintOn=false,prevCalc=null;
+let grade='g5';try{const g=localStorage.getItem('cubeGrade');if(g==='g4'||g==='g5')grade=g}catch(e){}
+const okLv=lv=>lv==='g4'||grade==='g5';
+const CHAL=[
+ {lv:'g5',hint:'表面積最小：讓積木靠得越緊越好，排成方方正正的長方體。表面積最大：讓積木一個接一個排成一長排，互相貼住的面越少，露出來的面就越多。',t:'表面積最小和最大',d:'用 6 個積木，疊出表面積「最小」和「最大」的形狀，分別記錄到「比一比」。',
+  check:F=>{if(F.vol===6){if(F.area===22)hits.min=true;if(F.area===26)hits.max=true}
+   const s=`最小：${hits.min?'<span class="ok">✓ 找到了</span>':'還在找'}　最大：${hits.max?'<span class="ok">✓ 找到了</span>':'還在找'}`;
+   return(F.vol===6?'積木剛好 6 個 ✓　':`現在用了 ${F.vol} 個積木，要剛好 6 個喔。<br>`)+s}},
+ {lv:'g5',hint:'想想看：8 個積木可以排成長、寬、高都一樣的正方體嗎？',t:'表面積 24 的形狀',d:'用 8 個積木，疊出表面積剛好是 24 的形狀。它是什麼形狀？',
+  check:F=>F.vol===8&&F.area===24?'<span class="ok">✓ 成功！8 個積木排成 2×2×2 的正方體，表面積最小。</span>':`現在用了 ${F.vol} 個積木${F.vol===8?'，表面積還不是 24，再試試看！':'，要剛好 8 個喔。'}`},
+ {lv:'g4',hint:'可以排成一長排、排成兩層，或疊成像樓梯的形狀。每次都數數看用了幾個積木。',t:'形狀不同，體積一樣嗎？',d:'用 8 個 1 立方公分的積木，疊出 2 種不一樣的形狀，分別記錄到「比一比」。它們的體積一樣嗎？',
+  check:F=>F.vol===8?'<span class="ok">✓ 用了 8 個積木！</span>記錄下來，再換一種疊法比比看。':`現在用了 ${F.vol} 個積木，要剛好 8 個喔。`},
+ {lv:'g4',hint:'先在格子板上排出一層：3 格長、2 格寬，再在每一格上面多疊 1 個。',t:'疊一個長方體',d:'疊一個長 3、寬 2、高 2 的長方體。數數看，它的體積是幾立方公分？',
+  check:F=>{const b=cuboid();const ok=b&&b.ht===2&&((b.l===3&&b.w===2)||(b.l===2&&b.w===3));
+   return ok?'<span class="ok">✓ 是長 3、寬 2、高 2 的長方體！</span>一層有幾個？疊了幾層？一共是幾立方公分？':b?`這是長方體，但大小還不對（現在是 ${b.l}×${b.w}×${b.ht}）。`:'還不是長方體喔，每一格要一樣高、排成長方形。'}}
+];
+
+// ---------- grid board ----------
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;push();h=h.map(r=>r.map(()=>0));for(const[r,c,v]of PRESETS[b.dataset.p][1])h[r][c]=v;update()};
+function push(){hist.push(h.map(r=>r.slice()));if(hist.length>80)hist.shift()}
+function toast(m){$('toast').textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',2600)}
+function setMode(m){mode=m;$('mAdd').classList.toggle('on',m==='add');$('mDel').classList.toggle('on',m==='del')}
+$('mAdd').onclick=()=>setMode('add');$('mDel').onclick=()=>setMode('del');
+$('undo').onclick=()=>{if(hist.length){h=hist.pop();update()}else toast('沒有可以復原的步驟了')};
+$('clear').onclick=()=>{const b=$('clear');
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='再按一次清空';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='清空'},3000);return}
+ clearTimeout(armT);b.classList.remove('arm');b.textContent='清空';push();h=h.map(r=>r.map(()=>0));update();toast('已清空，按「↶ 復原」可以救回來')};
+grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.r,c=+b.dataset.c;
+ if(mode==='add'){if(h[r][c]>=MAXH){toast('這一格已經 6 層，最高只能疊 6 層喔！');return}push();h[r][c]++}
+ else{if(!h[r][c])return;push();h[r][c]--}update()});
+grid.addEventListener('contextmenu',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const r=+b.dataset.r,c=+b.dataset.c;if(h[r][c]>0){push();h[r][c]--;update()}});
+function renderGrid(){let s='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=h[r][c],a=v?0.25+0.75*v/MAXH:0;
+ s+=`<button data-r="${r}" data-c="${c}" aria-label="第${r+1}排第${c+1}格，疊了${v}個" style="background:${v?`rgba(242,183,5,${a})`:'var(--bg)'};${v?'border-color:#c99400':''}">${v||''}</button>`}grid.innerHTML=s}
+
+// ---------- faces ----------
+const DIRS=[['上',0,0,1,'top'],['下',0,0,-1,'top'],['前',0,1,0,'front'],['後',0,-1,0,'front'],['右',1,0,0,'side'],['左',-1,0,0,'side']];
+const H=(x,y)=>(x<0||y<0||x>=N||y>=N)?0:h[y][x];
+function cubeFaces(x,y,z,iso){const out=[];for(const[d,dx,dy,dz,k]of DIRS){let open;
+ if(dz===1)open=iso||z===h[y][x]-1;else if(dz===-1)open=iso||z===0;else open=H(x+dx,y+dy)<=z;
+ if(open)out.push({x,y,z,dx,dy,dz,k,d})}return out}
+function faces(){const list=[],cnt={上:0,下:0,前:0,後:0,右:0,左:0},per=Array(MAXH).fill(0);let vol=0;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let z=0;z<h[y][x];z++){vol++;per[z]++;for(const f of cubeFaces(x,y,z,false)){cnt[f.d]++;list.push(f)}}
+ let vt=0,vf=0,vr=0;for(let i=0;i<N;i++){vf+=Math.max(...h.map(r=>r[i]));vr+=Math.max(...h[i]);for(let j=0;j<N;j++)if(h[j][i])vt++}
+ return{list,cnt,vol,per,area:list.length,vt,vf,vr,vsum:vt+vf+vr,maxH:Math.max(...h.flat())}}
+function quad(f){const{x,y,z,dx,dy,dz}=f;
+ if(dz)return[[x,y,z+(dz>0)],[x+1,y,z+(dz>0)],[x+1,y+1,z+(dz>0)],[x,y+1,z+(dz>0)]];
+ if(dy){const Y=y+(dy>0);return[[x,Y,z],[x+1,Y,z],[x+1,Y,z+1],[x,Y,z+1]]}
+ const X=x+(dx>0);return[[X,y,z],[X,y+1,z],[X,y+1,z+1],[X,y,z+1]]}
+function shade(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>Math.round(Math.min(255,v*k));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+
+// ---------- 3D ----------
+function draw(F){
+ const dpr=window.devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;if(!W)return;
+ cv.width=W*dpr;cv.height=Hh*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
+ const ink=getComputedStyle(document.body).color;
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const Hm=Math.max(3,F.maxH),Rh=Math.SQRT2*(N/2+.9);
+ const vert=Rh*Math.abs(sp)+Hm/2*Math.abs(cp)+.4;
+ const s=Math.min(W/(2*Rh),(Hh-20)/(2*vert))*.96*zoom,ox=W/2,oy=Hh/2+8;
+ const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+ const FL=dark?'rgba(255,255,255,.06)':'rgba(255,255,255,.85)',GL=dark?'rgba(238,240,245,.3)':'rgba(27,31,42,.3)',LB=dark?'rgba(238,240,245,.75)':'rgba(27,31,42,.7)';
+ const P=(x,y,z)=>{const X=x-N/2,Y=y-N/2,Z=z-Hm/2;const xr=X*cy-Y*sy,yr=X*sy+Y*cy;return[ox+xr*s,oy-(Z*cp-yr*sp)*s,yr*cp+Z*sp]};
+ const path=q=>{g.beginPath();g.moveTo(q[0][0],q[0][1]);for(const v of q.slice(1))g.lineTo(v[0],v[1]);g.closePath()};
+ g.lineWidth=proj?2:1;g.strokeStyle=ink;g.globalAlpha=proj?.5:.18;
+ for(let i=0;i<=N;i++){let a=P(i,0,0),b=P(i,N,0);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();a=P(0,i,0);b=P(N,i,0);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+ g.globalAlpha=proj?.95:.55;g.fillStyle=ink;g.font=cf(700,Math.max(proj?22:15,s*(proj?.42:.32)));g.textAlign='center';g.textBaseline='middle';
+ const c0=P(N/2,N/2,0);for(const[t,x,y]of[['前',N/2,N+.6],['右',N+.6,N/2],['後',N/2,-.6],['左',-.6,N/2]]){const p=P(x,y,0);if(Math.hypot(p[0]-c0[0],p[1]-c0[1])>s*2)g.fillText(t,p[0],p[1])}
+ g.globalAlpha=1;
+ // faces to draw
+ let items;
+ if(layer){const z=layer-1;items=F.list.filter(f=>f.z!==z).map(f=>({f,ghost:true}));
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(h[y][x]>z)for(const f of cubeFaces(x,y,z,true))items.push({f,ghost:false})}
+ else items=F.list.map(f=>({f,ghost:false}));
+ const L=[.35,.55,.9],Ln=Math.hypot(...L);
+ const vis=items.filter(({f})=>(f.dx*sy+f.dy*cy)*cp+f.dz*sp>1e-6).map(o=>{const q=quad(o.f).map(v=>P(...v));return{...o,q,d:q.reduce((a,v)=>a+v[2],0)/4}}).sort((a,b)=>a.d-b.d);
+ const lw=Math.max(1.2,s/30)*(proj?2:1);g.lineJoin='round';
+ for(const{f,q,ghost}of vis){const lit=.72+.33*Math.max(0,(f.dx*L[0]+f.dy*L[1]+f.dz*L[2])/Ln);
+  const dim=hiD&&f.d!==hiD;path(q);
+  if(ghost){g.globalAlpha=.07;g.fillStyle=byDir?COL[f.k]:COL.plain;g.fill();g.globalAlpha=.35;g.setLineDash([4,4]);g.lineWidth=lw*.8;g.strokeStyle=ink;g.stroke();g.setLineDash([]);g.globalAlpha=1;continue}
+  g.globalAlpha=dim?.22:1;g.fillStyle=shade(byDir?COL[f.k]:COL.plain,lit);g.fill();
+  g.lineWidth=(hiD&&!dim)?lw*1.8:lw;g.strokeStyle='rgba(20,20,30,.8)';g.stroke();g.globalAlpha=1;
+  if(counting&&counted.has(fkey(f))){path(q);g.fillStyle='rgba(255,255,255,.6)';g.fill();const cx=q.reduce((a,v)=>a+v[0],0)/4,cyy=q.reduce((a,v)=>a+v[1],0)/4;
+   g.fillStyle='#17703f';g.font=cf(900,Math.max(12,s*.55));g.textAlign='center';g.textBaseline='middle';g.fillText('✓',cx,cyy)}}
+ lastVis=vis.filter(o=>!o.ghost);
+ if(!F.vol){g.fillStyle=ink;g.globalAlpha=.6;g.font=cf(700,proj?22:16);g.fillText('在格子板點一下，放上第一個積木',W/2,30);g.globalAlpha=1}
+}
+
+
+// ---------- update ----------
+const fkey=f=>`${f.x},${f.y},${f.z},${f.dx},${f.dy},${f.dz}`;
+function cuboid(){const c=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(h[y][x])c.push([x,y,h[y][x]]);if(!c.length)return null;
+ const xs=c.map(v=>v[0]),ys=c.map(v=>v[1]),l=Math.max(...xs)-Math.min(...xs)+1,w=Math.max(...ys)-Math.min(...ys)+1,ht=c[0][2];
+ return c.length===l*w&&c.every(v=>v[2]===ht)?{l,w,ht}:null}
+function renderNet(A){const b=cuboid();if(!b){$('net').innerHTML='<p class="note">疊成長方體或正方體（例如按「長方體 3×2×2」），就會出現展開圖。</p>';return}
+ const{l,w,ht}=b,W=2*ht+2*l,H=w+2*ht,F=[['上',ht,ht,l,w,COL.top],['後',ht,0,l,ht,COL.front],['前',ht,ht+w,l,ht,COL.front],['左',0,ht,ht,w,COL.side],['右',ht+l,ht,ht,w,COL.side],['下',2*ht+l,ht,l,w,COL.top]];
+ let g='';for(const[n,x,y,a,c,col]of F){for(let i=0;i<a;i++)for(let j=0;j<c;j++)g+=`<rect x="${x+i}" y="${y+j}" width="1" height="1" fill="${col}" stroke="rgba(20,20,30,.75)" stroke-width="${proj?.07:.04}"/>`;
+  const fs=Math.min(.55,Math.min(a,c)*.42);g+=`<text x="${x+a/2}" y="${y+c/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" font-weight="900" fill="${col===COL.top?'#2a2000':'#fff'}">${n}${showCalc&&Math.min(a,c)>1?` ${a}×${c}`:''}</text>`}
+ $('net').innerHTML=`<svg viewBox="-.1 -.1 ${W+.2} ${H+.2}" role="img" aria-label="長方體展開圖">${g}</svg>`+(showCalc?`<div class="f">上下 ${l}×${w}×2 ＋ 前後 ${l}×${ht}×2 ＋ 左右 ${w}×${ht}×2 ＝ <b>${A}</b> 面</div>`:'')}
+const CC={上:['#f2b705','y'],下:['#f2b705','y'],前:['#e5484d',''],後:['#e5484d',''],左:['#2f6fdf',''],右:['#2f6fdf','']};
+function eye(btn,on){btn.innerHTML=(on?EYE_ON:EYE_OFF)+(on?'隱藏答案':'顯示答案');btn.setAttribute('aria-pressed',on)}
+function update(){
+ renderGrid();const F=faces(),g4=grade==='g4',a=g4?1:+$('edge').value,un=g4?'公分':$('unit').value,A=F.area;
+ $('volLab').textContent=g4?'體積（幾立方公分）':'體積（幾個積木）';
+ $('vol').textContent=showCalc?F.vol:'?';$('area').textContent=showCalc?A:'?';
+ let body='';
+ if(showCalc){
+  if(g4)body+=`<div class="f"><b>體積</b>：${F.vol} 個 1 立方公分 ＝ <b>${F.vol}</b> 立方公分</div>`;
+  else{body+=`<div class="f"><b>體積</b> = ${F.vol} 個 × (${a}×${a}×${a}) = <b>${fmt(F.vol*a**3)}</b> 立方${un}</div>`;
+   if(un==='公尺'&&F.vol)body+=`<div class="f">${fmt(F.vol*a**3)} 立方公尺 ＝ <b>${fmt(F.vol*a**3*1000000)}</b> 立方公分<br><span class="lbl">1 立方公尺 ＝ 100×100×100 ＝ 1,000,000 立方公分</span></div>`;
+   body+=`<div class="f"><b>表面積</b> = ${A} 面 × (${a}×${a}) = <b>${fmt(A*a*a)}</b> 平方${un}</div>`}
+  const pl=F.per.map((n,i)=>n?`第${i+1}層 ${n}`:'').filter(Boolean);
+  if(pl.length>1)body+=`<div class="f">分層算體積：${pl.join(' ＋ ')} ＝ <b>${F.vol}</b> ${g4?'立方公分':'個'}</div>`;
+  const cells=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(h[y][x])cells.push([x,y,h[y][x]]);
+  if(cells.length){const xs=cells.map(c=>c[0]),ys=cells.map(c=>c[1]),l=Math.max(...xs)-Math.min(...xs)+1,w=Math.max(...ys)-Math.min(...ys)+1,ht=cells[0][2];
+   if(cells.length===l*w&&cells.every(c=>c[2]===ht)&&g4)body+=`<div class="f">這是長方體！一層有 ${l}×${w}＝${l*w} 個，疊了 ${ht} 層，一共 <b>${F.vol}</b> 立方公分。</div>`;
+   else if(cells.length===l*w&&cells.every(c=>c[2]===ht)){const L=l*a,Wd=w*a,Ht=ht*a;
+    body+=`<div class="f">這是長方體！長 ${L}、寬 ${Wd}、高 ${Ht}<br>長×寬×高 = ${fmt(L*Wd*Ht)}<br>2×(長×寬＋長×高＋寬×高) = ${fmt(2*(L*Wd+L*Ht+Wd*Ht))}</div>`}}
+  if(!g4&&F.vol&&A>2*F.vsum)body+=`<div class="tip">💡 發現凹槽！藏在裡面的面也要算進去喔！</div>`;
+ }else body='<div class="f lbl">答案藏起來了，先自己數數看！</div>';
+ $('calcBody').innerHTML=body;
+ $('chips').innerHTML=Object.entries(F.cnt).map(([k,v])=>`<button class="chip ${CC[k][1]}${hiD===k?' hi':''}" data-d="${k}" style="background:${CC[k][0]}" aria-label="${k}面"><span>${k}</span><span>${showCalc||opened.has(k)?v:'?'}</span></button>`).join('');
+ // layers
+ if(layer>F.maxH)layer=0;
+ $('layers').innerHTML=`<button data-l="0" class="${layer?'':'on'}">全部</button>`+Array.from({length:Math.max(1,F.maxH)},(_,i)=>`<button data-l="${i+1}" class="${layer===i+1?'on':''}" ${F.per[i]?'':'disabled'}>${i+1}</button>`).join('');
+ $('layInfo').textContent=layer?`第 ${layer} 層：${showCalc?F.per[layer-1]:'?'} 個`:'';
+ if(chal!==null){
+  $('chalNow').innerHTML=`你的作品：<b>${F.vol}</b> 個積木`+(CHAL[chal].lv==='g4'?'':`　表面積 <b>${showCalc?F.area:'?'}</b> 面`)}
+ if(chal!==null)$('chalStat').innerHTML=JSON.stringify(h)===chalStart?(CHAL[chal].lv==='g4'?'格子板已經清空，開始動手疊吧！體積要自己數數看喔。':'格子板已經清空，開始動手疊吧！表面積要自己數數看喔（可以打開「點面計數」幫忙）。'):CHAL[chal].check(F);
+ if(counting){const keys=new Set(F.list.map(fkey));for(const k of[...counted])if(!keys.has(k))counted.delete(k);const n=counted.size;
+  $('countTxt').innerHTML=n&&n===F.area?`<span class="ok">✓ 全部 ${F.area} 面都數到了！</span>`:`已數 ${n} 面${showCalc?`（共 ${F.area} 面）`:''}`}
+ renderNet(F.area);
+ draw(F);
+}
+$('edge').onchange=update;$('unit').onchange=update;
+$('color').onclick=()=>{byDir=!byDir;$('color').setAttribute('aria-pressed',byDir);$('color').classList.toggle('on',byDir);$('color').querySelector('span').textContent=`面依方向上色：${byDir?'開':'關'}`;update()};
+$('proj').onclick=()=>{proj=!proj;document.body.classList.toggle('proj',proj);$('proj').setAttribute('aria-pressed',proj);$('proj').classList.toggle('on',proj);$('proj').textContent=`投影放大：${proj?'開':'關'}`;update()};
+$('eyeCalc').onclick=()=>{showCalc=!showCalc;opened.clear();eye($('eyeCalc'),showCalc);update()};
+$('layers').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;layer=+b.dataset.l;update()};
+const DIRVIEW={上:'top',下:'bottom',前:'front',後:'back',右:'right',左:'left'};
+$('chips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;opened.add(d);
+ if(hiD===d){hiD=null;update();return}hiD=d;update();goView(DIRVIEW[d])};
+
+// ---------- challenges ----------
+function chalNo(i){return CHAL.map((c,k)=>k).filter(k=>okLv(CHAL[k].lv)).indexOf(i)+1}
+function renderChalList(){$('chalList').innerHTML=CHAL.map((c,i)=>okLv(c.lv)?`<button data-ch="${i}"><b>挑戰 ${chalNo(i)}：${c.t}</b><br>${c.d}</button>`:'').join('')}
+renderChalList();
+$('chalBtn').onclick=()=>{const l=$('chalList');l.hidden=!l.hidden;$('chalBtn').setAttribute('aria-expanded',!l.hidden)};
+$('chalList').onclick=e=>{const b=e.target.closest("[data-ch]");if(!b)return;chal=+b.dataset.ch;hits={min:false,max:false};push();h=h.map(r=>r.map(()=>0));if(prevCalc===null)prevCalc=showCalc;showCalc=false;opened.clear();eye($('eyeCalc'),false);chalStart=JSON.stringify(h);
+ const c=CHAL[chal];$('chal').hidden=false;$('chal').innerHTML=`<div class="hrow"><h2>🏆 挑戰 ${chalNo(chal)}：${c.t}</h2><button id="chalEnd">結束挑戰</button></div><p>${c.d}</p><p class="lbl" id="chalNow"></p><p id="chalStat"></p><button id="hintBtn" aria-expanded="false">💡 看提示</button><p id="hintBox" class="f" hidden>${c.hint}</p>`;
+ $('chalList').hidden=true;$('chalBtn').setAttribute('aria-expanded',false);update();$('chal').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('chal').addEventListener('click',e=>{if(e.target.id==='chalEnd'){chal=null;$('chal').hidden=true;if(prevCalc!==null){showCalc=prevCalc;prevCalc=null;eye($('eyeCalc'),showCalc);update()}}
+ else if(e.target.id==='hintBtn'){const hintOn=$('hintBox').hidden;$('hintBox').hidden=!hintOn;e.target.setAttribute('aria-expanded',hintOn);e.target.classList.toggle('on',hintOn);e.target.textContent=hintOn?'💡 收起提示':'💡 看提示'}});
+
+// ---------- records ----------
+function renderRec(){$('rec').innerHTML=records.map(r=>`<tr class="load" data-id="${r.id}"><td>作品 ${r.id}</td><td>${r.v}</td><td class="acol">${r.a}</td><td><button class="x" data-del="${r.id}" aria-label="刪除作品 ${r.id}">刪除</button></td></tr>`).join('')}
+$('save').onclick=()=>{const F=faces();if(!F.vol){toast('先疊一些積木再記錄喔');return}records.push({id:nextId++,v:F.vol,a:F.area,h:h.map(r=>r.slice())});renderRec()};
+$('rec').onclick=e=>{const d=e.target.closest('[data-del]');if(d){records=records.filter(r=>r.id!=d.dataset.del);renderRec();return}
+ const tr=e.target.closest('tr');if(!tr)return;const r=records.find(r=>r.id==tr.dataset.id);if(r){push();h=r.h.map(x=>x.slice());update()}};
+
+// ---------- camera ----------
+const VIEWS={iso:[35,32],top:[0,90],front:[0,0],right:[90,0],back:[180,0],left:[-90,0],bottom:[0,-90]};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let anim=0;
+function goView(v){document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ const[ty,tp]=VIEWS[v].map(d=>d*Math.PI/180),y0=yaw,p0=pitch;
+ const dy=((ty-y0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;const id=++anim;
+ if(reduce){yaw=ty;pitch=tp;draw(faces());return}
+ const t0=performance.now();const step=t=>{if(id!==anim)return;const k=Math.min(1,(t-t0)/600),e=1-(1-k)**3;yaw=y0+dy*e;pitch=p0+(tp-p0)*e;if(k===1){yaw=ty;pitch=tp}draw(faces());if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{hiD=null;update();goView(b.dataset.v)});
+// drag to rotate, pinch / wheel / buttons to zoom
+const ptr=new Map();let pinch=null;
+function setZoom(z){zoom=Math.max(.5,Math.min(3,z));$('zoomPct').textContent=Math.round(zoom*100)+'%';draw(faces())}
+$('zIn').onclick=()=>setZoom(zoom*1.25);$('zOut').onclick=()=>setZoom(zoom/1.25);
+$('zoomPct').ondblclick=()=>setZoom(1);
+fig.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
+fig.addEventListener('pointerdown',e=>{if(!ptr.size){moved=false;downAt=[e.clientX,e.clientY]}ptr.set(e.pointerId,[e.clientX,e.clientY]);fig.setPointerCapture(e.pointerId);anim++;
+ if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom};drag=null}else{drag=[e.clientX,e.clientY];fig.style.cursor='grabbing'}});
+fig.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()];setZoom(pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d);return}
+ if(!drag)return;if(!moved&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])<7)return;moved=true;yaw-=(e.clientX-drag[0])*.01;pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];
+ document.querySelectorAll('[data-v]').forEach(b=>b.classList.remove('on'));draw(faces())});
+const end=e=>{if(e.type==='pointerup'&&counting&&!moved&&!pinch&&ptr.size===1)tapCount(e);if(ptr.size>1)moved=true;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size){drag=null;fig.style.cursor=''}};
+fig.addEventListener('pointerup',end);fig.addEventListener('pointercancel',end);
+function setGrade(g,save){grade=g;document.body.classList.remove('g4','g5');document.body.classList.add(g);
+ document.querySelectorAll('[data-g]').forEach(b=>{b.classList.toggle('on',b.dataset.g===g);b.setAttribute('aria-pressed',b.dataset.g===g)});
+ $('kgBtn').textContent='📘 課綱：'+({g4:'四年級',g5:'五年級'})[g];
+ $('calcTag').textContent=g==='g4'?'N-4-12':'N-5-14・S-5-5';
+ $('sub').textContent=g==='g4'?'點格子疊積木，轉一轉看看：數一數有幾個 1 立方公分的積木，就是體積。':'點格子疊積木，轉一轉看看：體積數「積木」，表面積數「露出來的面」。';
+ $('netNo').textContent='③';$('cmpNo').textContent=g==='g5'?'④':'③';
+ $('cmpNote').textContent=g==='g4'?'用一樣多的積木疊出不同形狀，記錄下來比一比：體積會一樣嗎？點一列可以叫回作品。':'記錄幾個「積木數一樣」的作品，看看表面積會不會一樣？點一列可以叫回作品。點色塊會翻開數字、立體圖轉到那一面。';
+ if(save)try{localStorage.setItem('cubeGrade',g)}catch(e){}
+ if(chal!==null&&!okLv(CHAL[chal].lv)){chal=null;$('chal').hidden=true;if(prevCalc!==null){showCalc=prevCalc;prevCalc=null;eye($('eyeCalc'),showCalc)}}
+ if(g==='g4'&&counting)setCount(false);
+ if(g==='g4'){hiD=null}
+ renderChalList();update()}
+$('kgBtn').onclick=()=>{const p=$('kg');p.hidden=!p.hidden;$('kgBtn').setAttribute('aria-expanded',!p.hidden);$('kgBtn').classList.toggle('on',!p.hidden)};
+$('kg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)setGrade(b.dataset.g,true)});
+function setCount(on){counting=on;if(on){layer=0;hiD=null}$('countBtn').classList.toggle('on',on);$('countBtn').setAttribute('aria-pressed',on);$('countBtn').textContent=`👆 點面計數：${on?'開':'關'}`;$('countTxt').hidden=!on;$('countReset').hidden=!on;$('hint').hidden=on;$('hint').hidden=on;$('r2').classList.toggle('c3',on);update()}
+$('countBtn').onclick=()=>setCount(!counting);$('countReset').onclick=()=>{counted.clear();update()};
+function inPoly(px,py,q){let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const[xi,yi]=q[i],[xj,yj]=q[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)c=!c}return c}
+function tapCount(e){const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+ for(let i=lastVis.length-1;i>=0;i--)if(inPoly(px,py,lastVis[i].q)){const k=fkey(lastVis[i].f);counted.has(k)?counted.delete(k):counted.add(k);update();return}}
+function setBig(on){document.body.classList.toggle('big3d',on);$('big').textContent=on?'✕ 縮回':'⛶ 大畫面';$('big').classList.toggle('on',on)}
+$('big').onclick=()=>setBig(!document.body.classList.contains('big3d'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setBig(false)});
+
+eye($('eyeCalc'),true);
+for(const[r,c,v]of PRESETS[3][1])h[r][c]=v;
+// ---------- font settings ----------
+let fam='LXGW WenKai TC',fsc=1;
+const cf=(w,px)=>`${w} ${px*fsc}px "${fam}","Noto Sans TC",sans-serif`;
+function applyFont(save){document.documentElement.style.setProperty('--ff',`"${fam}"`);document.documentElement.style.setProperty('--fs',fsc);
+ $('ddName').textContent=FONTS.find(f=>f[0]===fam)?.[1]||fam;$('ddName').style.fontFamily=`"${fam}"`;renderDD();$('fsPct').textContent=Math.round(fsc*100)+'%';
+ if(save)try{localStorage.setItem('cubeFont',JSON.stringify({fam,fsc}))}catch(e){}
+ try{document.fonts.load(`16px "${fam}"`,'積木體積表面積').then(()=>update())}catch(e){}update()}
+try{const o=JSON.parse(localStorage.getItem('cubeFont')||'null');if(o){fam=o.fam||fam;fsc=o.fsc||1}}catch(e){}
+$('fontBtn').onclick=()=>{const p=$('fset');p.hidden=!p.hidden;if(p.hidden)openDD(false);$('fontBtn').setAttribute('aria-expanded',!p.hidden);$('fontBtn').classList.toggle('on',!p.hidden)};
+const FONTS=[['LXGW WenKai TC','霞鶩文楷'],['Noto Sans TC','思源黑體'],['Huninn','粉圓體'],['Chiron GoRound TC','昭源圓體'],['Noto Serif TC','思源宋體']];
+function renderDD(){$('ddList').innerHTML=FONTS.map(([v,n])=>`<button role="option" data-f="${v}" aria-selected="${v===fam}" style="font-family:'${v}','Noto Sans TC',sans-serif"><b>${v===fam?'✓':''}</b>${n}</button>`).join('')}
+function openDD(on){$('ddList').style.setProperty('--ddx',$('ddBtn').parentElement.offsetLeft+'px');$('ddList').hidden=!on;$('ddBtn').setAttribute('aria-expanded',on);if(on)($('ddList').querySelector('[aria-selected=true]')||$('ddList').firstChild).focus()}
+$('ddBtn').onclick=e=>{e.stopPropagation();openDD($('ddList').hidden)};
+$('ddList').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;fam=b.dataset.f;openDD(false);$('ddBtn').focus();applyFont(true)};
+$('ddList').addEventListener('keydown',e=>{const items=[...$('ddList').children],i=items.indexOf(document.activeElement);
+ if(e.key==='ArrowDown'){e.preventDefault();items[Math.min(items.length-1,i+1)].focus()}else if(e.key==='ArrowUp'){e.preventDefault();items[Math.max(0,i-1)].focus()}else if(e.key==='Escape'){openDD(false);$('ddBtn').focus()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.dd,#ddList'))openDD(false)});
+$('fsUp').onclick=()=>{fsc=Math.min(1.6,Math.round((fsc+.1)*10)/10);applyFont(true)};
+$('fsDown').onclick=()=>{fsc=Math.max(.8,Math.round((fsc-.1)*10)/10);applyFont(true)};
+$('fsReset').onclick=()=>{fam='LXGW WenKai TC';fsc=1;applyFont(true)};
+try{document.fonts.ready.then(()=>update())}catch(e){}
+const ro=new ResizeObserver(()=>update());ro.observe(fig);
+setGrade(grade,false);applyFont(false);
+}
+</script>
+</body>
+</html>

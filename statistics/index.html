@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light" data-fs="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>統計圖表</title>
+<meta name="claude:search" content="國小數學「資料與不確定性」互動教學網頁，一到六年級可切換：分類、一維與二維表格、長條圖、折線圖、圓形圖與可能性。學生可以拖曳分類、拉長條、點折線、塗百格圓形圖、轉轉盤摸球，還有分組闖關與老師自訂資料。日系溫暖教室風、低飽和配色，適合投影與平板。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 溫柔的教室黑板旁小幫手｜IDEA 木頭教具櫃裡的方格紙與圖卡｜PICTURE 每一單元的互動統計圖本身
+   COLOUR 米色紙張、木頭棕、色弱友善的圖表六色｜TYPE Huninn 標題、Noto Sans TC 內文｜LAYOUT 年級分頁、單元卡片直排 */
+:root{--bg:#f6f1e8;--paper:#fffdf8;--ink:#3c342c;--sub:#776b5e;--line:#e2d7c6;--soft:#efe6d7;--acc:#a8693f;--acc2:#5f8a78;--ok:#2c7f63;--ng:#b9482f;--grid:#e9e0d2;--axis:#62574c;
+--c0:#3b7bb5;--c1:#e09b32;--c2:#2a9478;--c3:#cc6438;--c4:#8cc2e4;--c5:#b9729b}
+:root[data-theme=dark]{--bg:#1d1a17;--paper:#28241f;--ink:#efe7da;--sub:#b6ab9c;--line:#40392f;--soft:#332d26;--acc:#dca277;--acc2:#93b6a5;--ok:#63c7a0;--ng:#f08c70;--grid:#3a332b;--axis:#c3b7a7;
+--c0:#6ea8dd;--c1:#efb75a;--c2:#4fc1a1;--c3:#e98b5f;--c4:#a7d5f2;--c5:#d99cc0}
+html{font-size:17px}html[data-fs=s]{font-size:15px}html[data-fs=l]{font-size:20px}html[data-fs=xl]{font-size:23px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 'Noto Sans TC',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.tag,.hd{font-family:'Huninn','Noto Sans TC',sans-serif;font-weight:400}
+.btn{min-height:44px;padding:.35em 1.05em;border-radius:999px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-size:1rem;cursor:pointer;touch-action:manipulation}
+.btn:hover{border-color:var(--acc)}.btn.on,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}:root[data-theme=dark] .btn.on,:root[data-theme=dark] .btn.pri{color:#1d1a17}
+.btn:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}.btn:disabled{opacity:.55;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="pt0" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" style="fill:var(--c0)"/></pattern>
+<pattern id="pt1" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" style="fill:var(--c1)"/><rect width="4" height="10" fill="#fff" opacity=".55"/></pattern>
+<pattern id="pt2" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" style="fill:var(--c2)"/><circle cx="5" cy="5" r="2.2" fill="#fff" opacity=".6"/></pattern>
+<pattern id="pt3" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" style="fill:var(--c3)"/><path d="M0 0L10 10M10 0L0 10" stroke="#fff" stroke-width="1.6" opacity=".6"/></pattern>
+<pattern id="pt4" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" style="fill:var(--c4)"/><rect y="4" width="10" height="3" fill="#2a2a2a" opacity=".25"/></pattern>
+<pattern id="pt5" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" style="fill:var(--c5)"/><rect x="4" width="3" height="10" fill="#fff" opacity=".55"/></pattern>
+</defs></svg>
+
+<style>
+.top{padding:1.1rem max(4vw,14px) .6rem;display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:.9rem}
+.brand svg{width:64px;height:52px;flex:none}
+h1{margin:0;font-size:clamp(1.9rem,4.5vw,2.7rem);line-height:1.05;color:var(--ink)}
+.brand p{margin:.2rem 0 0;color:var(--sub);font-size:.92rem}
+.tools{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--paper)}
+.seg button{min-height:40px;min-width:44px;border:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;padding:0 .7em;cursor:pointer;font-family:Huninn,sans-serif}
+.seg button.on{background:var(--acc);color:#fff}:root[data-theme=dark] .seg button.on{color:#1d1a17}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:.5rem max(4vw,14px)}
+.nav .row{display:flex;gap:.45rem;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.nav .btn{flex:none;padding:.3em .95em}
+.nav .sep{flex:none;width:2px;background:var(--line);margin:4px .2rem}
+</style>
+<header class="top">
+ <div class="brand">
+  <svg viewBox="0 0 64 52" aria-hidden="true"><rect x="1" y="1" width="62" height="50" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><rect x="10" y="26" width="8" height="18" rx="2" fill="var(--c0)"/><rect x="22" y="16" width="8" height="28" rx="2" fill="var(--c1)"/><rect x="34" y="30" width="8" height="14" rx="2" fill="var(--c2)"/><polyline points="12,20 26,10 38,18 54,8" fill="none" stroke="var(--c3)" stroke-width="2.5" stroke-linecap="round"/><circle cx="52" cy="34" r="8" fill="var(--c4)"/><path d="M52 34V26A8 8 0 0 1 59.6 36.5Z" fill="var(--c5)"/></svg>
+  <div><h1>統計圖表</h1><p>數學「資料與不確定性」｜一到六年級互動教學</p></div>
+ </div>
+ <div class="tools">
+  <div class="seg" id="fsBox" role="group" aria-label="字級"><button data-fs="s">小</button><button data-fs="m">中</button><button data-fs="l">大</button><button data-fs="xl">特大</button></div>
+  <button class="btn" id="patBtn" title="在圖表加上花紋，色弱的同學也分得清楚">色弱友善花紋</button>
+  <button class="btn" id="themeBtn">深色</button>
+ </div>
+</header>
+<nav class="nav" aria-label="年級與功能"><div class="row">
+ <button class="btn" data-go="g1">一年級</button><button class="btn" data-go="g2">二年級</button><button class="btn" data-go="g3">三年級</button><button class="btn" data-go="g4">四年級</button><button class="btn" data-go="g5">五年級</button><button class="btn" data-go="g6">六年級</button>
+ <span class="sep"></span><button class="btn" data-go="quiz">綜合闖關</button><button class="btn" data-go="mine">老師自訂資料</button><button class="btn" data-go="curr">課綱對照</button>
+</div></nav>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:1rem max(3vw,12px) 2rem}
+.panel{display:none}.panel.show{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.uhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .8rem;margin:.4rem 0 1rem}
+.uhead h2{margin:0;font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;margin-right:.4rem}
+.tag{display:inline-block;padding:.1em .75em;border-radius:999px;background:var(--soft);color:var(--ink);font-size:.86rem;border:1px solid var(--line);max-width:100%}
+.tag.g{background:var(--acc);color:#fff;border-color:var(--acc)}:root[data-theme=dark] .tag.g{color:#1d1a17}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vw,26px);margin-bottom:1.1rem;box-shadow:0 2px 0 var(--line)}
+.box h3{margin:0 0 .3rem;font-size:1.3rem;line-height:1.3}
+.box h3 small{font-size:.8rem;color:var(--sub);margin-left:.4rem;font-family:'Noto Sans TC',sans-serif}
+.lead{margin:.1rem 0 .8rem;color:var(--sub)}
+.bar-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.6rem 0}
+.fig{position:relative;height:clamp(300px,calc(38vw + 9rem),500px);margin:.4rem 0}
+.fig.sq{height:auto;aspect-ratio:1/1;max-height:min(560px,85vh)}
+.fig.short{height:clamp(270px,calc(30vw + 8rem),420px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.fig.scroll>svg{touch-action:pan-y}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:1rem}
+.note{font-size:.86rem;color:var(--sub);margin:.3rem 0}
+.say{background:var(--soft);border-radius:14px;padding:.7rem 1rem;margin:.6rem 0;min-height:2.6em}
+.say b{color:var(--acc)}
+.fb{min-height:1.5em;margin:.5rem 0;font-weight:500}.fb.ok{color:var(--ok)}.fb.ng{color:var(--ng)}
+.qq{font-size:1.12rem;margin:.3rem 0 .5rem}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:.5rem}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.ng{border-color:var(--ng);color:var(--ng)}
+.qlist>div{border-top:1px dashed var(--line);padding:.6rem 0}
+table.tb{border-collapse:collapse;margin:.5rem 0;min-width:min(100%,360px);background:var(--paper)}
+.tb caption{font-family:Huninn,sans-serif;font-size:1.08rem;padding:.3rem;text-align:center}
+.tb th,.tb td{border:2px solid var(--line);padding:.45rem .8rem;text-align:center;white-space:nowrap}
+.tb th{background:var(--soft);font-weight:500}
+.tb td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tb .hl{background:color-mix(in srgb,var(--c1) 30%,var(--paper));}
+.tb .hl2{background:color-mix(in srgb,var(--c4) 45%,var(--paper));}
+.tb .tal{letter-spacing:.1em;text-align:left;font-family:serif}
+.tb .clk{cursor:pointer}
+.scroll{overflow-x:auto}
+svg .t{fill:var(--ink)}svg .sm{fill:var(--sub);font-size:.9em}svg .b{font-family:Huninn,'Noto Sans TC',sans-serif}
+svg .gr{stroke:var(--grid);stroke-width:1.2}svg .ax{stroke:var(--axis);stroke-width:2.4;fill:none}svg .hit{stroke:transparent;stroke-width:22;fill:none;cursor:pointer}
+svg .bar.hi{stroke:var(--ink);stroke-width:3}svg .bar.bad,svg .pt.bad{stroke:var(--ng);stroke-width:3.5;stroke-dasharray:6 3}
+svg .ln{stroke:var(--c0);stroke-width:3.2;fill:none;stroke-linecap:round}svg .ln.hiseg{stroke:var(--c3);stroke-width:6}
+svg .pt{fill:var(--c0);stroke:var(--paper);stroke-width:2}svg .pt.sel{stroke:var(--c3);stroke-width:4}
+svg .lbl{paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round;fill:var(--ink);font-weight:700}
+svg .lit,svg .lit text{fill:var(--acc)!important;font-weight:700}svg .lit line,svg line.lit,svg .lit path{stroke:var(--acc)!important;stroke-width:5!important}svg .lit rect{stroke:var(--acc);stroke-width:4}
+svg .wd{stroke:var(--paper);stroke-width:1.5;cursor:pointer}svg .wd.hi{stroke:var(--ink);stroke-width:3}
+.zy{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .04em;line-height:1}
+.zb{display:inline-flex;align-items:center;margin-left:.06em}
+.zs{display:inline-flex;flex-direction:column;font-size:.4em;line-height:1.02;font-family:'Noto Sans TC',sans-serif;font-weight:400;position:relative}
+.zt{font-size:.4em;line-height:1;margin-left:.02em;font-family:'Noto Sans TC',sans-serif}
+.zl{position:absolute;top:-.95em;left:50%;transform:translateX(-50%)}
+</style>
+<main>
+
+<!-- ===== 一年級 ===== -->
+<section class="panel" id="g1">
+ <style>
+ .area{display:grid;gap:.9rem}
+ .pool{min-height:120px;border:2px dashed var(--line);border-radius:18px;padding:.6rem;display:flex;flex-wrap:wrap;gap:.5rem;align-content:flex-start}
+ .bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.7rem}
+ #g1area .bins{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+ .card .nm{white-space:nowrap}
+ @media(max-width:600px){#g1area .pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;min-height:0;padding:.4rem}#g1area .pool .card{width:100%;height:5rem}#g1area .pool .card .em{font-size:1.5rem}
+  #g1area .bin .cs{flex-direction:column;flex-wrap:nowrap;align-items:stretch}#g1area .bin .card{width:100%;height:auto;min-height:2.8rem;flex-direction:row;gap:.15rem;padding:.15rem 0}#g1area .bin .card .em{font-size:1.25rem}#g1area .bin .card .nm{font-size:.75rem;margin:0}#g1area .bin .card .mk{font-size:.6rem;top:0;right:3px}#g1area .bin{min-height:120px}}
+ @media(max-width:600px){.card{width:4.6rem;height:5.4rem}.card .em{font-size:1.7rem}.card .nm{font-size:.82rem}.bin{padding:.35rem}.bin .hd{font-size:1.1rem}#g1area .cnt{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;justify-items:center}#g1area .cnt output{order:-1;grid-column:1/-1}#g1area .cnt button{width:min(42px,100%);height:42px}.bin .hd{font-size:1rem;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .15em}}
+ @media(max-width:380px){.bin{padding:.25rem}}
+ .bin{border:3px solid var(--line);border-radius:18px;background:var(--soft);padding:.5rem;min-height:170px;display:flex;flex-direction:column}
+ .bin.over,.pool.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--soft))}
+ .bin .hd{font-size:1.35rem;text-align:center;margin:.1rem 0 .3rem}
+ .bin .cs{display:flex;flex-wrap:wrap;gap:.4rem;flex:1;align-content:flex-start;justify-content:center}
+ .cnt{display:flex;align-items:center;justify-content:center;gap:.25rem;margin-top:.4rem}.cnt button{flex:none}
+ .cnt button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-size:1.3rem;cursor:pointer}
+ .cnt output{font-size:1.6rem;min-width:1.6em;text-align:center;font-family:Huninn,sans-serif}
+ .card{position:relative;width:5.4rem;height:6.1rem;border-radius:14px;border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--paper);font-size:1rem}
+ .card .em{font-size:2rem;line-height:1.1}
+ .card .nm{font-size:.95rem;margin-top:.15rem;font-family:Huninn,sans-serif}
+ .card .mk{position:absolute;top:2px;right:6px;font-size:.8rem}
+ .card.cr{background:#f6d3cb;border-color:#c25a43}.card.cy{background:#f7e6b0;border-color:#b98c17}.card.cb{background:#cfe1f1;border-color:#3b7bb5}
+ :root[data-theme=dark] .card.cr{background:#5a3129}:root[data-theme=dark] .card.cy{background:#56471c}:root[data-theme=dark] .card.cb{background:#24405a}
+ .card.sel{outline:4px solid var(--acc2);outline-offset:2px;transform:scale(1.05)}
+ .card.dragging{opacity:.3}
+ .ghost{position:fixed;z-index:99;pointer-events:none;transform:scale(1.08) rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+ .card.wrong{animation:shake .4s}
+ @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+ .grp{border:3px solid var(--line);border-radius:18px;padding:.6rem;background:var(--soft)}
+ .grp .hd{font-size:1.3rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+ .subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:.5rem;margin-top:.4rem}
+ .sub{border:2px dashed var(--line);border-radius:14px;padding:.4rem;background:var(--paper);text-align:center}
+ .sub .cs{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;min-height:3rem}
+ .sub .card{width:4.4rem;height:5rem}.sub .card .em{font-size:1.6rem}
+ .picto td{text-align:left}.picto .em{font-size:1.4rem}
+ .np{display:flex;flex-wrap:wrap;gap:.35rem}.np .btn{min-width:48px}
+ </style>
+ <div class="uhead"><h2>簡單分類</h2><span class="tag g">一年級</span><span class="tag">學習內容 D-1-1</span><span class="tag">學習表現 d-I-1</span></div>
+ <div class="box">
+  <h3 data-zz="圖卡分類，再數一數"></h3>
+  <p class="lead" data-zz="把卡片拖到籃子裡，也可以先點卡片、再點籃子。數一數每一類有幾個，按「−」「＋」記下來。"></p>
+  <div class="bar-row"><span data-zz="怎麼分？"></span><button class="btn" data-g1m="k" data-zz="依種類分"></button><button class="btn" data-g1m="c" data-zz="依顏色分"></button><button class="btn" id="g1reset" data-zz="重來"></button><button class="btn pri" id="g1check" data-zz="檢查"></button></div>
+  <div class="area" id="g1area"></div>
+  <p class="say" id="g1msg" aria-live="polite" data-zz="同一組卡片，可以用不同的方法分類喔！先選一種分法開始吧。"></p>
+ </div>
+</section>
+
+<!-- ===== 二年級 ===== -->
+<section class="panel" id="g2">
+ <div class="uhead"><h2>分類與呈現</h2><span class="tag g">二年級</span><span class="tag">學習內容 D-2-1</span><span class="tag">學習表現 d-I-1</span></div>
+ <div class="box">
+  <h3 data-zz="分類之後，還可以再分類"></h3>
+  <p class="lead" data-zz="先選第一次怎麼分，再按每一組的「再分類」，看看大組裡面還能分成哪些小組。"></p>
+  <div class="bar-row"><button class="btn" data-g2o="kc" data-zz="先分種類，再分顏色"></button><button class="btn" data-g2o="ck" data-zz="先分顏色，再分種類"></button><button class="btn" id="g2all" data-zz="全部再分類"></button><button class="btn" id="g2reset" data-zz="重來"></button></div>
+  <div class="area" id="g2area"></div>
+ </div>
+ <div class="box" id="g2show" hidden>
+  <h3 data-zz="用表格和圖呈現"></h3>
+  <div class="two"><div class="scroll" id="g2tab"></div><div class="scroll" id="g2pic"></div></div>
+  <div class="qlist" id="g2q"></div>
+ </div>
+</section>
+
+<!-- ===== 三年級 ===== -->
+<section class="panel" id="g3">
+ <style>
+ .stus{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.6rem,1fr));gap:.45rem}
+ .stu{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:.92rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;padding:.3rem}
+ .stu b{font-family:Huninn,sans-serif;font-weight:400}.stu .sx{font-size:.8rem}
+ .stu.boy .sx{color:var(--c0)}.stu.girl .sx{color:var(--c3)}
+ .stu.done{opacity:.35;text-decoration:line-through}
+ .rc{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem;color:var(--sub);margin:.3rem 0}
+ .rc span b{color:var(--ink)}
+ </style>
+ <div class="uhead"><h2>一維表格與二維表格</h2><span class="tag g">三年級</span><span class="tag">學習內容 D-3-1</span><span class="tag">學習表現 d-II-1</span></div>
+ <div class="box">
+  <h3>1. 記錄資料，整理成一維表格</h3>
+  <p class="lead">點一下同學的卡片，就把他的答案記到表格裡，表格會自動畫「正」字。</p>
+  <div class="bar-row"><button class="btn" data-g3s="fruit">喜歡的水果</button><button class="btn" data-g3s="way">上學方式</button><button class="btn" id="g3all">全部記錄</button><button class="btn" id="g3reset">重來</button></div>
+  <div class="stus" id="g3stu"></div>
+  <div class="two" style="margin-top:.8rem"><div class="scroll" id="g3t1"></div><div><p class="say" id="g3tip">還有同學沒記錄，表格會一直變喔。</p></div></div>
+ </div>
+ <div class="box">
+  <h3>2. 再加一個分類：男生／女生 → 二維表格（列聯表）</h3>
+  <p class="lead">點表格最左邊的項目看「列」（橫的一排），點最上面的「男生」「女生」看「行」（直的一排），點中間的數字看它代表什麼。</p>
+  <div class="bar-row"><button class="btn" id="g3two">加入「男生／女生」分類</button></div>
+  <div class="two"><div class="scroll" id="g3t2"></div><div><div class="rc"><span><b>列</b>：橫的一排 →</span><span><b>行</b>：直的一排 ↓</span></div><p class="say" id="g3say">按上面的按鈕，把表格變成二維表格。</p></div></div>
+ </div>
+ <div class="box">
+  <h3>3. 報讀表格</h3>
+  <div class="qlist" id="g3q"></div>
+ </div>
+</section>
+
+<!-- ===== 四年級 ===== -->
+<section class="panel" id="g4">
+ <div class="uhead"><h2>長條圖與折線圖</h2><span class="tag g">四年級</span><span class="tag">學習內容 D-4-1</span><span class="tag">學習表現 d-II-1</span></div>
+ <div class="box">
+  <h3>1. 認識長條圖的組成</h3>
+  <p class="lead">點圖上的各部位，或按下面的按鈕，看看它叫什麼、有什麼用。</p>
+  <div class="bar-row" id="g4parts"></div>
+  <div class="fig"><svg id="g4a" role="img" aria-label="四年甲班最喜歡的運動長條圖"></svg></div>
+  <p class="say" id="g4asay">先點點看「標題」吧！</p>
+ </div>
+ <div class="box">
+  <h3>2. 製作長條圖</h3>
+  <p class="lead">看統計表，把每一條長條拖到正確的高度（上下拖動；用鍵盤時可按 ←→ 選長條、↑↓ 調高度），再按「檢查」。</p>
+  <div class="two"><div class="scroll" id="g4bt"></div><div class="bar-row"><button class="btn pri" id="g4bcheck">檢查</button><button class="btn" id="g4bclr">歸零</button><button class="btn" id="g4bnew">換一題</button></div></div>
+  <div class="fig"><svg id="g4b" tabindex="0" role="img" aria-label="可以拖動的長條圖"></svg></div>
+  <p class="say" id="g4bsay" aria-live="polite">每一格代表幾人？先看縱軸的刻度喔。</p>
+ </div>
+ <div class="box">
+  <h3>3. 報讀各種長條圖</h3>
+  <div class="bar-row"><button class="btn" data-g4v="hz">橫式長條圖</button><button class="btn" data-g4v="dual">雙色長條圖</button><button class="btn" data-g4v="brk">有省略符號（≈）</button><button class="btn" id="g4brk" hidden>拿掉省略符號看看</button></div>
+  <p class="lead" id="g4vlead"></p>
+  <div class="fig"><svg id="g4c" role="img" aria-label="長條圖"></svg></div>
+  <div class="qlist" id="g4cq"></div>
+ </div>
+ <div class="box">
+  <h3>4. 報讀折線圖，做簡單推論</h3>
+  <p class="lead">折線圖看的是「變化」。點每一段線，看它上升或下降多少。</p>
+  <div class="bar-row"><button class="btn" data-g4l="temp">一天的氣溫</button><button class="btn" data-g4l="h">身高的變化</button></div>
+  <div class="fig"><svg id="g4d" role="img" aria-label="折線圖"></svg></div>
+  <p class="say" id="g4dsay">點一段線試試看。</p>
+  <div class="qlist" id="g4dq"></div>
+ </div>
+</section>
+
+<!-- ===== 五年級 ===== -->
+<section class="panel" id="g5">
+ <div class="uhead"><h2>製作折線圖</h2><span class="tag g">五年級</span><span class="tag">學習內容 D-5-1</span><span class="tag">學習表現 d-III-1</span></div>
+ <div class="box">
+  <h3>1. 點出每個點，再連線</h3>
+  <p class="lead">看統計表，在每一個項目的正上方點一下，放上點；點錯可以再點一次，或用 ▲▼ 微調。全部點好後按「連線」。</p>
+  <div class="bar-row"><button class="btn" data-g5d="t">一週氣溫</button><button class="btn" data-g5d="r">一年雨量</button><button class="btn" id="g5new">換一組數字</button></div>
+  <div class="scroll" id="g5t"></div>
+  <div class="fig"><svg id="g5a" tabindex="0" role="img" aria-label="可以點出點的折線圖"></svg></div>
+  <div class="bar-row"><button class="btn" id="g5prev" aria-label="上一個點">◀</button><button class="btn" id="g5up" aria-label="調高">▲</button><button class="btn" id="g5dn" aria-label="調低">▼</button><button class="btn" id="g5next" aria-label="下一個點">▶</button><button class="btn" id="g5join">連線</button><button class="btn pri" id="g5check">檢查</button><button class="btn" id="g5clr">清除</button></div>
+  <p class="say" id="g5say" aria-live="polite">先找到縱軸每一格代表多少。</p>
+ </div>
+ <div class="box">
+  <h3>2. 長條圖和折線圖，什麼時候用？</h3>
+  <p class="lead">同一份一週氣溫，用兩種圖看看：長條圖適合<b>比較多少</b>，折線圖適合看<b>隨時間的變化</b>。</p>
+  <div class="bar-row"><button class="btn" data-g5c="bar">長條圖</button><button class="btn" data-g5c="line">折線圖</button></div>
+  <div class="fig short"><svg id="g5b" role="img" aria-label="比較長條圖與折線圖"></svg></div>
+  <h3 style="margin-top:1rem">哪一種圖比較適合？</h3>
+  <div class="qlist" id="g5s"></div>
+ </div>
+</section>
+
+<!-- ===== 六年級 ===== -->
+<section class="panel" id="g6">
+ <style>
+ .pal{display:flex;flex-wrap:wrap;gap:.45rem}
+ .pal .btn{display:inline-flex;gap:.4rem;align-items:center}
+ .sw{width:1.1em;height:1.1em;border-radius:4px;flex:none;vertical-align:-.15em}
+ .devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem;align-items:start}
+ .dev{display:flex;justify-content:center}
+ .dev svg{width:min(100%,300px);height:auto}
+ .lots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:320px;padding:.6rem;border:3px solid var(--line);border-radius:0 0 30px 30px;border-top:0}
+ .lot{width:12px;height:70px;border-radius:3px;background:var(--soft);border:1px solid var(--line);position:relative}
+ .lot i{position:absolute;top:0;left:0;right:0;height:16px;border-radius:3px 3px 0 0}
+ .lot.pk{transform:translateY(-14px);outline:3px solid var(--ink)}
+ #g6needle{transform-origin:100px 100px;transform-box:view-box;transition:transform 1.3s cubic-bezier(.2,.75,.2,1)}
+ </style>
+ <div class="uhead"><h2>圓形圖與可能性</h2><span class="tag g">六年級</span><span class="tag">學習內容 D-6-1、D-6-2</span><span class="tag">學習表現 d-III-1、d-III-2</span></div>
+ <div class="box">
+  <h3>1. 報讀圓形圖<small>D-6-1</small></h3>
+  <p class="lead">整個圓代表全體（100%）。點一塊扇形，看它占全體的百分率和人數。</p>
+  <div class="fig"><svg id="g6a" role="img" aria-label="上學方式圓形圖"></svg></div>
+  <p class="say" id="g6asay">點一塊扇形試試看。</p>
+  <div class="qlist" id="g6aq"></div>
+ </div>
+ <div class="box">
+  <h3>2. 製作圓形圖：百格圓<small>D-6-1</small></h3>
+  <p class="lead">圓形已經分成 100 格，1 格就是 1%。依照統計表塗格子，或改用「拖動分界線」完成。從最上面開始，順時針一類接一類。</p>
+  <div class="bar-row"><button class="btn" data-g6m="paint">塗格子</button><button class="btn" data-g6m="line">拖動分界線</button><button class="btn" id="g6new">換一題</button><button class="btn" id="g6clr">清除</button><button class="btn pri" id="g6check">檢查</button></div>
+  <div class="two"><div><div class="scroll" id="g6bt"></div><div class="pal" id="g6pal"></div></div><div class="fig sq"><svg id="g6b" role="img" aria-label="百格圓形圖"></svg></div></div>
+  <p class="say" id="g6bsay" aria-live="polite">選一個顏色，在圓上按住拖動就能塗格子。</p>
+ </div>
+ <div class="box">
+  <h3>3. 三種統計圖，各適合什麼資料？<small>d-III-1</small></h3>
+  <div class="scroll"><table class="tb"><thead><tr><th>統計圖</th><th>最適合</th><th>例子</th></tr></thead><tbody>
+   <tr><td>長條圖</td><td style="white-space:normal">比較各項目的<b>數量多少</b></td><td style="white-space:normal">各班回收的寶特瓶數</td></tr>
+   <tr><td>折線圖</td><td style="white-space:normal">看資料<b>隨時間的變化</b>（上升、下降）</td><td style="white-space:normal">一週的氣溫、每年的身高</td></tr>
+   <tr><td>圓形圖</td><td style="white-space:normal">看各部分<b>占全體的百分率</b></td><td style="white-space:normal">零用錢花在各項目的比例</td></tr>
+  </tbody></table></div>
+  <div class="qlist" id="g6s"></div>
+ </div>
+ <div class="box">
+  <h3>4. 可能性：轉轉盤、摸球、抽籤<small>D-6-2</small></h3>
+  <p class="lead">自己試試看，結果會畫成長條圖。做越多次，結果越接近裡面的比例。</p>
+  <div class="bar-row" id="g6dev"></div>
+  <div class="devs"><div><div class="dev" id="g6vis"></div><div class="bar-row" style="justify-content:center"><button class="btn pri" data-n="1">1 次</button><button class="btn" data-n="10">10 次</button><button class="btn" data-n="100">100 次</button><button class="btn" id="g6cclr">清除</button></div><p class="say" id="g6csay" aria-live="polite">按「1 次」開始。</p></div>
+  <div><div class="fig short"><svg id="g6c" role="img" aria-label="試驗結果長條圖"></svg></div></div></div>
+  <div class="qlist" id="g6cq"></div>
+ </div>
+</section>
+
+<!-- ===== 闖關 ===== -->
+<section class="panel" id="quiz">
+ <style>
+ .teams{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0}
+ .team{border:2px solid var(--line);border-radius:16px;padding:.35rem .7rem;display:flex;align-items:center;gap:.4rem;background:var(--paper)}
+ .team.now{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+ .team b{font-family:Huninn,sans-serif;font-weight:400;font-size:1.5rem;min-width:1.4em;text-align:center}
+ .team button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+ .qhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;color:var(--sub)}
+ .icons{display:flex;flex-wrap:wrap;gap:.35rem;font-size:2rem;margin:.4rem 0}
+ .icons span{width:3rem;height:3rem;display:grid;place-items:center;border-radius:12px;background:var(--soft)}
+ </style>
+ <div class="uhead"><h2>綜合練習闖關</h2><span class="tag g">一～六年級</span><span class="tag">報讀與製作表格、長條圖、折線圖、圓形圖、可能性</span></div>
+ <div class="box" id="qset">
+  <div class="bar-row"><span>年級</span><span class="seg" id="qg"><button data-v="1">一</button><button data-v="2">二</button><button data-v="3">三</button><button data-v="4">四</button><button data-v="5">五</button><button data-v="6">六</button></span></div>
+  <div class="bar-row"><span>題數</span><span class="seg" id="qn"><button data-v="5">5 題</button><button data-v="10">10 題</button><button data-v="15">15 題</button></span></div>
+  <div class="bar-row"><span>分組</span><span class="seg" id="qt"><button data-v="1">個人</button><button data-v="2">2 組</button><button data-v="3">3 組</button><button data-v="4">4 組</button><button data-v="5">5 組</button><button data-v="6">6 組</button></span></div>
+  <div class="bar-row"><button class="btn pri" id="qstart">開始闖關</button><span class="note">每題輪流由一組回答，答對加 1 分；老師也可以用 ＋／− 調整分數。</span></div>
+ </div>
+ <div class="box" id="qbox" hidden>
+  <div class="teams" id="qteams"></div>
+  <div class="qhead"><span id="qnum"></span><span id="qturn"></span></div>
+  <div id="qbody"></div>
+  <div class="bar-row"><button class="btn pri" id="qnext" hidden>下一題</button><button class="btn" id="qquit">重新設定</button></div>
+ </div>
+</section>
+
+<!-- ===== 老師自訂 ===== -->
+<section class="panel" id="mine">
+ <style>
+ .ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1.2rem}
+ .fld{display:flex;flex-direction:column;gap:.2rem;margin-bottom:.5rem}
+ .fld input,.rows input,textarea{font:inherit;font-size:16px;padding:.45rem .65rem;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+ .rows{display:grid;gap:.4rem}
+ .rows .r{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem 44px;gap:.4rem}
+ .rows .r button{border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ng);font-size:1.2rem;cursor:pointer}
+ textarea{width:100%;min-height:6rem}
+ .figbox{background:var(--paper);border-radius:16px}
+ .figbox:fullscreen{padding:3vw;display:flex;flex-direction:column;justify-content:center}
+ .figbox:fullscreen .fig{height:80vh}
+ </style>
+ <div class="uhead"><h2>老師自訂資料</h2><span class="tag g">跨領域使用</span><span class="tag">一鍵切換表格與統計圖</span></div>
+ <div class="ed">
+  <div class="box">
+   <h3>輸入資料</h3>
+   <label class="fld">標題<input id="mt" maxlength="40"></label>
+   <div class="two" style="gap:.6rem"><label class="fld">項目名稱（橫軸）<input id="mx" maxlength="12"></label><label class="fld">單位<input id="mu" maxlength="8"></label></div>
+   <div class="rows" id="mrows"></div>
+   <div class="bar-row"><button class="btn" id="madd">＋ 新增一列</button><button class="btn" id="mex">填入範例</button><button class="btn" id="mclr">全部清空</button></div>
+   <details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">快速貼上（從試算表複製兩欄）</summary>
+    <p class="note">每一行一筆：名稱 數量（中間用空白、逗號或 Tab 分開）。</p>
+    <textarea id="mpaste" placeholder="蘋果 7&#10;香蕉 5"></textarea>
+    <div class="bar-row"><button class="btn" id="mapply">套用</button></div>
+   </details>
+   <p class="note">資料只存在這台裝置的瀏覽器裡。</p>
+  </div>
+  <div class="box">
+   <div class="bar-row" id="mtype"><button class="btn" data-t="table">表格</button><button class="btn" data-t="bar">長條圖</button><button class="btn" data-t="hbar">橫式長條圖</button><button class="btn" data-t="line">折線圖</button><button class="btn" data-t="pie">圓形圖</button></div>
+   <div class="figbox" id="mfigbox"><div id="mout"></div></div>
+   <div class="bar-row"><button class="btn" id="mfull">放大投影</button></div>
+   <p class="note" id="mnote"></p>
+  </div>
+ </div>
+</section>
+
+<!-- ===== 課綱對照 ===== -->
+<style>
+#curr{margin-top:2rem}
+#curr td{white-space:normal;text-align:left;vertical-align:top}
+#curr td:first-child,#curr td:nth-child(2){white-space:nowrap;text-align:center}
+@media(max-width:600px){table{font-size:.85rem}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:6.5em!important;text-align:start!important;white-space:normal!important}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--sub)}}
+</style>
+<section id="curr" class="box">
+ <h2 style="margin:0 0 .4rem;font-size:1.6rem">課綱對照表</h2>
+ <p class="note">十二年國民基本教育課程綱要・數學領域「資料與不確定性」主題（國小階段）</p>
+ <div class="scroll"><table class="tb stack" style="width:100%"><thead><tr><th>年級</th><th>條目</th><th>學習內容</th><th>學習表現</th></tr></thead><tbody>
+  <tr><td>一年級</td><td>D-1-1</td><td>簡單分類：以操作活動為主。能蒐集、分類、記錄、呈現日常生活物品，報讀、說明已處理好之分類。觀察分類的模式，知道同一組資料可有不同的分類方式。</td><td>d-I-1 認識分類的模式，能主動蒐集資料、分類，並做簡單的呈現與說明。</td></tr>
+  <tr><td>二年級</td><td>D-2-1</td><td>分類與呈現：以操作活動為主。能蒐集、分類、記錄、呈現資料、生活物件或幾何形體。討論分類之中還可以再分類的情況。</td><td>d-I-1 認識分類的模式，能主動蒐集資料、分類，並做簡單的呈現與說明。</td></tr>
+  <tr><td>三年級</td><td>D-3-1</td><td>一維表格與二維表格：以操作活動為主。報讀、說明與製作生活中的表格。二維表格含列聯表。</td><td>d-II-1 報讀與製作一維表格、二維表格與長條圖，報讀折線圖，並據以做簡單推論。</td></tr>
+  <tr><td>四年級</td><td>D-4-1</td><td>報讀長條圖與折線圖以及製作長條圖：報讀與說明生活中的長條圖與折線圖。配合其他領域課程，學習製作長條圖。</td><td>d-II-1 報讀與製作一維表格、二維表格與長條圖，報讀折線圖，並據以做簡單推論。</td></tr>
+  <tr><td>五年級</td><td>D-5-1</td><td>製作折線圖：製作生活中的折線圖。</td><td>d-III-1 報讀圓形圖，製作折線圖與圓形圖，並據以做簡單推論。</td></tr>
+  <tr><td>六年級</td><td>D-6-1</td><td>圓形圖：報讀、說明與製作生活中的圓形圖。包含以百分率分配之圓形圖（製作時應提供學生已分成百格的圓形圖）。</td><td>d-III-1 報讀圓形圖，製作折線圖與圓形圖，並據以做簡單推論。</td></tr>
+  <tr><td>六年級</td><td>D-6-2</td><td>解題：可能性。從統計圖表資料，回答可能性問題。機率前置經驗。「很有可能」、「很不可能」、「Ａ比Ｂ可能」。</td><td>d-III-2 能從資料或圖表的資料數據，解決關於「可能性」的簡單問題。</td></tr>
+ </tbody></table></div>
+</section>
+</main>
+<footer style="text-align:center;padding:1.4rem 1rem 2.4rem;color:var(--sub);font-family:Huninn,sans-serif">Dora 製作</footer>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const distinct=(n,lo,hi,st=1)=>{const r=[];for(let v=lo;v<=hi;v+=st)r.push(v);return shuffle(r).slice(0,n)};
+const store={get(k,d){try{const v=localStorage.getItem('dora-stat-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dora-stat-'+k,JSON.stringify(v))}catch(e){}}};
+const root=document.documentElement;
+
+/* ---------- 注音 ---------- */
+function zy(w,z){const zs=z.split(' ');return [...w].map((c,i)=>{let s=zs[i]||'',lt=false,t='';if(s[0]==='˙'){lt=true;s=s.slice(1)}if(/[ˊˇˋ]$/.test(s)){t=s.slice(-1);s=s.slice(0,-1)}
+ return `<span class="zy">${c}<span class="zb"><span class="zs">${lt?'<span class="zl">˙</span>':''}${[...s].map(x=>`<span>${x}</span>`).join('')}</span>${t?`<span class="zt">${t}</span>`:''}</span></span>`}).join('')}
+const ZM={};'一ㄧ 上ㄕㄤˋ 下ㄒㄧㄚˋ 不ㄅㄨˋ 之ㄓ 也ㄧㄝˇ 了˙ㄌㄜ 些ㄒㄧㄝ 以ㄧˇ 來ㄌㄞˊ 依ㄧ 個˙ㄍㄜ 們˙ㄇㄣ 先ㄒㄧㄢ 全ㄑㄩㄢˊ 共ㄍㄨㄥˋ 具ㄐㄩˋ 再ㄗㄞˋ 出ㄔㄨ 刀ㄉㄠ 分ㄈㄣ 到ㄉㄠˋ 剪ㄐㄧㄢˇ 卡ㄎㄚˇ 可ㄎㄜˇ 右ㄧㄡˋ 合ㄏㄜˊ 同ㄊㄨㄥˊ 吧˙ㄅㄚ 呈ㄔㄥˊ 和ㄏㄢˋ 哪ㄋㄚˇ 喔ㄛ 囉˙ㄌㄨㄛ 圖ㄊㄨˊ 地ㄉㄧˋ 多ㄉㄨㄛ 大ㄉㄚˋ 始ㄕˇ 子ㄗˇ 它ㄊㄚ 對ㄉㄨㄟˋ 小ㄒㄧㄠˇ 就ㄐㄧㄡˋ 尺ㄔˇ 幾ㄐㄧˇ 張ㄓㄤ 後ㄏㄡˋ 怎ㄗㄣˇ 想ㄒㄧㄤˇ 成ㄔㄥˊ 找ㄓㄠˇ 把ㄅㄚˇ 拖ㄊㄨㄛ 拼ㄆㄧㄣ 按ㄢˋ 排ㄆㄞˊ 換ㄏㄨㄢˋ 搖ㄧㄠˊ 放ㄈㄤˋ 數ㄕㄨˇ 文ㄨㄣˊ 新ㄒㄧㄣ 方ㄈㄤ 是ㄕˋ 最ㄗㄨㄟˋ 會ㄏㄨㄟˋ 有ㄧㄡˇ 本ㄅㄣˇ 果ㄍㄨㄛˇ 查ㄔㄚˊ 格ㄍㄜˊ 案ㄢˋ 標ㄅㄧㄠ 樣ㄧㄤˋ 檢ㄐㄧㄢˇ 次ㄘˋ 正ㄓㄥˋ 每ㄇㄟˇ 水ㄕㄨㄟˇ 汽ㄑㄧˋ 沒ㄇㄟˊ 法ㄈㄚˇ 片ㄆㄧㄢˋ 玩ㄨㄢˊ 現ㄒㄧㄢˋ 球ㄑㄧㄡˊ 瓜ㄍㄨㄚ 用ㄩㄥˋ 的˙ㄉㄜ 看ㄎㄢˋ 確ㄑㄩㄝˋ 種ㄓㄨㄥˇ 第ㄉㄧˋ 筆ㄅㄧˇ 答ㄉㄚˊ 籃ㄌㄢˊ 紅ㄏㄨㄥˊ 組ㄗㄨˇ 結ㄐㄧㄝˊ 能ㄋㄥˊ 色ㄙㄜˋ 草ㄘㄠˇ 莓ㄇㄟˊ 蕉ㄐㄧㄠ 藍ㄌㄢˊ 蘋ㄆㄧㄥˊ 蠟ㄌㄚˋ 表ㄅㄧㄠˇ 裡ㄌㄧˇ 西ㄒㄧ 解ㄐㄧㄝˇ 計ㄐㄧˋ 記ㄐㄧˋ 試ㄕˋ 車ㄔㄜ 這ㄓㄜˋ 進ㄐㄧㄣˋ 選ㄒㄩㄢˇ 還ㄏㄞˊ 邊ㄅㄧㄢ 那ㄋㄚˋ 部ㄅㄨˋ 都ㄉㄡ 重ㄔㄨㄥˊ 量ㄌㄧㄤˋ 鉛ㄑㄧㄢ 錯ㄘㄨㄛˋ 鍵ㄐㄧㄢˋ 開ㄎㄞ 關ㄍㄨㄢ 面ㄇㄧㄢˋ 顏ㄧㄢˊ 類ㄌㄟˋ 香ㄒㄧㄤ 麼˙ㄇㄜ 黃ㄏㄨㄤˊ 點ㄉㄧㄢˇ 葡ㄆㄨˊ 萄˙ㄊㄠ 橘ㄐㄩˊ 子ㄗˇ 汽ㄑㄧˋ 氣ㄑㄧˋ 個˙ㄍㄜ 少ㄕㄠˇ 幾ㄐㄧˇ'.split(' ').forEach(t=>{ZM[t[0]]=t.slice(1)});
+const ZW={'籃子':'ㄌㄢˊ ˙ㄗ','數量':'ㄕㄨˋ ㄌㄧㄤˋ','橘子':'ㄐㄩˊ ˙ㄗ'};
+function zz(t){t=String(t);let o='';for(let i=0;i<t.length;){const w=Object.keys(ZW).find(k=>t.startsWith(k,i));if(w){o+=zy(w,ZW[w]);i+=w.length;continue}const c=t[i];o+=ZM[c]?zy(c,ZM[c]):esc(c);i++}return o}
+$$('[data-zy]').forEach(e=>{const [w,z]=e.dataset.zy.split('|');e.innerHTML=zy(w,z)});
+$$('[data-zz]').forEach(e=>{e.innerHTML=zz(e.dataset.zz)});
+
+/* ---------- 圖表共用 ---------- */
+const drawers=new Map();
+const ro=new ResizeObserver(es=>{for(const e of es){const f=drawers.get(e.target);if(f)f()}});
+function mount(el,fn){drawers.set(el,fn);ro.observe(el);fn()}
+function redrawAll(){drawers.forEach((f,el)=>{if(el.isConnected)f();else{drawers.delete(el);ro.unobserve(el)}});hooks.forEach(h=>h())}
+const hooks=[];
+const COL=['--c0','--c1','--c2','--c3','--c4','--c5'];
+const fillOf=i=>root.classList.contains('pat')?`url(#pt${i%6})`:`var(${COL[i%6]})`;
+const swatch=i=>`<svg class="sw" viewBox="0 0 16 16"><rect width="16" height="16" rx="4" style="fill:${fillOf(i)}"/></svg>`;
+const cf=()=>Math.min(24,Math.max(14,parseFloat(getComputedStyle(root).fontSize)*.9));
+function niceScale(mx){const c=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,10000,20000,50000];let st=c.find(x=>mx/x<=8)||Math.ceil(mx/8);let top=Math.max(st,Math.ceil(mx/st)*st);return {step:st,max:top}}
+
+function bar(svg,o){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+ const F=cf(),sm=W<520,hz=!!o.hz,ser=o.series,ns=ser.length,L=o.labels.length,base=o.base||0,gap=o.brk?F*1.5:0;
+ const ml=Math.max(...o.labels.map(s=>String(s).length));
+ const pT=F*(o.title?3.9:1.8),pB=F*(hz?2.4:2.6)+(ns>1?F*1.9:0)+(o.xname&&!hz?F*1.3:0);
+ const pL=hz?Math.min(W*.32,F*(ml*1.02+1.3)):F*3.3,pR=hz?F*(String(o.unit).length+1.6):F*1;
+ const x0=pL,x1=W-pR,y0=pT,y1=H-pB,span=(hz?x1-x0:y1-y0)-gap;
+ const vp=v=>hz?x0+gap+(v-base)/(o.max-base)*span:y1-gap-(v-base)/(o.max-base)*span;
+ const vOf=p=>base+(hz?p-x0-gap:y1-gap-p)/span*(o.max-base);
+ const band=(hz?y1-y0:x1-x0)/L;
+ const iOf=p=>Math.max(0,Math.min(L-1,Math.floor((hz?p-y0:p-x0)/band)));
+ let s='';
+ if(o.title)s+=`<text data-part="title" class="t b" x="${W/2}" y="${F*1.35}" text-anchor="middle" font-size="${F*1.15}">${esc(o.title)}</text>`;
+ let g='';const n=Math.round((o.max-base)/o.step),vst=Math.max(1,Math.ceil((hz?F*2.4:F*1.35)/(span/n)));
+ for(let k=0;k<=n;k++){const v=+(base+k*o.step).toFixed(4),p=vp(v),lab=k%vst===0;
+  if(hz){g+=`<line class="gr" x1="${p}" y1="${y0}" x2="${p}" y2="${y1}"/>`;if(lab)g+=`<text class="t sm" x="${p}" y="${y1+F*1.3}" text-anchor="middle">${v}</text>`}
+  else{g+=`<line class="gr" x1="${x0}" y1="${p}" x2="${x1}" y2="${p}"/>`;if(lab)g+=`<text class="t sm" x="${x0-F*.4}" y="${p+F*.35}" text-anchor="end">${v}</text>`}}
+ if(o.brk)g+=hz?`<text class="t sm" x="${x0}" y="${y1+F*1.3}" text-anchor="middle">0</text>`:`<text class="t sm" x="${x0-F*.4}" y="${y1+F*.35}" text-anchor="end">0</text>`;
+ s+=`<g data-part="scale">${g}</g>`;
+ const gw=band*(ns>1?.74:.56),bw=gw/ns;
+ ser.forEach((se,j)=>se.v.forEach((v,i)=>{if(v==null)return;const c=se.c!=null?se.c:j;const a=band*i+(band-gw)/2+bw*j,pd=ns>1?1.5:0,p=vp(Math.max(v,base));
+  const cls='bar'+(o.hi&&o.hi.includes(i)&&(o.hiJ==null||o.hiJ===j)?' hi':'')+(o.bad&&o.bad.has(i)?' bad':'');
+  if(hz){const y=y0+a+pd;s+=`<rect data-part="bar" data-i="${i}" class="${cls}" x="${x0}" y="${y}" width="${Math.max(0,p-x0)}" height="${bw-pd*2}" rx="3" style="fill:${fillOf(c)}"/>`;if(o.val)s+=`<text class="t lbl" x="${p+F*.3}" y="${y+bw/2+F*.33}" font-size="${F*.92}">${v}</text>`}
+  else{const x=x0+a+pd;s+=`<rect data-part="bar" data-i="${i}" class="${cls}" x="${x}" y="${p}" width="${bw-pd*2}" height="${Math.max(0,y1-p)}" rx="3" style="fill:${fillOf(c)}"/>`;if(o.val)s+=`<text class="t lbl" x="${x+bw/2-pd}" y="${p-F*.4}" text-anchor="middle" font-size="${F*.92}">${v}</text>`}}));
+ if(o.brk){const m=hz?x0+gap/2:y1-gap/2;s+=hz?`<path d="M${m-F*.3} ${y0} ${Array.from({length:Math.ceil((y1-y0)/(F*.8))},(_,k)=>`L${m+(k%2?-F*.3:F*.3)} ${y0+(k+1)*F*.8}`).join(' ')}" stroke="var(--paper)" stroke-width="${F*.35}" fill="none" stroke-linejoin="round"/>`
+  :`<path d="M${x0} ${m+F*.3} ${Array.from({length:Math.ceil((x1-x0)/(F*.8))},(_,k)=>`L${x0+(k+1)*F*.8} ${m+(k%2?F*.3:-F*.3)}`).join(' ')}" stroke="var(--paper)" stroke-width="${F*.35}" fill="none" stroke-linejoin="round"/>`}
+ // 軸
+ const zz=(hz?`M${x0} ${y1} L${x0+gap*.2} ${y1} L${x0+gap*.38} ${y1-F*.4} L${x0+gap*.62} ${y1+F*.4} L${x0+gap*.8} ${y1} L${x1+F*.3} ${y1}`:`M${x0} ${y1} L${x0} ${y1-gap*.2} L${x0-F*.4} ${y1-gap*.38} L${x0+F*.4} ${y1-gap*.62} L${x0} ${y1-gap*.8} L${x0} ${y0-F*.3}`);
+ const vAx=o.brk?`<path class="ax" d="${zz}"/>`:(hz?`<line class="ax" x1="${x0}" y1="${y1}" x2="${x1+F*.3}" y2="${y1}"/>`:`<line class="ax" x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0-F*.3}"/>`);
+ const cAx=hz?`<line class="ax" x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0}"/>`:`<line class="ax" x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}"/>`;
+ const cHit=hz?`<line class="hit" x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0}"/>`:`<line class="hit" x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}"/>`;
+ const vHit=hz?`<line class="hit" x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}"/>`:`<line class="hit" x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0}"/>`;
+ let cl='';const cfs=!hz&&band<ml*F+F*.4?F*.8:F,cst=hz?1:Math.max(1,Math.ceil((ml*cfs+F*.3)/band));o.labels.forEach((l,i)=>{if(hz)cl+=`<text class="t" x="${x0-F*.45}" y="${y0+band*(i+.5)+F*.35}" text-anchor="end">${esc(l)}</text>`;else if(i%cst===0)cl+=`<text class="t" x="${x0+band*(i+.5)}" y="${y1+F*1.35}" text-anchor="middle" font-size="${cfs}">${esc(l)}</text>`});
+ if(o.xname)cl+=hz?`<text class="t sm" x="${x0-F*.45}" y="${y0-F*.5}" text-anchor="end">${esc(o.xname)}</text>`:`<text class="t sm" x="${x1}" y="${y1+F*2.7}" text-anchor="end">${esc(o.xname)}</text>`;
+ s+=`<g data-part="${hz?'y':'x'}">${cAx}${cHit}${cl}</g><g data-part="${hz?'x':'y'}">${vAx}${vHit}</g>`;
+ if(o.unit)s+=hz?`<text data-part="unit" class="t" x="${x1+F*.5}" y="${y1+F*.35}">(${esc(o.unit)})</text>`:`<text data-part="unit" class="t" x="${x0}" y="${y0-F*.8}" text-anchor="middle">(${esc(o.unit)})</text>`;
+ if(ns>1){let lx=W/2-ns*F*3.4;ser.forEach((se,j)=>{const c=se.c!=null?se.c:j;s+=`<rect x="${lx}" y="${H-F*1.5}" width="${F}" height="${F}" rx="3" style="fill:${fillOf(c)}"/><text class="t" x="${lx+F*1.35}" y="${H-F*.65}">${esc(se.n)}</text>`;lx+=F*6.8})}
+ svg.style.fontSize=F+'px';svg.innerHTML=s;
+ return {vOf,iOf,vp,band,x0,x1,y0,y1};
+}
+
+function line(svg,o){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+ const F=cf(),sm=W<520,L=o.labels.length,base=o.base||0,gap=o.brk?F*1.5:0,v=o.values;
+ const pT=F*(o.title?3.9:1.8),pB=F*2.6+(o.xname?F*1.3:0),pL=F*3.4,pR=F*1.2;
+ const x0=pL,x1=W-pR,y0=pT,y1=H-pB,span=y1-y0-gap,band=(x1-x0)/L;
+ const xOf=i=>x0+band*(i+.5),vp=t=>y1-gap-(t-base)/(o.max-base)*span,vOf=p=>base+(y1-gap-p)/span*(o.max-base);
+ const iOf=p=>Math.max(0,Math.min(L-1,Math.floor((p-x0)/band)));
+ let s='';if(o.title)s+=`<text class="t b" x="${W/2}" y="${F*1.35}" text-anchor="middle" font-size="${F*1.15}">${esc(o.title)}</text>`;
+ const n=Math.round((o.max-base)/o.step),vst=Math.max(1,Math.ceil(F*1.35/(span/n)));
+ for(let k=0;k<=n;k++){const t=+(base+k*o.step).toFixed(4),p=vp(t);s+=`<line class="gr" x1="${x0}" y1="${p}" x2="${x1}" y2="${p}"/>`;if(k%vst===0)s+=`<text class="t sm" x="${x0-F*.4}" y="${p+F*.35}" text-anchor="end">${t}</text>`}
+ for(let i=0;i<L;i++)s+=`<line class="gr" x1="${xOf(i)}" y1="${y0}" x2="${xOf(i)}" y2="${y1-gap}" stroke-dasharray="3 4"/>`;
+ if(o.brk)s+=`<text class="t sm" x="${x0-F*.4}" y="${y1+F*.35}" text-anchor="end">0</text><path class="ax" d="M${x0} ${y1} L${x0} ${y1-gap*.2} L${x0-F*.4} ${y1-gap*.38} L${x0+F*.4} ${y1-gap*.62} L${x0} ${y1-gap*.8} L${x0} ${y0-F*.3}"/>`;
+ else s+=`<line class="ax" x1="${x0}" y1="${y1}" x2="${x0}" y2="${y0-F*.3}"/>`;
+ s+=`<line class="ax" x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}"/>`;
+ const ml=Math.max(...o.labels.map(x=>String(x).length));
+ const cfs=band<ml*F+F*.4?F*.8:F,cst=Math.max(1,Math.ceil((ml*cfs+F*.3)/band));o.labels.forEach((l,i)=>{if(i%cst)return;s+=`<text class="t" x="${xOf(i)}" y="${y1+F*1.35}" text-anchor="middle" font-size="${cfs}">${esc(l)}</text>`});
+ if(o.xname)s+=`<text class="t sm" x="${x1}" y="${y1+F*2.7}" text-anchor="end">${esc(o.xname)}</text>`;
+ if(o.unit)s+=`<text class="t" x="${x0}" y="${y0-F*.8}" text-anchor="middle">(${esc(o.unit)})</text>`;
+ if(o.join!==false)for(let i=0;i<L-1;i++){if(v[i]==null||v[i+1]==null)continue;s+=`<line class="ln${o.hiSeg===i?' hiseg':''}" x1="${xOf(i)}" y1="${vp(v[i])}" x2="${xOf(i+1)}" y2="${vp(v[i+1])}"/><line class="hit" data-seg="${i}" x1="${xOf(i)}" y1="${vp(v[i])}" x2="${xOf(i+1)}" y2="${vp(v[i+1])}"/>`}
+ if(o.hiSeg!=null&&v[o.hiSeg]!=null&&v[o.hiSeg+1]!=null){const d=+(v[o.hiSeg+1]-v[o.hiSeg]).toFixed(2);s+=`<text class="lbl" x="${(xOf(o.hiSeg)+xOf(o.hiSeg+1))/2}" y="${Math.min(vp(v[o.hiSeg]),vp(v[o.hiSeg+1]))-F*.7}" text-anchor="middle">${d>0?'+':''}${d}</text>`}
+ v.forEach((t,i)=>{if(t==null)return;const cls='pt'+(o.bad&&o.bad.has(i)?' bad':'')+(o.sel===i?' sel':'')+(o.hiPt===i?' sel':'');s+=`<circle class="${cls}" cx="${xOf(i)}" cy="${vp(t)}" r="${F*.45}"/>`;if(o.val)s+=`<text class="lbl" x="${xOf(i)}" y="${vp(t)-F*.75}" text-anchor="middle" font-size="${F*.88}">${t}</text>`});
+ svg.style.fontSize=F+'px';svg.innerHTML=s;
+ return {xOf,vp,vOf,iOf,x0,x1,y0,y1};
+}
+
+const wedge=(cx,cy,r,a0,a1)=>{const p=a=>[cx+r*Math.sin(a),cy-r*Math.cos(a)];const [ax,ay]=p(a0),[bx,by]=p(a1);if(a1-a0>=Math.PI*2-1e-6)return `M${cx} ${cy-r}A${r} ${r} 0 1 1 ${cx-.01} ${cy-r}Z`;return `M${cx} ${cy}L${ax} ${ay}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${bx} ${by}Z`};
+function pie(svg,o){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return null;
+ const F=cf(),L=o.labels.length,tot=sum(o.values)||1,side=W>=540,tH=o.title?F*2.6:0;
+ let cx,cy,r;const box=svg.parentElement;
+ if(side){if(box.style.height)box.style.height='';r=Math.max(40,Math.min((H-tH)/2-F*.8,W*.27));cx=F+r+W*.04;cy=tH+(H-tH)/2}
+ else{r=Math.min(W/2-F*.8,F*7.5);const need=Math.round(tH+2*r+F*1.6+L*F*2.1+F*.6);if(Math.abs(H-need)>2){box.style.height=need+'px';return}cx=W/2;cy=tH+r+F*.6}
+ let s='';if(o.title)s+=`<text class="t b" x="${W/2}" y="${F*1.35}" text-anchor="middle" font-size="${F*1.15}">${esc(o.title)}</text>`;
+ let a=0,lab='';
+ o.values.forEach((v,i)=>{const a1=a+v/tot*Math.PI*2,m=(a+a1)/2,off=o.hi===i?F*.5:0,dx=off*Math.sin(m),dy=-off*Math.cos(m);
+  s+=`<path class="wd${o.hi===i?' hi':''}" data-i="${i}" d="${wedge(cx+dx,cy+dy,r,a,a1)}" style="fill:${fillOf(i)}"/>`;
+  const pc=o.pct?o.pct[i]:Math.round(v/tot*100);
+  if(v/tot>=.05)lab+=`<text class="lbl" font-size="${F*1.2}" x="${cx+dx+r*.62*Math.sin(m)}" y="${cy+dy-r*.62*Math.cos(m)+F*.35}" text-anchor="middle" style="pointer-events:none">${pc}%</text>`;a=a1});
+ s+=lab;
+ o.labels.forEach((l,i)=>{const pc=o.pct?o.pct[i]:Math.round(o.values[i]/tot*100);let x,y;if(side){x=cx+r+F*1.6;y=cy-(L-1)*F*1.05+i*F*2.1}else{x=Math.max(F*.4,W/2-F*7.5);y=cy+r+F*2.2+i*F*2.1}
+  s+=`<g data-i="${i}" style="cursor:pointer"><rect x="${x}" y="${y-F*.8}" width="${F}" height="${F}" rx="3" style="fill:${fillOf(i)}"/><text class="t${o.hi===i?' b':''}" x="${x+F*1.4}" y="${y}">${esc(l)} ${pc}%${o.total?`（${Math.round(o.total*pc/100)}${esc(o.unit||'')}）`:''}</text></g>`});
+ svg.style.fontSize=F+'px';svg.innerHTML=s;
+}
+
+/* ---------- 題目元件 ---------- */
+function mcq(box,q){const Z=q.z?zz:esc;
+ box.innerHTML=`<p class="qq">${q.q}</p><div class="opts">${q.opts.map((o,i)=>`<button class="btn opt" data-k="${i}">${Z(String(o))}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`;
+ const fb=$('.fb',box),ai=q.opts.map(String).indexOf(String(q.ans));
+ $$('.opt',box).forEach(b=>b.onclick=()=>{const ok=+b.dataset.k===ai;b.classList.add(ok?'ok':'ng');
+  if(ok){$$('.opt',box).forEach(x=>x.disabled=true);fb.className='fb ok';fb.innerHTML=Z('答對了！')+(q.exp?' '+q.exp:'')}else{fb.className='fb ng';fb.innerHTML=Z('再想想看。')+(q.hint||'')}});
+}
+function qlist(el,qs){el.innerHTML=qs.map(()=>'<div></div>').join('');qs.forEach((q,i)=>mcq(el.children[i],q))}
+function sorter(el,items,kinds){
+ el.innerHTML=items.map((it,i)=>`<div><p class="qq">${i+1}. ${esc(it[0])}</p><div class="opts">${kinds.map(k=>`<button class="btn opt" data-i="${i}">${k}</button>`).join('')}</div><p class="fb"></p></div>`).join('');
+ $$('.opt',el).forEach(b=>b.onclick=()=>{const it=items[b.dataset.i],box=b.closest('div').parentElement,fb=$('.fb',box),ok=b.textContent===it[1];b.classList.add(ok?'ok':'ng');
+  fb.className='fb '+(ok?'ok':'ng');fb.textContent=(ok?'答對了！':`比較適合用${it[1]}。`)+it[2];if(ok)$$('.opt',box).forEach(x=>x.disabled=true)});
+}
+const tal=n=>'正'.repeat(Math.floor(n/5))+['','一','丅','下','止'][n%5];
+const numOpts=(ans,lo=0)=>{const s=new Set([ans]);let k=1;while(s.size<4){const c=ans+(k%2?1:-1)*Math.ceil(k/2)*(ans>20?pick([1,2,5]):1);if(c>=lo)s.add(c);k++}return shuffle([...s].map(String))};
+
+/* ---------- 拖曳＋點選 ---------- */
+function dragTap(area,sel,onDrop,onTap){
+ area.addEventListener('pointerdown',e=>{const it=e.target.closest(sel);if(!it||!area.contains(it))return;e.preventDefault();
+  const sx=e.clientX,sy=e.clientY,r=it.getBoundingClientRect();let gh=null;
+  const under=ev=>{const el=document.elementFromPoint(ev.clientX,ev.clientY);return el&&el.closest('[data-drop]')};
+  let lastY=sy;const tm=setInterval(()=>{if(!gh)return;if(lastY>innerHeight-70)scrollBy(0,12);else if(lastY<120)scrollBy(0,-12)},16);
+  const mv=ev=>{lastY=ev.clientY;if(!gh&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){gh=it.cloneNode(true);gh.classList.add('ghost');gh.classList.remove('sel');gh.style.width=r.width+'px';gh.style.height=r.height+'px';document.body.appendChild(gh);it.classList.add('dragging')}
+   if(gh){gh.style.left=(ev.clientX-r.width/2)+'px';gh.style.top=(ev.clientY-r.height/2)+'px';const t=under(ev);$$('.over').forEach(x=>x!==t&&x.classList.remove('over'));if(t)t.classList.add('over')}};
+  const up=ev=>{clearInterval(tm);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+   if(gh){gh.remove();it.classList.remove('dragging');$$('.over').forEach(x=>x.classList.remove('over'));onDrop(it,ev.type==='pointerup'?under(ev):null)}else if(ev.type==='pointerup')onTap(it)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+}
+
+/* ---------- 一年級 ---------- */
+const CARDS=[['🍎','蘋果','ㄆㄧㄥˊ ㄍㄨㄛˇ','水果','紅'],['🍓','草莓','ㄘㄠˇ ㄇㄟˊ','水果','紅'],['🍌','香蕉','ㄒㄧㄤ ㄐㄧㄠ','水果','黃'],['🍉','西瓜','ㄒㄧ ㄍㄨㄚ','水果','藍'],
+ ['✏️','鉛筆','ㄑㄧㄢ ㄅㄧˇ','文具','黃'],['✂️','剪刀','ㄐㄧㄢˇ ㄉㄠ','文具','紅'],['📏','尺','ㄔˇ','文具','藍'],['🖍️','蠟筆','ㄌㄚˋ ㄅㄧˇ','文具','黃'],['📒','筆記本','ㄅㄧˇ ㄐㄧˋ ㄅㄣˇ','文具','藍'],
+ ['🧩','拼圖','ㄆㄧㄣ ㄊㄨˊ','玩具','黃'],['⚽','球','ㄑㄧㄡˊ','玩具','藍'],['🚗','汽車','ㄑㄧˋ ㄔㄜ','玩具','黃']].map((a,id)=>({id,e:a[0],n:a[1],z:a[2],k:a[3],c:a[4]}));
+const KZ={水果:'ㄕㄨㄟˇ ㄍㄨㄛˇ',文具:'ㄨㄣˊ ㄐㄩˋ',玩具:'ㄨㄢˊ ㄐㄩˋ',紅色:'ㄏㄨㄥˊ ㄙㄜˋ',黃色:'ㄏㄨㄤˊ ㄙㄜˋ',藍色:'ㄌㄢˊ ㄙㄜˋ'};
+const CC={紅:'cr',黃:'cy',藍:'cb'},MK={紅:'●',黃:'▲',藍:'■'};
+const keysOf=m=>m==='k'?['水果','文具','玩具']:['紅','黃','藍'];
+const labOf=(m,k)=>m==='k'?zy(k,KZ[k]):`${MK[k]} ${zy(k+'色',KZ[k+'色'])}`;
+const cardH=c=>`<div class="card ${CC[c.c]}" data-card="${c.id}" tabindex="0" aria-label="${c.n}，${c.c}色"><span class="mk">${MK[c.c]}</span><span class="em">${c.e}</span><span class="nm">${zy(c.n,c.z)}</span></div>`;
+const g1={m:'k',pos:{},cnt:{},sel:null};
+function g1render(){const ks=keysOf(g1.m),area=$('#g1area');
+ area.innerHTML=`<div class="pool" data-drop="pool">${CARDS.filter(c=>g1.pos[c.id]==null).map(cardH).join('')||'<span class="note" style="grid-column:1/-1">'+zz('卡片都放進籃子了！')+'</span>'}</div><div class="bins">${ks.map(k=>`<div class="bin" data-drop="${k}"><div class="hd">${labOf(g1.m,k)}</div><div class="cs">${CARDS.filter(c=>g1.pos[c.id]===k).map(cardH).join('')}</div><div class="cnt"><button data-cn="${k}" data-d="-1" aria-label="減一">−</button><output>${g1.cnt[k]||0}</output><button data-cn="${k}" data-d="1" aria-label="加一">＋</button></div></div>`).join('')}</div>`;
+ if(g1.sel!=null){const c=$(`[data-card="${g1.sel}"]`,area);if(c)c.classList.add('sel')}
+ $$('[data-g1m]').forEach(b=>b.classList.toggle('on',b.dataset.g1m===g1.m))}
+function g1move(id,k){g1.pos[id]=(k==null||k==='pool')?null:k;g1.sel=null;g1render()}
+dragTap($('#g1area'),'.card',(it,t)=>{if(t)g1move(+it.dataset.card,t.dataset.drop)},it=>{const id=+it.dataset.card;g1.sel=g1.sel===id?null:id;g1render()});
+$('#g1area').addEventListener('click',e=>{const b=e.target.closest('[data-cn]');if(b){const k=b.dataset.cn;g1.cnt[k]=Math.max(0,(g1.cnt[k]||0)+ +b.dataset.d);g1render();return}
+ if(e.target.closest('.card'))return;const d=e.target.closest('[data-drop]');if(d&&g1.sel!=null)g1move(g1.sel,d.dataset.drop)});
+$('#g1area').addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const id=+c.dataset.card;g1.sel=g1.sel===id?null:id;g1render()}});
+$$('[data-g1m]').forEach(b=>b.onclick=()=>{g1.m=b.dataset.g1m;g1.pos={};g1.cnt={};g1.sel=null;g1render();$('#g1msg').innerHTML=zz(g1.m==='k'?'這次依種類分：水果、文具、玩具。':'這次依卡片顏色分：紅色、黃色、藍色。')});
+$('#g1reset').onclick=()=>{g1.pos={};g1.cnt={};g1.sel=null;g1render();$('#g1msg').innerHTML=zz('重新開始囉！')};
+$('#g1check').onclick=()=>{const ks=keysOf(g1.m),key=c=>g1.m==='k'?c.k:c.c,nm=k=>g1.m==='k'?k:k+'色';const left=CARDS.filter(c=>g1.pos[c.id]==null).length;
+ const wr=CARDS.filter(c=>g1.pos[c.id]!=null&&g1.pos[c.id]!==key(c));const msg=$('#g1msg');
+ if(wr.length){wr.forEach(c=>$(`[data-card="${c.id}"]`)?.classList.add('wrong'));msg.innerHTML=zz(`有 ${wr.length} 張卡片放錯籃子了，會搖一搖的就是它們，再看看喔。`);return}
+ if(left){msg.innerHTML=zz(`還有 ${left} 張卡片沒有分類喔。`);return}
+ const bad=ks.filter(k=>(g1.cnt[k]||0)!==CARDS.filter(c=>key(c)===k).length);
+ if(bad.length){msg.innerHTML=zz(`卡片都分對了！可是${bad.map(nm).join('、')}的數量不對，再數一數。`);return}
+ const cs=ks.map(k=>CARDS.filter(c=>key(c)===k).length),mx=Math.max(...cs);
+ msg.innerHTML=`<b>${zz('全部都對了！')}</b> `+zz(`${ks.map((k,i)=>`${nm(k)}有 ${cs[i]} 個`).join('、')}，最多的是${ks.filter((k,i)=>cs[i]===mx).map(nm).join('和')}。`)+'<br>'+zz(`換一種分法試試看，結果會不一樣喔！`)};
+
+/* ---------- 二年級 ---------- */
+const g2={o:'kc',sp:new Set()};
+const g2lab=(d,k)=>d==='k'?k:k+'色';
+function g2render(){const d1=g2.o[0],d2=g2.o[1],k1=keysOf(d1),k2=keysOf(d2),key=(c,d)=>d==='k'?c.k:c.c;
+ $$('[data-g2o]').forEach(b=>b.classList.toggle('on',b.dataset.g2o===g2.o));
+ $('#g2area').innerHTML=`<div class="bins">${k1.map(a=>{const cs=CARDS.filter(c=>key(c,d1)===a);return `<div class="grp"><div class="hd"><span>${labOf(d1,a)} <small class="note">${zz(cs.length+' 個')}</small></span>${g2.sp.has(a)?'':`<button class="btn" data-sp="${a}">${zz('再分類')} ▸</button>`}</div>${g2.sp.has(a)?`<div class="subs">${k2.map(b=>{const ss=cs.filter(c=>key(c,d2)===b);return `<div class="sub"><div>${labOf(d2,b)}${zz('：'+ss.length+' 個')}</div><div class="cs">${ss.map(cardH).join('')||'<span class="note">'+zz('一個也沒有')+'</span>'}</div></div>`}).join('')}</div>`:`<div class="bin cs" style="min-height:0;border:0;background:none;flex-direction:row;flex-wrap:wrap;justify-content:center">${cs.map(cardH).join('')}</div>`}</div>`}).join('')}</div>`;
+ const all=k1.every(a=>g2.sp.has(a));$('#g2show').hidden=!all;if(!all)return;
+ const M=k1.map(a=>k2.map(b=>CARDS.filter(c=>key(c,d1)===a&&key(c,d2)===b)));
+ $('#g2tab').innerHTML=`<table class="tb"><caption>${zz('卡片分類表')}</caption><tr><th></th>${k2.map(b=>`<th>${zz(g2lab(d2,b))}</th>`).join('')}<th>${zz('合計')}</th></tr>${k1.map((a,i)=>`<tr><th>${zz(g2lab(d1,a))}</th>${M[i].map(x=>`<td class="num">${x.length}</td>`).join('')}<td class="num">${sum(M[i].map(x=>x.length))}</td></tr>`).join('')}</table>`;
+ $('#g2pic').innerHTML=`<table class="tb picto"><caption>${zz('卡片分類圖')}</caption>${k1.map((a,i)=>`<tr><th>${zz(g2lab(d1,a))}</th><td>${M[i].map((x,j)=>`<span class="note">${zz(g2lab(d2,k2[j]))}</span> <span class="em">${x.map(c=>c.e).join('')||'－'}</span>`).join('　')}</td></tr>`).join('')}</table>`;
+ const qs=[];const used=new Set();while(qs.length<3){const i=rnd(0,2),j=rnd(0,2);if(used.has(i+'-'+j))continue;used.add(i+'-'+j);const ans=M[i][j].length;
+  const kk=d1==='k'?[k2[j],k1[i]]:[k1[i],k2[j]];qs.push({z:1,q:zz(`${kk[0]}色的${kk[1]}有幾個？`),opts:['0','1','2','3','4','5'],ans:String(ans),exp:zz(`看表格「${g2lab(d1,k1[i])}」那一排、「${g2lab(d2,k2[j])}」那一格，是 ${ans} 個。`),hint:zz('找到表格上對的那一排和那一格。')})}
+ const tot=k1.map(a=>CARDS.filter(c=>key(c,d1)===a).length),mx=Math.max(...tot);
+ qs.push({z:1,q:zz('第一次分類後，哪一組最多？'),opts:k1.map(a=>g2lab(d1,a)),ans:g2lab(d1,k1[tot.indexOf(mx)]),exp:zz(`它有 ${mx} 個。`),hint:zz('看表格最右邊的「合計」。')});
+ qlist($('#g2q'),qs)}
+$('#g2area').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b){g2.sp.add(b.dataset.sp);g2render()}});
+$$('[data-g2o]').forEach(b=>b.onclick=()=>{g2.o=b.dataset.g2o;g2.sp.clear();g2render()});
+$('#g2all').onclick=()=>{keysOf(g2.o[0]).forEach(k=>g2.sp.add(k));g2render()};
+$('#g2reset').onclick=()=>{g2.sp.clear();g2render()};
+
+/* ---------- 三年級 ---------- */
+const G3D={fruit:{t:'三年甲班最喜歡的水果',col:'水果',items:['蘋果','香蕉','芭樂','西瓜','葡萄'],m:[3,2,4,2,1],f:[4,3,1,1,3]},
+ way:{t:'三年甲班的上學方式',col:'上學方式',items:['走路','家長接送','騎腳踏車','搭公車'],m:[5,4,2,1],f:[3,6,1,3]}};
+const g3={sc:'fruit',stu:[],rec:new Set(),two:false,hl:null};
+function g3build(){const d=G3D[g3.sc],a=[];d.items.forEach((it,i)=>{for(let k=0;k<d.m[i];k++)a.push({i,s:'男'});for(let k=0;k<d.f[i];k++)a.push({i,s:'女'})});g3.stu=shuffle(a);g3.rec=new Set();g3.hl=null;g3render();g3qs()}
+function g3cnt(){const d=G3D[g3.sc],m=d.items.map(()=>0),f=d.items.map(()=>0);g3.rec.forEach(k=>{const s=g3.stu[k];(s.s==='男'?m:f)[s.i]++});return {m,f}}
+function g3render(){const d=G3D[g3.sc];$$('[data-g3s]').forEach(b=>b.classList.toggle('on',b.dataset.g3s===g3.sc));
+ $('#g3stu').innerHTML=g3.stu.map((s,k)=>`<button class="stu ${s.s==='男'?'boy':'girl'}${g3.rec.has(k)?' done':''}" data-k="${k}"><b>${k+1}號</b><span class="sx">${s.s==='男'?'■ 男生':'● 女生'}</span><span>${esc(d.items[s.i])}</span></button>`).join('');
+ const {m,f}=g3cnt(),t=d.items.map((_,i)=>m[i]+f[i]);
+ $('#g3t1').innerHTML=`<table class="tb"><caption>${esc(d.t)}</caption><tr><th>${esc(d.col)}</th><th>畫記</th><th>人數（人）</th></tr>${d.items.map((it,i)=>`<tr><th>${esc(it)}</th><td class="tal">${tal(t[i])}</td><td class="num">${t[i]}</td></tr>`).join('')}<tr><th>合計</th><td></td><td class="num">${sum(t)}</td></tr></table>`;
+ const left=g3.stu.length-g3.rec.size;$('#g3tip').innerHTML=left?`還有 <b>${left}</b> 位同學沒記錄。每 5 個人畫成一個「正」字，比較好數。`:`全部 ${g3.stu.length} 人都記錄好了！一維表格只用「${esc(d.col)}」一種分類來整理。`;
+ $('#g3two').classList.toggle('on',g3.two);$('#g3two').textContent=g3.two?'回到一維表格':'加入「男生／女生」分類';
+ if(!g3.two){$('#g3t2').innerHTML='';return}
+ const H=g3.hl||{},cls=(r,c)=>{const a=(H.r===r&&H.c==null)||(H.c===c&&H.r==null)||(H.r===r&&H.c===c);return a?' hl':((H.r===r||H.c===c)&&H.r!=null&&H.c!=null?' hl2':'')};
+ const cols=['男生','女生','合計'],row=i=>[m[i],f[i],t[i]];
+ $('#g3t2').innerHTML=`<table class="tb"><caption>${esc(d.t)}（男生、女生）</caption><tr><th>${esc(d.col)}＼性別</th>${cols.map((c,j)=>`<th class="clk${cls(-1,j)}" data-c="${j}">${c}</th>`).join('')}</tr>${d.items.map((it,i)=>`<tr><th class="clk${cls(i,-1)}" data-r="${i}">${esc(it)}</th>${row(i).map((v,j)=>`<td class="num clk${cls(i,j)}" data-r="${i}" data-c="${j}">${v}</td>`).join('')}</tr>`).join('')}<tr><th class="clk${cls(d.items.length,-1)}" data-r="${d.items.length}">合計</th>${[sum(m),sum(f),sum(t)].map((v,j)=>`<td class="num clk${cls(d.items.length,j)}" data-r="${d.items.length}" data-c="${j}">${v}</td>`).join('')}</tr></table>`;
+ let say='點表格看看！';const N=d.items.length,nm=i=>i===N?'全部的人':`喜歡${d.items[i]}的人`.replace('喜歡家長接送','家長接送').replace(/喜歡(走路|騎腳踏車|搭公車)/,'$1上學');
+ const rv=i=>i===N?[sum(m),sum(f),sum(t)]:row(i);
+ if(H.r!=null&&H.c==null)say=`<b>第 ${H.r+1} 列</b>（橫的一排）：${esc(nm(H.r))}，男生 ${rv(H.r)[0]} 人、女生 ${rv(H.r)[1]} 人，合計 ${rv(H.r)[2]} 人。`;
+ else if(H.c!=null&&H.r==null)say=`<b>「${cols[H.c]}」這一行</b>（直的一排）：${H.c<2?`所有${cols[H.c]}的人數，一共 ${[sum(m),sum(f)][H.c]} 人。`:`每一種的總人數，全班一共 ${sum(t)} 人。`}`;
+ else if(H.r!=null)say=`第 ${H.r+1} 列、「${cols[H.c]}」這一行交會的格子：${esc(nm(H.r))}中，${H.c<2?cols[H.c]:'男生和女生合起來'}有 <b>${rv(H.r)[H.c]}</b> 人。`;
+ $('#g3say').innerHTML=say}
+function g3qs(){const d=G3D[g3.sc],t=d.items.map((_,i)=>d.m[i]+d.f[i]),mx=Math.max(...t),mn=Math.min(...t),im=t.indexOf(mx),il=t.indexOf(mn);
+ if(g3.rec.size<g3.stu.length){$('#g3q').innerHTML='<p class="note">把同學的資料全部記錄好，就會出現報讀題目。</p>';return}
+ const qs=[{q:`哪一項的人數最多？`,opts:d.items,ans:d.items[im],exp:`${d.items[im]}有 ${mx} 人。`},{q:`哪一項的人數最少？`,opts:d.items,ans:d.items[il],exp:`${d.items[il]}只有 ${mn} 人。`},
+  {q:`最多的「${d.items[im]}」比最少的「${d.items[il]}」多幾人？`,opts:numOpts(mx-mn,0),ans:String(mx-mn),exp:`${mx}－${mn}＝${mx-mn}（人）`,hint:'用減法算算看。'},{q:`全班一共有幾人？`,opts:numOpts(sum(t),1),ans:String(sum(t)),exp:'看「合計」那一格。',hint:'找表格的「合計」。'}];
+ if(g3.two){const j=rnd(0,d.items.length-1);qs.push({q:`看二維表格：${d.items[j]}的女生有幾人？`,opts:numOpts(d.f[j],0),ans:String(d.f[j]),exp:`「${d.items[j]}」那一列和「女生」那一行交會的格子。`,hint:'先找列，再找行。'},{q:'男生一共有幾人？',opts:numOpts(sum(d.m),1),ans:String(sum(d.m)),exp:'看「男生」那一行最下面的合計。',hint:'找「男生」那一行。'})}
+ qlist($('#g3q'),qs)}
+$('#g3stu').addEventListener('click',e=>{const b=e.target.closest('.stu');if(!b)return;const k=+b.dataset.k;g3.rec.has(k)?g3.rec.delete(k):g3.rec.add(k);g3render();if(g3.rec.size===g3.stu.length||g3.rec.size===g3.stu.length-1)g3qs()});
+$('#g3t2').addEventListener('click',e=>{const c=e.target.closest('.clk');if(!c)return;g3.hl={r:c.dataset.r!=null?+c.dataset.r:null,c:c.dataset.c!=null?+c.dataset.c:null};if(g3.hl.r==null)delete g3.hl.r;if(g3.hl.c==null)delete g3.hl.c;g3render()});
+$$('[data-g3s]').forEach(b=>b.onclick=()=>{g3.sc=b.dataset.g3s;g3build()});
+$('#g3all').onclick=()=>{g3.stu.forEach((_,k)=>g3.rec.add(k));g3render();g3qs()};
+$('#g3reset').onclick=()=>g3build();
+$('#g3two').onclick=()=>{g3.two=!g3.two;g3.hl=null;g3render();g3qs()};
+
+/* ---------- 四年級 ---------- */
+const PARTS=[['title','標題','標題告訴我們：這張圖在統計什麼。'],['y','縱軸','縱軸是直的那條線，表示「數量」，越往上數量越多。'],['x','橫軸','橫軸是橫的那條線，上面排著要比較的「項目」，這裡是各種運動。'],['unit','單位','單位告訴我們數量用什麼來算，這裡是「人」。讀圖時要記得說單位。'],['scale','刻度','刻度是縱軸上的數字和格線。這張圖每一格代表 2 人，所以要兩個兩個數。'],['bar','長條','長條越高，人數越多。點一下長條，就能讀出它的人數。']];
+const D4A={title:'四年甲班最喜歡的運動',labels:['躲避球','跳繩','籃球','桌球'],series:[{v:[12,8,10,6]}],max:14,step:2,unit:'人',xname:'運動'};
+let g4part='title',g4bi=null;
+$('#g4parts').innerHTML=PARTS.map(p=>`<button class="btn" data-p="${p[0]}">${p[1]}</button>`).join('');
+function g4aDraw(){const svg=$('#g4a');bar(svg,{...D4A,hi:g4bi!=null?[g4bi]:null});$$('[data-part]',svg).forEach(e=>e.classList.toggle('lit',e.dataset.part===g4part));$$('#g4parts .btn').forEach(b=>b.classList.toggle('on',b.dataset.p===g4part))}
+function g4aSay(){const p=PARTS.find(x=>x[0]===g4part);$('#g4asay').innerHTML=`<b>${p[1]}</b>：${p[2]}`+(g4part==='bar'&&g4bi!=null?`<br>${D4A.labels[g4bi]}的長條到 ${D4A.series[0].v[g4bi]}，表示有 <b>${D4A.series[0].v[g4bi]} 人</b>。`:'')}
+mount($('#g4a'),g4aDraw);
+$('#g4parts').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;g4part=b.dataset.p;g4bi=null;g4aDraw();g4aSay()};
+$('#g4a').addEventListener('click',e=>{const p=e.target.closest('[data-part]');if(!p)return;g4part=p.dataset.part;g4bi=p.dataset.i!=null?+p.dataset.i:null;g4aDraw();g4aSay()});
+
+const POOL={運動:['躲避球','跳繩','籃球','桌球','足球','游泳'],水果:['蘋果','香蕉','芭樂','西瓜','葡萄','芒果'],點心:['布丁','雞蛋糕','薯條','冰淇淋','鬆餅'],課:['體育','美勞','音樂','自然','國語','英語'],寵物:['狗','貓','兔子','烏龜','倉鼠'],顏色:['紅色','藍色','綠色','黃色','紫色']};
+const PT={運動:'最喜歡的運動',水果:'最喜歡的水果',點心:'最喜歡的點心',課:'最喜歡的課',寵物:'想養的寵物',顏色:'最喜歡的顏色'};
+const g4b={d:{title:'四年乙班最喜歡的課',labels:['體育','美勞','音樂','自然'],v:[14,9,7,11],max:16,step:2,unit:'人',xname:'課'},u:[0,0,0,0],bad:null,sel:0,geo:null};
+const tbl1=(t,col,labs,v,unit,hi)=>`<table class="tb"><caption>${esc(t)}</caption><tr><th>${esc(col)}</th>${labs.map((l,i)=>`<th${hi&&hi.includes(i)?' class="hl"':''}>${esc(l)}</th>`).join('')}</tr><tr><th>人數（${esc(unit)}）</th>${v.map((x,i)=>`<td class="num${hi&&hi.includes(i)?' hl':''}">${x}</td>`).join('')}</tr></table>`;
+function g4bRender(){const d=g4b.d;$('#g4bt').innerHTML=tbl1(d.title,d.xname,d.labels,d.v,d.unit)}
+function g4bDraw(){const d=g4b.d;g4b.geo=bar($('#g4b'),{title:d.title,labels:d.labels,series:[{v:g4b.u,c:2}],max:d.max,step:d.step,unit:d.unit,xname:d.xname,bad:g4b.bad,hi:[g4b.sel],val:true})}
+mount($('#g4b'),g4bDraw);g4bRender();
+(()=>{const svg=$('#g4b');let drag=false;
+ const set=e=>{const g=g4b.geo;if(!g)return;const r=svg.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!drag){g4b.sel=g.iOf(x)}g4b.u[g4b.sel]=Math.max(0,Math.min(g4b.d.max,Math.round(g.vOf(y))));g4b.bad=null;g4bDraw()};
+ svg.addEventListener('pointerdown',e=>{drag=false;set(e);drag=true;svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener('pointermove',e=>{if(drag)set(e)});
+ svg.addEventListener('pointerup',()=>{drag=false});svg.addEventListener('pointercancel',()=>{drag=false});
+ svg.addEventListener('keydown',e=>{const L=g4b.d.labels.length;if(e.key==='ArrowLeft')g4b.sel=(g4b.sel+L-1)%L;else if(e.key==='ArrowRight')g4b.sel=(g4b.sel+1)%L;else if(e.key==='ArrowUp')g4b.u[g4b.sel]=Math.min(g4b.d.max,g4b.u[g4b.sel]+1);else if(e.key==='ArrowDown')g4b.u[g4b.sel]=Math.max(0,g4b.u[g4b.sel]-1);else return;e.preventDefault();g4b.bad=null;g4bDraw()})})();
+const gridTxt=n=>{const w=Math.floor(n),h=n-w>0;return (w?w+' 格':'')+(h?(w?'半':'半格'):'')};
+$('#g4bcheck').onclick=()=>{const d=g4b.d,bad=new Set(),tips=[];d.v.forEach((v,i)=>{const df=v-g4b.u[i];if(df){bad.add(i);tips.push(`${d.labels[i]}應該是 ${v} ${d.unit}，你畫了 ${g4b.u[i]} ${d.unit}，要${df>0?'往上':'往下'}再拉 ${gridTxt(Math.abs(df)/d.step)}。`)}});
+ g4b.bad=bad;g4bDraw();$('#g4bsay').innerHTML=bad.size?`紅色虛線的長條要再調整：<br>${tips.join('<br>')}`:`<b>全部正確！</b> 每一格代表 ${d.step} ${d.unit}，單數的人數要畫到兩條格線的正中間。`};
+$('#g4bclr').onclick=()=>{g4b.u=g4b.d.labels.map(()=>0);g4b.bad=null;g4bDraw()};
+$('#g4bnew').onclick=()=>{const k=pick(Object.keys(POOL)),n=rnd(4,5),labs=shuffle(POOL[k]).slice(0,n);g4b.d={title:'四年乙班'+PT[k],labels:labs,v:distinct(n,2,15),max:16,step:2,unit:'人',xname:k==='課'?'課':k};g4b.u=labs.map(()=>0);g4b.bad=null;g4b.sel=0;g4bRender();g4bDraw();$('#g4bsay').textContent='新題目來了！每一格代表 2 人。'};
+
+const G4V={hz:{lead:'橫式長條圖：長條是橫的，數量看下面的橫軸。',o:{title:'四年級各班回收的寶特瓶',labels:['四甲','四乙','四丙','四丁'],series:[{v:[45,30,55,40],c:2}],max:60,step:10,unit:'支',hz:true,xname:'班級'},
+  qs:[{q:'哪一班回收的寶特瓶最多？',opts:['四甲','四乙','四丙','四丁'],ans:'四丙',exp:'四丙的長條最長，有 55 支。'},{q:'四丙比四乙多回收幾支？',opts:['15','20','25','30'],ans:'25',exp:'55－30＝25（支）',hint:'先讀出兩班各幾支，再相減。'}]},
+ dual:{lead:'雙色長條圖：一個項目有兩條長條，看下面的圖例分辨男生和女生（也可以打開右上角的花紋）。',o:{title:'四年甲班喜歡的點心（男生、女生）',labels:['布丁','雞蛋糕','薯條','冰淇淋'],series:[{n:'男生',v:[8,6,11,7],c:0},{n:'女生',v:[10,9,5,7],c:1}],max:12,step:2,unit:'人',xname:'點心'},
+  qs:[{q:'哪一種點心，男生和女生一樣多？',opts:['布丁','雞蛋糕','薯條','冰淇淋'],ans:'冰淇淋',exp:'冰淇淋的兩條長條一樣高，都是 7 人。'},{q:'哪一種點心，男生比女生多？',opts:['布丁','雞蛋糕','薯條','冰淇淋'],ans:'薯條',exp:'薯條：男生 11 人、女生 5 人。'},{q:'喜歡雞蛋糕的一共有幾人？',opts:['12','14','15','16'],ans:'15',exp:'男生 6 人＋女生 9 人＝15 人。',hint:'把兩條長條的人數加起來。'}]},
+ brk:{lead:'縱軸上的「≈」是省略符號：0 到 120 公分中間省略了，讓長條的差別看得更清楚。',o:{title:'第一組同學的身高',labels:['阿哲','小安','美美','大雄'],series:[{v:[138,132,145,141],c:4}],base:120,brk:true,max:150,step:5,unit:'公分',xname:'姓名',val:true},
+  qs:[{q:'最高的同學比最矮的同學高幾公分？',opts:['7','11','13','17'],ans:'13',exp:'美美 145 公分－小安 132 公分＝13 公分。'},{q:'為什麼要用省略符號（≈）？',opts:['讓長條的差別看得更清楚','0 到 120 可以隨便畫','因為身高沒有單位'],ans:'讓長條的差別看得更清楚',exp:'大家的身高都超過 120 公分，省略下面那一段，差別就變明顯了。'}]}};
+let g4v='hz',g4nb=false;
+function g4cDraw(){const c=G4V[g4v];let o=c.o;if(g4v==='brk'&&g4nb)o={...o,base:0,brk:false,step:10};bar($('#g4c'),o)}
+function g4cSet(v){g4v=v;g4nb=false;$$('[data-g4v]').forEach(b=>b.classList.toggle('on',b.dataset.g4v===v));$('#g4brk').hidden=v!=='brk';$('#g4brk').textContent='拿掉省略符號看看';$('#g4vlead').textContent=G4V[v].lead;g4cDraw();qlist($('#g4cq'),G4V[v].qs)}
+mount($('#g4c'),g4cDraw);
+$$('[data-g4v]').forEach(b=>b.onclick=()=>g4cSet(b.dataset.g4v));
+$('#g4brk').onclick=()=>{g4nb=!g4nb;$('#g4brk').textContent=g4nb?'加回省略符號':'拿掉省略符號看看';$('#g4vlead').textContent=g4nb?'沒有省略符號時，長條都很高，差別反而不容易看出來。':G4V.brk.lead;g4cDraw()};
+
+const G4L={temp:{o:{title:'某一天的氣溫變化',labels:['6時','8時','10時','12時','14時','16時','18時'],values:[18,20,25,28,29,26,23],base:16,brk:true,max:30,step:2,unit:'°C',xname:'時間',val:true},
+  qs:[{q:'哪一段時間，氣溫上升最多？',opts:['6時→8時','8時→10時','10時→12時','12時→14時'],ans:'8時→10時',exp:'從 20°C 升到 25°C，上升 5°C，線也最陡。',hint:'線越陡，變化越大。'},{q:'從幾時開始，氣溫一直下降？',opts:['12時','14時','16時','18時'],ans:'14時',exp:'14 時 29°C 最高，之後線往下走。'},{q:'推論：照這個趨勢，晚上 8 時的氣溫最可能是多少？',opts:['約 21°C','約 30°C','約 35°C'],ans:'約 21°C',exp:'傍晚以後氣溫一直下降，所以會比 23°C 再低一點。'}]},
+ h:{o:{title:'小哲 6～12 歲的身高',labels:['6歲','7歲','8歲','9歲','10歲','11歲','12歲'],values:[116,122,127,131,138,146,152],base:110,brk:true,max:155,step:5,unit:'公分',xname:'年齡',val:true},
+  qs:[{q:'哪一年長高最多？',opts:['6歲→7歲','8歲→9歲','10歲→11歲','11歲→12歲'],ans:'10歲→11歲',exp:'138→146，長高 8 公分，這一段線最陡。'},{q:'從 6 歲到 12 歲，一共長高幾公分？',opts:['30','34','36','40'],ans:'36',exp:'152－116＝36（公分）'},{q:'推論：13 歲時，小哲的身高最可能是多少？',opts:['約 140 公分','約 157 公分','約 200 公分'],ans:'約 157 公分',exp:'每年大約長高 5～8 公分，所以會比 152 公分再高一些。'}]}};
+let g4l='temp',g4seg=null;
+function g4dDraw(){line($('#g4d'),{...G4L[g4l].o,hiSeg:g4seg})}
+mount($('#g4d'),g4dDraw);
+$('#g4d').addEventListener('click',e=>{const h=e.target.closest('[data-seg]');if(!h)return;g4seg=+h.dataset.seg;g4dDraw();const o=G4L[g4l].o,a=o.values[g4seg],b=o.values[g4seg+1],d=b-a;
+ $('#g4dsay').innerHTML=`${o.labels[g4seg]} → ${o.labels[g4seg+1]}：${a} → ${b}，<b>${d>0?'上升':d<0?'下降':'沒有變'} ${Math.abs(d)} ${o.unit}</b>。`});
+$$('[data-g4l]').forEach(b=>b.onclick=()=>{g4l=b.dataset.g4l;g4seg=null;$$('[data-g4l]').forEach(x=>x.classList.toggle('on',x===b));g4dDraw();$('#g4dsay').textContent='點一段線試試看。';qlist($('#g4dq'),G4L[g4l].qs)});
+
+/* ---------- 五年級 ---------- */
+const G5D={t:{title:'一週的最高氣溫',labels:['一','二','三','四','五','六','日'],v:[21,23,22,25,27,26,28],base:18,brk:true,max:30,step:2,snap:1,unit:'°C',xname:'星期',col:'氣溫（°C）',lo:19,hi:29},
+ r:{title:'某地一年的雨量（範例資料）',labels:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],v:[90,150,180,180,240,320,230,300,340,120,90,70],base:0,max:400,step:50,snap:10,unit:'毫米',xname:'月份',col:'雨量（毫米）',lo:5,hi:38}};
+const g5={k:'t',u:[],sel:0,join:false,bad:null,geo:null,view:'line'};
+function g5init(){const d=G5D[g5.k];g5.u=d.labels.map(()=>null);g5.sel=0;g5.join=false;g5.bad=null;
+ $('#g5t').innerHTML=`<table class="tb"><caption>${esc(d.title)}</caption><tr><th>${esc(d.xname)}</th>${d.labels.map(l=>`<th>${esc(l)}</th>`).join('')}</tr><tr><th>${esc(d.col)}</th>${d.v.map(x=>`<td class="num">${x}</td>`).join('')}</tr></table>`;
+ $$('[data-g5d]').forEach(b=>b.classList.toggle('on',b.dataset.g5d===g5.k));$('#g5say').textContent=`縱軸每一格代表 ${d.step} ${d.unit}${d.brk?'，下面的「≈」表示省略了 0 到 '+d.base:''}。`;g5draw()}
+function g5draw(){const d=G5D[g5.k];g5.geo=line($('#g5a'),{title:d.title,labels:d.labels,values:g5.u,base:d.base,brk:d.brk,max:d.max,step:d.step,unit:d.unit,xname:d.xname,join:g5.join,bad:g5.bad,sel:g5.sel,val:true})}
+mount($('#g5a'),g5draw);
+(()=>{const svg=$('#g5a');svg.addEventListener('pointerdown',e=>{const g=g5.geo;if(!g)return;const d=G5D[g5.k],r=svg.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y>g.y1+4)return;
+  g5.sel=g.iOf(x);g5.u[g5.sel]=Math.max(d.base,Math.min(d.max,Math.round(g.vOf(y)/d.snap)*d.snap));g5.bad=null;g5draw();g5left()});
+ svg.addEventListener('keydown',e=>{const map={ArrowLeft:'g5prev',ArrowRight:'g5next',ArrowUp:'g5up',ArrowDown:'g5dn'};if(map[e.key]){e.preventDefault();$('#'+map[e.key]).click()}})})();
+function g5left(){const n=g5.u.filter(x=>x==null).length;if(n)$('#g5say').textContent=`還有 ${n} 個點還沒畫。`;else if(!g5.join)$('#g5say').textContent='點都畫好了，按「連線」把點依序連起來吧！'}
+$('#g5prev').onclick=()=>{g5.sel=(g5.sel+g5.u.length-1)%g5.u.length;g5draw()};$('#g5next').onclick=()=>{g5.sel=(g5.sel+1)%g5.u.length;g5draw()};
+const g5adj=s=>{const d=G5D[g5.k];const c=g5.u[g5.sel]==null?d.base:g5.u[g5.sel];g5.u[g5.sel]=Math.max(d.base,Math.min(d.max,c+s*d.snap));g5.bad=null;g5draw();g5left()};
+$('#g5up').onclick=()=>g5adj(1);$('#g5dn').onclick=()=>g5adj(-1);
+$('#g5join').onclick=()=>{const n=g5.u.filter(x=>x==null).length;if(n){$('#g5say').textContent=`還有 ${n} 個點沒畫，先把點畫完再連線。`;return}g5.join=true;g5draw();$('#g5say').textContent='連好了！按「檢查」看看點的位置對不對。'};
+$('#g5check').onclick=()=>{const d=G5D[g5.k],bad=new Set();d.v.forEach((v,i)=>{if(g5.u[i]!==v)bad.add(i)});g5.bad=bad;g5draw();
+ $('#g5say').innerHTML=bad.size?`紅色虛線的點要再調整：${[...bad].map(i=>`${d.labels[i]}應該是 ${d.v[i]}`).join('、')}。`:(g5.join?'<b>完成了！</b>點都對，線也連好了。看看哪一段上升最多？':'點都對了！記得按「連線」完成折線圖。')};
+$('#g5clr').onclick=()=>g5init();
+$('#g5new').onclick=()=>{const d=G5D[g5.k];d.v=d.labels.map(()=>rnd(d.lo,d.hi)*(g5.k==='r'?10:1));if(g5.k==='r')d.title='某地一年的雨量（隨機資料）';g5init()};
+$$('[data-g5d]').forEach(b=>b.onclick=()=>{g5.k=b.dataset.g5d;g5init()});
+function g5bDraw(){const d=G5D.t,o={title:'一週的最高氣溫',labels:d.labels,base:18,brk:true,max:30,step:2,unit:'°C',xname:'星期'};if(g5.view==='bar')bar($('#g5b'),{...o,series:[{v:d.v,c:4}],val:true});else line($('#g5b'),{...o,values:d.v,val:true});$$('[data-g5c]').forEach(b=>b.classList.toggle('on',b.dataset.g5c===g5.view))}
+mount($('#g5b'),g5bDraw);$$('[data-g5c]').forEach(b=>b.onclick=()=>{g5.view=b.dataset.g5c;g5bDraw()});
+const S5=[['一週每天的氣溫變化','折線圖','氣溫隨著時間改變，折線圖看得出上升和下降。'],['班上同學最喜歡的顏色','長條圖','各種顏色之間沒有先後順序，是比較多少。'],['一棵小樹每個月長高的情形','折線圖','依照月份的順序看變化。'],['各班回收紙類的重量','長條圖','各班之間比較多少，沒有時間順序。'],['一年中每個月的雨量變化','折線圖','依月份看雨量怎麼變化。'],['各種動物的平均壽命','長條圖','比較不同動物，項目沒有順序。']];
+sorter($('#g5s'),S5,['長條圖','折線圖']);
+
+/* ---------- 六年級 ---------- */
+const D6A={title:'六年級 300 位學生的上學方式',labels:['走路','家長接送','騎腳踏車','搭公車'],values:[35,30,20,15],total:300,unit:'人'};let g6hi=null;
+mount($('#g6a'),()=>pie($('#g6a'),{...D6A,hi:g6hi}));
+$('#g6a').addEventListener('click',e=>{const w=e.target.closest('[data-i]');if(!w)return;g6hi=+w.dataset.i;pie($('#g6a'),{...D6A,hi:g6hi});const p=D6A.values[g6hi];$('#g6asay').innerHTML=`<b>${D6A.labels[g6hi]}</b> 占全體的 ${p}%，也就是 300 × ${p}% ＝ <b>${300*p/100} 人</b>。`});
+qlist($('#g6aq'),[{q:'走路上學的人，占全體的百分之幾？',opts:['15%','20%','30%','35%'],ans:'35%',exp:'走路那一塊標著 35%。'},{q:'騎腳踏車上學的有幾人？',opts:['20','45','60','80'],ans:'60',exp:'300 × 20% ＝ 60（人）',hint:'全體人數 × 百分率。'},{q:'走路的比搭公車的多百分之幾？',opts:['15%','20%','25%','35%'],ans:'20%',exp:'35%－15%＝20%'},{q:'家長接送和搭公車合起來，占全體的百分之幾？',opts:['35%','45%','50%','55%'],ans:'45%',exp:'30%＋15%＝45%'}]);
+
+const g6={d:{title:'六年甲班最喜歡的課',labels:['體育','美勞','音樂','其他'],p:[40,25,20,15]},cells:Array(100).fill(-1),cur:0,mode:'paint',b:[25,50,75],geo:null};
+function g6bInfo(){const d=g6.d,cnt=d.labels.map((_,i)=>g6.mode==='paint'?g6.cells.filter(c=>c===i).length:[g6.b[0],g6.b[1]-g6.b[0],g6.b[2]-g6.b[1],100-g6.b[2]][i]);
+ $('#g6bt').innerHTML=`<table class="tb"><caption>${esc(d.title)}</caption><tr><th>課</th><th>百分率</th><th>你${g6.mode==='paint'?'塗了':'分了'}</th></tr>${d.labels.map((l,i)=>`<tr><th>${swatch(i)} ${esc(l)}</th><td class="num">${d.p[i]}%</td><td class="num${cnt[i]===d.p[i]?'':' hl'}">${cnt[i]} 格</td></tr>`).join('')}</table>`;
+ $('#g6pal').innerHTML=g6.mode==='paint'?d.labels.map((l,i)=>`<button class="btn${g6.cur===i?' on':''}" data-cc="${i}">${swatch(i)}${esc(l)}</button>`).join('')+`<button class="btn${g6.cur===-1?' on':''}" data-cc="-1">橡皮擦</button>`:''}
+function g6bDraw(){const svg=$('#g6b'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const F=cf(),r=Math.min(W,H)/2-F*1.6,cx=W/2,cy=H/2,T=Math.PI*2;g6.geo={cx,cy,r};
+ let s='';const cat=k=>{if(g6.mode==='paint')return g6.cells[k];const b=g6.b;return k<b[0]?0:k<b[1]?1:k<b[2]?2:3};
+ for(let k=0;k<100;k++){const c=cat(k);s+=`<path d="${wedge(cx,cy,r,k/100*T,(k+1)/100*T)}" style="fill:${c<0?'var(--paper)':fillOf(c)};stroke:var(--grid);stroke-width:1"/>`}
+ for(let k=0;k<100;k+=10){const a=k/100*T;s+=`<line x1="${cx}" y1="${cy}" x2="${cx+r*Math.sin(a)}" y2="${cy-r*Math.cos(a)}" stroke="var(--axis)" stroke-width="1.6" opacity=".55"/><text class="t sm" x="${cx+(r+F*.9)*Math.sin(a)}" y="${cy-(r+F*.9)*Math.cos(a)+F*.35}" text-anchor="middle" font-size="${F*.8}">${k}</text>`}
+ s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--axis)" stroke-width="2.4"/>`;
+ if(g6.mode==='line'){const st=[0,...g6.b];st.forEach((b,i)=>{const a=b/100*T;s+=`<line x1="${cx}" y1="${cy}" x2="${cx+r*Math.sin(a)}" y2="${cy-r*Math.cos(a)}" stroke="var(--ink)" stroke-width="3"/>`;if(i)s+=`<circle data-h="${i-1}" cx="${cx+r*Math.sin(a)}" cy="${cy-r*Math.cos(a)}" r="${F*1.05}" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" style="cursor:grab"/>`});
+  const ed=[...st,100];g6.d.labels.forEach((l,i)=>{const m=(ed[i]+ed[i+1])/200*T;if(ed[i+1]-ed[i]>=6)s+=`<text class="lbl" font-size="${F*1.1}" x="${cx+r*.6*Math.sin(m)}" y="${cy-r*.6*Math.cos(m)+F*.35}" text-anchor="middle">${esc(l)} ${ed[i+1]-ed[i]}%</text>`})}
+ svg.style.fontSize=F+'px';svg.innerHTML=s}
+mount($('#g6b'),g6bDraw);hooks.push(g6bInfo);
+(()=>{const svg=$('#g6b');let act=null;
+ const ang=e=>{const r=svg.getBoundingClientRect(),g=g6.geo,dx=e.clientX-r.left-g.cx,dy=e.clientY-r.top-g.cy;let a=Math.atan2(dx,-dy);if(a<0)a+=Math.PI*2;return {a,d:Math.hypot(dx,dy)}};
+ const paint=e=>{const {a,d}=ang(e);if(d>g6.geo.r*1.12)return;const k=Math.min(99,Math.floor(a/(Math.PI*2)*100));let ks=[k];
+  if(act.last!=null&&act.last!==k){const f=(k-act.last+100)%100,b=(act.last-k+100)%100,st=f<=b?1:-1,n=Math.min(f,b);ks=[];for(let j=1;j<=n;j++)ks.push((act.last+st*j+100)%100)}
+  act.last=k;let ch=false;ks.forEach(x=>{if(g6.cells[x]!==g6.cur){g6.cells[x]=g6.cur;ch=true}});if(ch){g6bDraw();g6bInfo()}};
+ const move=e=>{const {a}=ang(e);let p=Math.round(a/(Math.PI*2)*100);const i=act.h,lo=i?g6.b[i-1]+1:1,hi=i<2?g6.b[i+1]-1:99;if(p===0&&i===2)p=100;g6.b[i]=Math.max(lo,Math.min(hi,p));g6bDraw();g6bInfo()};
+ svg.addEventListener('pointerdown',e=>{if(!g6.geo)return;svg.setPointerCapture(e.pointerId);if(g6.mode==='paint'){act={p:1};paint(e)}else{const h=e.target.closest('[data-h]');let i;if(h)i=+h.dataset.h;else{const p=ang(e).a/(Math.PI*2)*100;i=g6.b.map((b,j)=>[Math.abs(b-p),j]).sort((x,y)=>x[0]-y[0])[0][1]}act={h:i};move(e)}});
+ svg.addEventListener('pointermove',e=>{if(!act)return;act.p?paint(e):move(e)});
+ const end=()=>{act=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end)})();
+$('#g6pal').onclick=e=>{const b=e.target.closest('[data-cc]');if(!b)return;g6.cur=+b.dataset.cc;g6bInfo()};
+function g6mode(m){g6.mode=m;$$('[data-g6m]').forEach(b=>b.classList.toggle('on',b.dataset.g6m===m));g6bDraw();g6bInfo();$('#g6bsay').textContent=m==='paint'?'選一個顏色，在圓上按住拖動就能塗格子；手指滑過的格子都會塗到，滑快也不會漏格。':'拖動圓邊上的白色圓點，移動分界線。第一條線固定在最上面。'}
+$$('[data-g6m]').forEach(b=>b.onclick=()=>g6mode(b.dataset.g6m));
+$('#g6clr').onclick=()=>{g6.cells.fill(-1);g6.b=[25,50,75];g6.cur=0;g6bDraw();g6bInfo()};
+$('#g6new').onclick=()=>{let p;do{p=[0,0,0,0].map(()=>rnd(1,8));}while(sum(p)!==20||new Set(p).size<4);const k=pick(['運動','水果','點心','寵物']),labs=shuffle(POOL[k]).slice(0,3);
+ const order=p.map((v,i)=>[v*5,i]).sort((a,b)=>b[0]-a[0]);g6.d={title:'六年乙班'+PT[k],labels:[...labs,'其他'],p:[order[0][0],order[1][0],order[2][0],order[3][0]]};$('#g6clr').click();$('#g6bsay').textContent='新題目！記得從最上面開始，依序一類接一類。'};
+$('#g6check').onclick=()=>{const d=g6.d,say=$('#g6bsay');
+ if(g6.mode==='paint'){const cnt=d.labels.map((_,i)=>g6.cells.filter(c=>c===i).length),emp=g6.cells.filter(c=>c<0).length,wr=d.labels.filter((_,i)=>cnt[i]!==d.p[i]);
+  if(wr.length){say.innerHTML=`${wr.map(l=>{const i=d.labels.indexOf(l);return `${l}要塗 ${d.p[i]} 格（現在 ${cnt[i]} 格）`}).join('、')}。`;return}
+  if(emp){say.textContent=`還有 ${emp} 格沒塗。`;return}
+  let ch=0;for(let k=0;k<100;k++)if(g6.cells[k]!==g6.cells[(k+99)%100])ch++;
+  say.innerHTML=ch>4?'格數都對了！不過同一類的格子最好連在一起，圓形圖才清楚喔。':'<b>完成了！</b>每一類的格數都和百分率一樣，100 格合起來就是 100%。'}
+ else{const g=[g6.b[0],g6.b[1]-g6.b[0],g6.b[2]-g6.b[1],100-g6.b[2]],wr=d.labels.map((l,i)=>g[i]!==d.p[i]?`${l}應該是 ${d.p[i]}%（現在 ${g[i]}%）`:'').filter(Boolean);
+  say.innerHTML=wr.length?wr.join('、')+'。':'<b>完成了！</b>每一塊扇形都和百分率一樣。'}};
+g6mode('paint');
+const S6=[['全班同學最喜歡的運動，各占全班的百分之幾','圓形圖','要看「占全體的比例」，用圓形圖。'],['一年中每個月的平均氣溫','折線圖','依時間順序看變化，用折線圖。'],['六年級各班的人數','長條圖','比較各班人數多少，用長條圖。'],['一個月零用錢花在各項目的比例','圓形圖','各項目合起來是全部的零用錢，看比例用圓形圖。'],['小美 1～6 年級的體重','折線圖','隨著年級改變，看變化用折線圖。'],['各種飲料一天賣出的杯數','長條圖','比較數量多少，用長條圖。']];
+sorter($('#g6s'),S6,['長條圖','折線圖','圓形圖']);
+
+const DEV={spA:{name:'轉盤甲',kind:'sp',verb:'轉到',it:[['藍色',6,0],['橘色',1,1],['綠色',1,2]]},spB:{name:'轉盤乙',kind:'sp',verb:'轉到',it:[['藍色',3,0],['橘色',3,1],['綠色',2,2]]},
+ bagA:{name:'袋子甲',kind:'bag',verb:'摸到',it:[['藍球',7,0],['橘球',2,1],['綠球',1,2]]},bagB:{name:'袋子乙',kind:'bag',verb:'摸到',it:[['藍球',1,0],['橘球',3,1],['綠球',6,2]]},
+ lot:{name:'抽籤筒',kind:'lot',verb:'抽到',it:[['一獎',1,3],['二獎',4,1],['謝謝參加',15,4]]}};
+const g6c={k:'spA',res:[],rot:0,last:null};
+$('#g6dev').innerHTML=Object.entries(DEV).map(([k,d])=>`<button class="btn" data-dv="${k}">${d.name}</button>`).join('');
+function devSlots(d){const a=[];d.it.forEach((x,i)=>{for(let j=0;j<x[1];j++)a.push(i)});return a}
+function g6vis(){const d=DEV[g6c.k],sl=devSlots(d),n=sl.length,v=$('#g6vis');
+ if(d.kind==='sp'){let s='';sl.forEach((c,k)=>{s+=`<path d="${wedge(100,100,88,k/n*Math.PI*2,(k+1)/n*Math.PI*2)}" style="fill:${fillOf(d.it[c][2])};stroke:var(--paper);stroke-width:2"/>`});
+  v.innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="${d.name}">${s}<circle cx="100" cy="100" r="88" fill="none" stroke="var(--axis)" stroke-width="3"/><g id="g6needle" style="transform:rotate(${g6c.rot}deg)"><path d="M100 28 L108 100 L100 112 L92 100Z" fill="var(--ink)"/></g><circle cx="100" cy="100" r="9" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/></svg>`}
+ else if(d.kind==='bag'){const cols=4;let s=`<path d="M40 50 Q20 180 100 182 Q180 180 160 50 Z" fill="var(--soft)" stroke="var(--axis)" stroke-width="3"/><path d="M52 40 Q100 56 148 40" fill="none" stroke="var(--axis)" stroke-width="4"/>`;
+  sl.forEach((c,k)=>{const x=64+(k%cols)*24+(Math.floor(k/cols)%2)*8,y=84+Math.floor(k/cols)*28;s+=`<circle cx="${x}" cy="${y}" r="10" style="fill:${fillOf(d.it[c][2])}" stroke="${g6c.last===k?'var(--ink)':'var(--paper)'}" stroke-width="${g6c.last===k?4:2}"/>`});v.innerHTML=`<svg viewBox="0 0 200 190" role="img" aria-label="${d.name}">${s}</svg>`}
+ else v.innerHTML=`<div><div class="lots">${sl.map((c,k)=>`<span class="lot${g6c.last===k?' pk':''}"><i style="background:${fillOf(d.it[c][2])}"></i></span>`).join('')}</div><p class="note" style="text-align:center">${d.it.map(x=>`${swatch(x[2])} ${x[0]} ${x[1]} 支`).join('　')}</p></div>`;
+ }
+function g6cDraw(){const d=DEV[g6c.k],cnt=d.it.map((_,i)=>g6c.res.filter(r=>r===i).length),mx=Math.max(4,...cnt),sc=niceScale(mx);
+ bar($('#g6c'),{title:`${d.name}：試驗結果（共 ${g6c.res.length} 次）`,labels:d.it.map(x=>x[0]),series:[{v:cnt}],max:sc.max,step:sc.step,unit:'次',val:true,hi:null});
+ $$('#g6c rect.bar').forEach((r,i)=>r.style.fill=fillOf(d.it[i][2]))}
+mount($('#g6c'),g6cDraw);hooks.push(g6vis);
+function g6cQs(){const d=DEV[g6c.k],n=sum(d.it.map(x=>x[1])),sh=d.it.map(x=>x[1]/n),qs=[];
+ const imx=sh.indexOf(Math.max(...sh)),imn=sh.indexOf(Math.min(...sh));
+ if(sh[imx]>=.6)qs.push({q:`${d.verb}「${d.it[imx][0]}」，是「很有可能」還是「很不可能」？`,opts:['很有可能','很不可能'],ans:'很有可能',exp:`${n} 個裡面有 ${d.it[imx][1]} 個是${d.it[imx][0]}，占了大部分。`});
+ if(sh[imn]<=.15)qs.push({q:`${d.verb}「${d.it[imn][0]}」，是「很有可能」還是「很不可能」？`,opts:['很有可能','很不可能'],ans:'很不可能',exp:`${n} 個裡面只有 ${d.it[imn][1]} 個。很不可能不是「不可能」，還是有機會${d.verb}喔。`});
+ const ord=d.it.map((x,i)=>[x[1],i]).sort((a,b)=>b[0]-a[0]),a=ord[0][1],b=ord[1][1],eq=d.it[a][1]===d.it[b][1];
+ qs.push({q:`${d.verb}「${d.it[a][0]}」和「${d.it[b][0]}」，哪一個比較可能？`,opts:[d.it[a][0],d.it[b][0],'一樣可能'],ans:eq?'一樣可能':d.it[a][0],exp:eq?`兩種都是 ${d.it[a][1]} 個，一樣可能。`:`${d.it[a][0]}有 ${d.it[a][1]} 個，比${d.it[b][0]}的 ${d.it[b][1]} 個多。`});
+ qlist($('#g6cq'),qs)}
+function g6cSet(k){g6c.k=k;g6c.res=[];g6c.last=null;g6c.rot=0;$$('[data-dv]').forEach(b=>b.classList.toggle('on',b.dataset.dv===k));g6vis();g6cDraw();g6cQs();$('#g6csay').textContent='按「1 次」開始。'}
+$('#g6dev').onclick=e=>{const b=e.target.closest('[data-dv]');if(b)g6cSet(b.dataset.dv)};
+function g6trial(n){const d=DEV[g6c.k],sl=devSlots(d);let k=0;for(let t=0;t<n;t++){k=rnd(0,sl.length-1);g6c.res.push(sl[k])}g6c.last=k;const it=d.it[sl[k]][0];
+ if(d.kind==='sp'){const a=(k+.15+Math.random()*.7)/sl.length*360;g6c.rot=g6c.rot-(g6c.rot%360)+(n===1?1080:360)+a;const nd=$('#g6needle');if(nd){if(n>1)nd.style.transition='none';nd.style.transform=`rotate(${g6c.rot}deg)`;if(n>1){nd.getBoundingClientRect();nd.style.transition=''}}}else g6vis();
+ const d2=d.it.map((x,i)=>{const c=g6c.res.filter(r=>r===i).length;return `${x[0]} ${c} 次（${Math.round(c/g6c.res.length*100)}%）`});
+ $('#g6csay').innerHTML=(n===1?`這次${d.verb}<b>${it}</b>。`:`做了 ${n} 次。`)+`<br>累計 ${g6c.res.length} 次：${d2.join('、')}`;setTimeout(g6cDraw,n===1&&d.kind==='sp'?1300:0)}
+$$('.devs [data-n]').forEach(b=>b.onclick=()=>g6trial(+b.dataset.n));
+$('#g6cclr').onclick=()=>g6cSet(g6c.k);
+
+/* ---------- 闖關 ---------- */
+const figSpec=(box,sp)=>{box.innerHTML='';if(!sp)return;if(sp.k==='html'){box.innerHTML=sp.h;return}const f=document.createElement('div');f.className='fig short';const s=document.createElementNS('http://www.w3.org/2000/svg','svg');f.appendChild(s);box.appendChild(f);
+ mount(s,()=>{if(sp.k==='bar')bar(s,sp.o);else if(sp.k==='line')line(s,sp.o);else if(sp.k==='hund')hund(s,sp.o);else pie(s,sp.o)})};
+const chTbl=(ans,n)=>({k:'html',h:`<div class="scroll"><table class="tb"><tr><th>統計圖</th><th>最適合</th></tr>${[['長條圖','比較各項目的數量多少'],['折線圖','看資料隨時間的變化'],['圓形圖','看各部分占全體的百分率']].slice(0,n).map(r=>`<tr><td${r[0]===ans?' class="hl"':''}>${r[0]}</td><td${r[0]===ans?' class="hl"':''} style="white-space:normal">${r[1]}</td></tr>`).join('')}</table></div>`});
+function hund(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const F=cf(),r=Math.min(W,H)/2-F*.6,cx=W/2,cy=H/2,T=Math.PI*2,cut=[];let acc=0,s='';o.parts.forEach(p=>{acc+=p;cut.push(acc)});
+ for(let k=0;k<100;k++){const c=cut.findIndex(x=>k<x);s+=`<path d="${wedge(cx,cy,r,k/100*T,(k+1)/100*T)}" style="fill:${c<0?'var(--paper)':fillOf(c)};stroke:var(--grid);stroke-width:1;opacity:${o.hi==null||c===o.hi||c<0?1:.45}"/>`}
+ s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--axis)" stroke-width="2.4"/>`;let st=0;o.parts.forEach((p,i)=>{const m=(st+p/2)/100*T;if(p>=6)s+=`<text class="lbl" font-size="${F*1.1}" x="${cx+r*.6*Math.sin(m)}" y="${cy-r*.6*Math.cos(m)+F*.35}" text-anchor="middle">${p} 格</text>`;st+=p});
+ svg.style.fontSize=F+'px';svg.innerHTML=s}
+const tbl2=(t,col,labs,m,f,hi)=>{const H=hi||{};const c=(r,j)=>(H.cell&&H.cell[0]===r&&H.cell[1]===j)||H.r===r||H.c===j?' hl':'';
+ return `<div class="scroll"><table class="tb"><caption>${esc(t)}</caption><tr><th>${esc(col)}＼性別</th><th>男生</th><th>女生</th><th>合計</th></tr>${labs.map((l,i)=>`<tr><th>${esc(l)}</th>${[m[i],f[i],m[i]+f[i]].map((v,j)=>`<td class="num${c(i,j)}">${v}</td>`).join('')}</tr>`).join('')}<tr><th>合計</th>${[sum(m),sum(f),sum(m)+sum(f)].map((v,j)=>`<td class="num${c(labs.length,j)}">${v}</td>`).join('')}</tr></table></div>`};
+const QG={
+ count(){const K=[['水果',['🍎','🍌','🍇','🍊']],['文具',['✏️','📏','✂️','🖍️']],['玩具',['⚽','🚗','🧩','🎈']]];let n;do{n=K.map(()=>rnd(2,7))}while(new Set(n).size<3);
+  const items=shuffle(K.flatMap((k,i)=>Array.from({length:n[i]},()=>pick(k[1]))));const h=`<div class="icons">${items.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  const grp=hi=>({k:'html',h:K.map((k,i)=>`<div class="icons" style="align-items:center"><b style="font-size:1rem;min-width:4.5em;${i===hi?'color:var(--acc)':''}">${zz(k[0])} ${n[i]}</b>${items.filter(x=>k[1].includes(x)).map(x=>`<span${i===hi?' style="outline:3px solid var(--acc)"':''}>${x}</span>`).join('')}</div>`).join('')});
+  if(Math.random()<.5){const i=rnd(0,2);return {q:`數一數，${K[i][0]}有幾個？`,fig:{k:'html',h},opts:numOpts(n[i],1),ans:String(n[i]),exp:`${K[i][0]}有 ${n[i]} 個。`,efig:grp(i)}}
+  const im=n.indexOf(Math.max(...n));return {q:`水果、文具、玩具，哪一類最多？`,fig:{k:'html',h},opts:K.map(k=>k[0]),ans:K[im][0],exp:`水果 ${n[0]} 個、文具 ${n[1]} 個、玩具 ${n[2]} 個。`,efig:grp(im)}},
+ sub(){const ks=['水果','文具','玩具'],cs=['紅','黃','藍'],M=ks.map(()=>cs.map(()=>rnd(0,4)));const i=rnd(0,2),j=rnd(0,2);
+  const tb=(hr,hc)=>({k:'html',h:`<div class="scroll"><table class="tb"><caption>${zz('卡片分類表')}</caption><tr><th></th>${cs.map((c,b)=>`<th${b===hc?' class="hl"':''}>${zz(c+'色')}</th>`).join('')}</tr>${ks.map((k,a)=>`<tr><th${a===hr?' class="hl"':''}>${zz(k)}</th>${M[a].map((x,b)=>`<td class="num${a===hr&&(hc==null||b===hc)?' hl':''}">${x}</td>`).join('')}</tr>`).join('')}</table></div>`});
+  if(Math.random()<.5)return {q:`${cs[j]}色的${ks[i]}有幾個？`,fig:tb(),opts:['0','1','2','3','4'],ans:String(M[i][j]),exp:`看${ks[i]}那一排、${cs[j]}色那一格，有 ${M[i][j]} 個。`,efig:tb(i,j)};
+  return {q:`${ks[i]}一共有幾個？`,fig:tb(),opts:numOpts(sum(M[i]),0),ans:String(sum(M[i])),exp:`${M[i].join('＋')}＝${sum(M[i])}，有 ${sum(M[i])} 個。`,efig:tb(i)}},
+ t1(){const k=pick(Object.keys(POOL)),labs=shuffle(POOL[k]).slice(0,4),v=distinct(4,3,15),mx=Math.max(...v),mn=Math.min(...v),t=rnd(0,3),T='三年丙班'+PT[k],h=x=>({k:'html',h:`<div class="scroll">${tbl1(T,k,labs,v,'人',x)}</div>`});
+  if(t===0)return {q:'哪一項的人數最多？',fig:h(),opts:labs,ans:labs[v.indexOf(mx)],exp:`${labs[v.indexOf(mx)]}有 ${mx} 人，是最多的。`,efig:h([v.indexOf(mx)])};
+  if(t===1)return {q:'哪一項的人數最少？',fig:h(),opts:labs,ans:labs[v.indexOf(mn)],exp:`${labs[v.indexOf(mn)]}只有 ${mn} 人。`,efig:h([v.indexOf(mn)])};
+  if(t===2)return {q:`最多的比最少的多幾人？`,fig:h(),opts:numOpts(mx-mn,0),ans:String(mx-mn),exp:`${mx}－${mn}＝${mx-mn}（人）`,efig:h([v.indexOf(mx),v.indexOf(mn)])};
+  return {q:'這張表一共有幾人？',fig:h(),opts:numOpts(sum(v),1),ans:String(sum(v)),exp:`${v.join('＋')}＝${sum(v)}（人）`,efig:h([0,1,2,3])}},
+ t2(){const k=pick(Object.keys(POOL)),labs=shuffle(POOL[k]).slice(0,3),m=labs.map(()=>rnd(1,9)),f=labs.map(()=>rnd(1,9)),T='三年丁班'+PT[k],i=rnd(0,2),t=rnd(0,2);
+  if(t===0)return {q:`${labs[i]}的女生有幾人？`,fig:{k:'html',h:tbl2(T,k,labs,m,f)},opts:numOpts(f[i],0),ans:String(f[i]),exp:`「${labs[i]}」那一列和「女生」那一行交會的格子。`,efig:{k:'html',h:tbl2(T,k,labs,m,f,{cell:[i,1]})}};
+  if(t===1)return {q:'男生一共有幾人？',fig:{k:'html',h:tbl2(T,k,labs,m,f)},opts:numOpts(sum(m),1),ans:String(sum(m)),exp:'看「男生」那一行最下面的合計。',efig:{k:'html',h:tbl2(T,k,labs,m,f,{cell:[3,0]})}};
+  return {q:`${labs[i]}一共有幾人？`,fig:{k:'html',h:tbl2(T,k,labs,m,f)},opts:numOpts(m[i]+f[i],1),ans:String(m[i]+f[i]),exp:`${m[i]}＋${f[i]}＝${m[i]+f[i]}，就是那一列的合計。`,efig:{k:'html',h:tbl2(T,k,labs,m,f,{cell:[i,2]})}}},
+ barRead(){const k=pick(Object.keys(POOL)),n=rnd(4,5),labs=shuffle(POOL[k]).slice(0,n),st=pick([1,2,5]),v=st===5?distinct(n,1,9).map(x=>x*5):st===2?distinct(n,2,16):distinct(n,1,9),sc=niceScale(Math.max(...v)),o={title:'四年級'+PT[k],labels:labs,series:[{v}],max:st===2?Math.max(16,sc.max):st===5?Math.max(45,sc.max):10,step:st,unit:'人',xname:k};
+  const mx=Math.max(...v),mn=Math.min(...v),i=rnd(0,n-1),t=rnd(0,2);
+  if(t===0)return {q:`喜歡${labs[i]}的有幾人？`,fig:{k:'bar',o},opts:numOpts(v[i],0),ans:String(v[i]),exp:`每一格代表 ${st} 人，${labs[i]}的長條到 ${v[i]}。`,efig:{k:'bar',o:{...o,hi:[i],val:true}}};
+  if(t===1)return {q:'這張長條圖，縱軸每一格代表幾人？',fig:{k:'bar',o},opts:['1','2','5','10'],ans:String(st),exp:`看縱軸的數字：每往上一格增加 ${st}。`};
+  return {q:'人數最多的比最少的多幾人？',fig:{k:'bar',o},opts:numOpts(mx-mn,0),ans:String(mx-mn),exp:`${mx}－${mn}＝${mx-mn}（人）`,efig:{k:'bar',o:{...o,hi:[v.indexOf(mx),v.indexOf(mn)],val:true}}}},
+ barMake(){const k=pick(Object.keys(POOL)),labs=shuffle(POOL[k]).slice(0,4),v=distinct(4,2,14),w=rnd(0,3),u=[...v];u[w]=v[w]+pick([-2,2,-1,1]);if(u[w]<1)u[w]=v[w]+2;
+  const T='四年丙班'+PT[k],o={title:T,labels:labs,series:[{v:u,c:2}],max:16,step:2,unit:'人',xname:k};
+  return {q:'小明依照統計表畫長條圖，哪一條畫錯了？',fig:{k:'html',h:`<div class="scroll">${tbl1(T,k,labs,v,'人')}</div>`},fig2:{k:'bar',o},opts:labs,ans:labs[w],exp:`${labs[w]}應該是 ${v[w]} 人，卻畫到 ${u[w]}。`,efig:{k:'bar',o:{...o,bad:new Set([w]),val:true}}}},
+ lineRead(){const st=rnd(15,19),df=shuffle([1,2,3,5]).slice(0,3),dn=-rnd(2,4),v=[st];df.forEach(d=>v.push(v[v.length-1]+d));v.push(v[v.length-1]+dn);v.push(v[v.length-1]-rnd(1,3));
+  const labs=['8時','10時','12時','14時','16時','18時'],o={title:'某一天的氣溫',labels:labs,values:v,base:10,brk:true,max:Math.ceil((Math.max(...v)+1)/2)*2,step:2,unit:'°C',xname:'時間'};const seg=i=>`${labs[i]}→${labs[i+1]}`;
+  if(Math.random()<.5){const im=df.indexOf(Math.max(...df));return {q:'哪一段時間，氣溫上升最多？',fig:{k:'line',o},opts:[0,1,2,3].map(seg),ans:seg(im),exp:`這一段上升 ${df[im]}°C，線最陡。`,efig:{k:'line',o:{...o,hiSeg:im,val:true}}}}
+  return {q:'哪一段時間，氣溫是下降的？',fig:{k:'line',o},opts:[0,1,2,3].map(seg),ans:seg(3),exp:'這一段的線往下走，氣溫下降。',efig:{k:'line',o:{...o,hiSeg:3,val:true}}}},
+ lineMake(){const labs=['一','二','三','四','五'],v=labs.map(()=>rnd(20,29)),w=rnd(0,4),u=[...v];u[w]=v[w]+(v[w]>26?-pick([2,3]):pick([2,3]));const T='一週的最高氣溫';
+  const o={title:T,labels:labs,values:u,base:18,brk:true,max:32,step:2,unit:'°C',xname:'星期'};
+  return {q:'依照統計表畫折線圖，哪一天的點畫錯了？',fig:{k:'html',h:`<div class="scroll"><table class="tb"><caption>${T}</caption><tr><th>星期</th>${labs.map(l=>`<th>${l}</th>`).join('')}</tr><tr><th>氣溫（°C）</th>${v.map(x=>`<td class="num">${x}</td>`).join('')}</tr></table></div>`},fig2:{k:'line',o},opts:labs.map(l=>'星期'+l),ans:'星期'+labs[w],exp:`星期${labs[w]}應該是 ${v[w]}°C，點卻畫在 ${u[w]}°C。`,efig:{k:'line',o:{...o,bad:new Set([w]),val:true}}}},
+ ch5(){const it=pick(S5);return {q:`「${it[0]}」用哪一種統計圖比較適合？`,opts:['長條圖','折線圖'],ans:it[1],exp:it[2],efig:chTbl(it[1],2)}},
+ ch6(){const it=pick(S6);return {q:`「${it[0]}」用哪一種統計圖比較適合？`,opts:['長條圖','折線圖','圓形圖'],ans:it[1],exp:it[2],efig:chTbl(it[1],3)}},
+ pieRead(){let p;do{p=[0,0,0,0].map(()=>rnd(1,8))}while(sum(p)!==20||new Set(p).size<4);p=p.map(x=>x*5);const k=pick(['運動','水果','點心','課']),labs=shuffle(POOL[k]).slice(0,4),N=pick([200,300,400]),o={title:`六年級 ${N} 人${PT[k]}`,labels:labs,values:p},i=rnd(0,3),j=(i+rnd(1,3))%4,t=rnd(0,2);
+  if(t===0)return {q:`${labs[i]}占全體的百分之幾？`,fig:{k:'pie',o},opts:shuffle([...new Set([p[i],...p,p[i]+5])].slice(0,4)).map(x=>x+'%'),ans:p[i]+'%',exp:`看${labs[i]}那一塊標的百分率。`,efig:{k:'pie',o:{...o,hi:i}}};
+  if(t===1)return {q:`喜歡${labs[i]}的有幾人？`,fig:{k:'pie',o},opts:numOpts(N*p[i]/100,1),ans:String(N*p[i]/100),exp:`${N} × ${p[i]}% ＝ ${N*p[i]/100}（人）`,efig:{k:'pie',o:{...o,hi:i}}};
+  const a=Math.max(p[i],p[j]),b=Math.min(p[i],p[j]),A=labs[p.indexOf(a)],B=labs[p.indexOf(b)];return {q:`${A}比${B}多百分之幾？`,fig:{k:'pie',o},opts:numOpts(a-b,0).map(x=>x+'%'),ans:(a-b)+'%',exp:`${a}%－${b}%＝${a-b}%`,efig:{k:'pie',o:{...o,hi:p.indexOf(a)}}}},
+ pieMake(){if(Math.random()<.5){const p=rnd(2,18)*5;return {q:`在已分成 100 格的圓形圖上，${p}% 要塗幾格？`,opts:numOpts(p,1),ans:String(p),exp:'100 格代表 100%，1 格就是 1%。',efig:{k:'hund',o:{parts:[p],hi:0}}}}
+  const a=rnd(6,9)*5,b=rnd(3,5)*5,c=rnd(1,3)*5;return {q:`四個項目中，前三項是 ${a}%、${b}%、${c}%，最後一項要在百格圓形圖塗幾格？`,opts:numOpts(100-a-b-c,1),ans:String(100-a-b-c),exp:`100－${a}－${b}－${c}＝${100-a-b-c}（格）`,efig:{k:'hund',o:{parts:[a,b,c,100-a-b-c],hi:3}}}},
+ chance(){const mx=rnd(60,72),md=rnd(18,26),mn=100-mx-md,cs=shuffle([['藍球',0],['橘球',1],['綠球',2]]),cnt=[mx,md,mn],o={title:'從袋子摸球 100 次的結果',labels:cs.map(c=>c[0]),series:[{v:cnt}],max:80,step:10,unit:'次',val:true};
+  const t=rnd(0,2);if(t===0)return {q:'照這個結果，下一次最有可能摸到哪一種球？',fig:{k:'bar',o},opts:cs.map(c=>c[0]),ans:cs[0][0],exp:`${cs[0][0]}出現 ${mx} 次最多，袋子裡可能也最多。`,efig:{k:'bar',o:{...o,hi:[0]}}};
+  if(t===1)return {q:`下一次摸到${cs[2][0]}，是「很有可能」還是「很不可能」？`,fig:{k:'bar',o},opts:['很有可能','很不可能'],ans:'很不可能',exp:`100 次只出現 ${mn} 次，很不可能，但還是有機會。`,efig:{k:'bar',o:{...o,hi:[2]}}};
+  return {q:`摸到${cs[1][0]}和${cs[2][0]}，哪一個比較可能？`,fig:{k:'bar',o},opts:[cs[1][0],cs[2][0],'一樣可能'],ans:cs[1][0],exp:`${cs[1][0]} ${md} 次比${cs[2][0]} ${mn} 次多。`,efig:{k:'bar',o:{...o,hi:[1,2]}}}}};
+QG.count.g=1;
+const QPOOL={1:['count'],2:['count','sub','sub'],3:['t1','t1','t2','t2','sub'],4:['barRead','barRead','barMake','lineRead','t2'],5:['lineMake','lineMake','ch5','lineRead','barRead'],6:['pieRead','pieRead','pieMake','ch6','chance','chance','lineMake']};
+const qz={g:store.get('qg',4),n:5,t:2,list:[],i:0,sc:[],done:false};
+function segSet(id,v){$$(`#${id} button`).forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)))}
+segSet('qg',qz.g);segSet('qn',qz.n);segSet('qt',qz.t);
+[['qg','g'],['qn','n'],['qt','t']].forEach(([id,k])=>$('#'+id).onclick=e=>{const b=e.target.closest('button');if(!b)return;qz[k]=+b.dataset.v;segSet(id,qz[k]);if(k==='g')store.set('qg',qz.g)});
+function qTeams(){$('#qteams').innerHTML=qz.sc.map((s,i)=>`<div class="team${qz.t>1&&i===qz.i%qz.t&&!qz.done?' now':''}"><span>${qz.t>1?`第 ${i+1} 組`:'得分'}</span><button data-tm="${i}" data-d="-1" aria-label="減一分">−</button><b>${s}</b><button data-tm="${i}" data-d="1" aria-label="加一分">＋</button></div>`).join('')}
+$('#qteams').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;qz.sc[+b.dataset.tm]=Math.max(0,qz.sc[+b.dataset.tm]+ +b.dataset.d);qTeams()};
+function qShow(){const q=qz.list[qz.i],body=$('#qbody'),Z=qz.g<=2?zz:esc,ai=q.opts.map(String).indexOf(String(q.ans));qz.done=false;qTeams();$('#qnum').textContent=`${qz.g} 年級｜第 ${qz.i+1} / ${qz.n} 題`;$('#qturn').textContent=qz.t>1?`輪到第 ${qz.i%qz.t+1} 組作答`:'';$('#qnext').hidden=true;
+ body.innerHTML=`<p class="qq">${Z(q.q)}</p><div id="qf1"></div><div id="qf2"></div><div class="opts">${q.opts.map((o,i)=>`<button class="btn opt" data-k="${i}">${Z(String(o))}</button>`).join('')}</div><p class="fb" aria-live="polite"></p><div id="qf3"></div>`;
+ figSpec($('#qf1'),q.fig);figSpec($('#qf2'),q.fig2);
+ $$('.opt',body).forEach(b=>b.onclick=()=>{if(qz.done)return;qz.done=true;const ok=+b.dataset.k===ai;b.classList.add(ok?'ok':'ng');$$('.opt',body).forEach(x=>{x.disabled=true;if(+x.dataset.k===ai)x.classList.add('ok')});
+  const fb=$('.fb',body);if(ok){qz.sc[qz.t>1?qz.i%qz.t:0]++;fb.className='fb ok';fb.innerHTML=Z('答對了！'+(q.exp||''))}else{fb.className='fb ng';fb.innerHTML=Z(`正確答案是「${q.ans}」。${q.exp||''}`);if(q.efig){$('#qf2').innerHTML='';figSpec(q.fig2?$('#qf2'):$('#qf1'),q.efig);$('#qf3').innerHTML='<p class="note">'+Z('看圖解：標出來的地方就是關鍵。')+'</p>'}}
+  qTeams();$('#qnext').hidden=false;$('#qnext').textContent=qz.i+1<qz.n?'下一題':'看結果'})}
+$('#qstart').onclick=()=>{const P=QPOOL[qz.g];qz.list=Array.from({length:qz.n},()=>QG[pick(P)]());qz.i=0;qz.sc=Array(qz.t).fill(0);$('#qset').hidden=true;$('#qbox').hidden=false;qShow()};
+$('#qnext').onclick=()=>{qz.i++;if(qz.i<qz.n){qShow();return}qz.done=true;qTeams();const mx=Math.max(...qz.sc),w=qz.sc.map((s,i)=>s===mx?i+1:0).filter(Boolean);$('#qnum').textContent='闖關完成！';$('#qturn').textContent='';
+ $('#qbody').innerHTML=`<p class="qq">${qz.t>1?`最高分：第 ${w.join('、')} 組（${mx} 分）！大家都很棒！`:`你答對了 ${mx} / ${qz.n} 題！`}</p>`;$('#qnext').hidden=true};
+$('#qquit').onclick=()=>{$('#qset').hidden=false;$('#qbox').hidden=true};
+
+/* ---------- 老師自訂 ---------- */
+const EX={t:'我們班最喜歡的水果',x:'水果',u:'人',rows:[{n:'蘋果',v:7},{n:'香蕉',v:5},{n:'芭樂',v:5},{n:'西瓜',v:3},{n:'葡萄',v:4}],type:'bar'};
+const my=store.get('mine',JSON.parse(JSON.stringify(EX)));
+function myRows(){$('#mrows').innerHTML=`<div class="r note"><span>名稱</span><span>數量</span><span></span></div>`+my.rows.map((r,i)=>`<div class="r"><input data-i="${i}" data-f="n" value="${esc(r.n)}" maxlength="10" aria-label="第${i+1}列名稱"><input data-i="${i}" data-f="v" type="number" inputmode="decimal" min="0" value="${r.v==null?'':esc(r.v)}" aria-label="第${i+1}列數量"><button data-del="${i}" aria-label="刪除第${i+1}列">×</button></div>`).join('')}
+function myOut(){store.set('mine',my);$('#mt').value=my.t;$('#mx').value=my.x;$('#mu').value=my.u;$$('#mtype .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===my.type));
+ const rows=my.rows.filter(r=>String(r.n).trim()&&r.v!==''&&r.v!=null&&!isNaN(+r.v)&&+r.v>=0),labs=rows.map(r=>String(r.n).trim()),v=rows.map(r=>+r.v),out=$('#mout'),note=$('#mnote');note.textContent='';
+ if(!rows.length){out.innerHTML='<p class="say">左邊輸入名稱和數量，這裡就會出現表格或統計圖。</p>';return}
+ if(my.type==='table'){out.innerHTML=`<div class="scroll"><table class="tb"><caption>${esc(my.t)}</caption><tr><th>${esc(my.x||'項目')}</th><th>數量（${esc(my.u)}）</th></tr>${labs.map((l,i)=>`<tr><th>${esc(l)}</th><td class="num">${v[i]}</td></tr>`).join('')}<tr><th>合計</th><td class="num">${+sum(v).toFixed(2)}</td></tr></table></div>`;return}
+ out.innerHTML='<div class="fig"><svg role="img" aria-label="自訂統計圖"></svg></div>';const s=$('svg',out),sc=niceScale(Math.max(...v,1));
+ if(my.type==='pie'){const T=sum(v);if(!T){out.innerHTML='<p class="say">數量全部是 0，畫不出圓形圖。</p>';return}const raw=v.map(x=>x/T*100),fl=raw.map(Math.floor);let left=100-sum(fl);raw.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([_,i])=>{if(left>0){fl[i]++;left--}});
+  mount(s,()=>pie(s,{title:my.t,labels:labs,values:v,pct:fl}));note.textContent='圓形圖的百分率四捨五入到整數，並調整成合計 100%。';return}
+ if(my.type==='line'){mount(s,()=>line(s,{title:my.t,labels:labs,values:v,max:sc.max,step:sc.step,unit:my.u,xname:my.x,val:true}));note.textContent='折線圖適合有先後順序的資料（例如日期、月份）。';return}
+ mount(s,()=>bar(s,{title:my.t,labels:labs,series:[{v,c:0}],max:sc.max,step:sc.step,unit:my.u,xname:my.x,val:true,hz:my.type==='hbar'}))}
+$('#mrows').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;my.rows[+t.dataset.i][t.dataset.f]=t.dataset.f==='v'?(t.value===''?null:t.value):t.value;myOut()});
+$('#mrows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;my.rows.splice(+b.dataset.del,1);myRows();myOut()});
+['mt','mx','mu'].forEach((id,i)=>$('#'+id).addEventListener('input',e=>{my[['t','x','u'][i]]=e.target.value;myOut()}));
+$('#madd').onclick=()=>{if(my.rows.length>=15)return;my.rows.push({n:'',v:null});myRows();myOut();const ins=$$('#mrows input[data-f="n"]');ins[ins.length-1].focus()};
+$('#mex').onclick=()=>{Object.assign(my,JSON.parse(JSON.stringify(EX)),{type:my.type});myRows();myOut()};
+$('#mclr').onclick=()=>{my.rows=[{n:'',v:null},{n:'',v:null},{n:'',v:null}];my.t='';myRows();myOut()};
+$('#mapply').onclick=()=>{const rs=$('#mpaste').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[\s,，\t]+(-?\d+(?:\.\d+)?)\s*$/);return m?{n:m[1].trim().slice(0,10),v:m[2]}:null}).filter(Boolean);
+ if(!rs.length){$('#mnote').textContent='沒有讀到資料，請確認每一行是「名稱 數量」。';return}my.rows=rs.slice(0,15);myRows();myOut()};
+$('#mtype').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;my.type=b.dataset.t;myOut()};
+$('#mfull').onclick=()=>{const f=$('#mfigbox');try{if(document.fullscreenElement)document.exitFullscreen();else{const p=f.requestFullscreen&&f.requestFullscreen();if(p&&p.catch)p.catch(()=>{$('#mnote').textContent='這個畫面不支援全螢幕，可以用右上角的「特大」字級投影。'})}}catch(err){$('#mnote').textContent='這個畫面不支援全螢幕，可以用右上角的「特大」字級投影。'}};
+myRows();myOut();
+
+/* ---------- 偏好設定與分頁 ---------- */
+const prefs=store.get('prefs',{theme:'light',fs:'m',pat:false});
+function applyPrefs(){root.dataset.theme=prefs.theme;root.dataset.fs=prefs.fs;root.classList.toggle('pat',!!prefs.pat);$('#themeBtn').textContent=prefs.theme==='dark'?'淺色':'深色';
+ $$('#fsBox button').forEach(b=>b.classList.toggle('on',b.dataset.fs===prefs.fs));$('#patBtn').classList.toggle('on',!!prefs.pat);store.set('prefs',prefs);requestAnimationFrame(redrawAll)}
+$('#themeBtn').onclick=()=>{prefs.theme=prefs.theme==='dark'?'light':'dark';applyPrefs()};
+$('#fsBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;prefs.fs=b.dataset.fs;applyPrefs()};
+$('#patBtn').onclick=()=>{prefs.pat=!prefs.pat;applyPrefs()};
+const PANELS=['g1','g2','g3','g4','g5','g6','quiz','mine'];
+function go(id,push){if(id==='curr'){$('#curr').scrollIntoView({behavior:'smooth'});return}if(!PANELS.includes(id))id='g1';
+ $$('.panel').forEach(p=>p.classList.toggle('show',p.id===id));$$('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===id));store.set('tab',id);
+ if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redrawAll)}
+$$('[data-go]').forEach(b=>b.onclick=()=>{go(b.dataset.go,true);if(b.dataset.go!=='curr')window.scrollTo({top:0,behavior:'smooth'})});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+g1render();g2render();g3build();g4cSet('hz');$$('[data-g4l]')[0].click();g5init();g6bInfo();g6cSet('spA');
+applyPrefs();go(location.hash.slice(1)||store.get('tab','g1'));
+}
+</script>
+</body>
+</html>

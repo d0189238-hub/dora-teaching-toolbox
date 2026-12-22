@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小數點放大鏡</title>
+<script>
+{const FF={hei:['"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif','"Baloo 2","Noto Sans TC",sans-serif'],wk:['"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB","標楷體",serif','"LXGW WenKai TC","Kaiti TC",serif'],iy:['"Iansui","LXGW WenKai TC","PingFang TC",sans-serif','"Iansui","Baloo 2",sans-serif'],ming:['"Noto Serif TC","Songti TC","PMingLiU",serif','"Noto Serif TC","Songti TC",Georgia,serif']};
+window.__FF=FF;let fs='1.15',ff='hei';try{const n2=localStorage.getItem('dec-fs2'),o=localStorage.getItem('dec-fs');fs=n2||({'0.9':'1','1':'1.15','1.2':'1.35','1.4':'1.6'})[o]||'1.15';if(!['1','1.15','1.35','1.6'].includes(fs))fs='1.15';ff=localStorage.getItem('dec-ff')||'hei'}catch(e){}
+if(!FF[ff])ff='hei';const r=document.documentElement.style;r.setProperty('--fs',fs);r.setProperty('--tx',FF[ff][0]);r.setProperty('--nm',FF[ff][1]);window.__fs=fs;window.__ff=ff}
+</script>
+<meta name="claude:search" content="國小三到六年級小數互動教學網頁，依十二年國教數學課綱分年級切換。用百格板與放大鏡表示一位、二位、三位小數，搭配定位板、化聚、分數小數互換、數線與四捨五入、加減與整數倍、面積模型的小數乘法、平分與包含的小數除法。最後有分組闖關題庫，含比大小、讀法、計算與應用題。風格像明亮的手作圖卡，適合投影上課。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans+TC:wght@400;500;900&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 明亮、親切的教室圖卡，給國小孩子投影看
+   IDEA: 一張會動的百格板教具——塗色、放大、合併、分組、比大小
+   PICTURE: 10×10 百格板，藍色是 0.1 長條，橘色是 0.01 小格，細條是 0.001
+   COLOUR and TYPE: 天空藍底、深藍字、橘色重點；Noto Sans TC + Baloo 2 數字
+   LAYOUT: 標題與課綱重點 → 固定選單與年級 → 各學習內容一區一區 → 闖關 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#171b22);--card:light-dark(#ffffff,#20262f);--ink:light-dark(#2b3140,#e8ebf0);--mute:light-dark(#6b7385,#9aa3b2);--line:light-dark(#dde3e0,#353d49);--one:light-dark(#8b7fc7,#a99de0);--ten:light-dark(#4f8fc0,#6fa8d6);--hun:light-dark(#eea23a,#f5b75c);--empty:light-dark(#eef2f0,#2a313b);--kk:light-dark(#5aae9c,#74c7b5);--ok:light-dark(#3a9b6e,#5cc492);--no:light-dark(#d9614c,#f08a76)}
+:root{--fs:1.15;--tx:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--nm:"Baloo 2","Noto Sans TC",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(17px*var(--fs))/1.6 var(--tx);overflow-x:clip}
+.band{padding:clamp(16px,2.6vw,32px) max(5vw,16px);max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+h1,h2{font-weight:900;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:calc(clamp(24px,3vw,32px)*var(--fs));margin-bottom:6px}
+.num{font-family:var(--nm);font-weight:700}
+.card{background:var(--card);border-radius:20px;padding:clamp(16px,2.5vw,28px);border:1.5px solid var(--line)}
+button{font:inherit;color:inherit;min-height:44px;padding:6px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+button,svg{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hun);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sub{color:var(--mute);margin:0 0 16px}
+.guide{margin:-4px 0 16px;background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:2px 16px;max-width:860px}
+.guide summary{cursor:pointer;font-weight:700;min-height:42px;display:flex;align-items:center;gap:8px;list-style:none}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--hun);border-bottom:2px solid var(--hun);transform:rotate(-45deg);transition:transform .2s}
+.guide[open] summary::before{transform:rotate(45deg)}
+.guide summary small{font-weight:400;color:var(--mute)}
+.guide summary b{white-space:nowrap}
+@media(max-width:600px){.guide summary small{display:none}}
+.guide ol{margin:2px 0 12px;padding-left:1.5em}.guide li{margin:5px 0}
+.tnav{display:none;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.tnav b{flex:1;text-align:center;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnav button{min-height:40px;padding:4px 12px;font-size:15px;border-radius:12px;white-space:nowrap}
+body.teach .tnav{display:flex}
+body.teach .top,body.teach .nav,body.teach .gl,body.teach .grade,body.teach section .sub,body.teach .guide{display:none!important}
+body.teach section[data-nav]:not(.cur){display:none!important}
+body.teach .band{max-width:1500px}body.teach .bd{max-width:440px}
+.hintw{text-align:center;margin-top:12px}
+.hints,.phl{list-style:none;padding:0;margin:10px auto 0;max-width:34em;display:grid;gap:6px;text-align:left}
+.hints li,.phl li{background:color-mix(in srgb,var(--hun) 14%,var(--card));border-radius:12px;padding:8px 14px;font-size:calc(17px*var(--fs));line-height:1.6}
+.hints li b,.phl li b{color:var(--hun);margin-right:6px;white-space:nowrap}
+.g i.gh{outline:2px dashed var(--hun);outline-offset:-3px}
+.cpa{margin-top:18px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:clamp(14px,2.2vw,24px)}
+.cpah{margin:0 0 12px;font-weight:900;font-size:calc(19px*var(--fs))}.cpah small{font-weight:400;color:var(--mute);font-size:calc(14px*var(--fs));margin-left:8px}
+.cpag{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.cpag .ar{align-self:center;color:var(--hun);font-size:calc(26px*var(--fs));font-weight:900}
+.cpc{background:var(--empty);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.cpc .stg{align-self:flex-start;font-weight:900;font-size:calc(14px*var(--fs));padding:2px 10px;border-radius:999px;background:var(--card);color:var(--ink)}
+.cpc:nth-child(1) .stg{color:var(--kk)}.cpc:nth-child(3) .stg{color:var(--ten)}.cpc:nth-child(5) .stg{color:var(--hun)}
+.cpc .cv{display:flex;justify-content:center;align-items:center;min-height:96px}
+.cpc .ct{margin:0;font-size:calc(16px*var(--fs));line-height:1.65}
+.eqa{display:inline-grid;grid-template-columns:auto auto minmax(0,auto);column-gap:.35em;row-gap:.3em;align-items:center;text-align:left}
+.eqa .l{text-align:right;white-space:nowrap}.eqa .m{text-align:center}.eqa .r{overflow-wrap:anywhere}
+.cpc .sy{font-family:var(--nm);font-weight:700;font-size:calc(20px*var(--fs));line-height:1.6;text-align:center;overflow-wrap:anywhere}
+.g.mini{width:96px;gap:1px;padding:1px;border-radius:6px}.g.mini i{border-radius:1px}
+.rul{position:relative;width:100%;height:30px;background:var(--card);border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.rul .rf{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--kk) 55%,var(--card))}
+.rul i{position:absolute;bottom:0;width:1px;background:var(--ink)}
+.rl{display:flex;justify-content:space-between;width:100%;font-size:calc(13px*var(--fs));color:var(--mute);margin-top:2px}
+.cmw{display:flex;flex-direction:column;align-items:center;width:100%}
+.cup{position:relative;width:64px;height:90px;border:2.5px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;overflow:hidden;background:var(--card)}
+.cup .cf{position:absolute;inset:auto 0 0 0;background:color-mix(in srgb,var(--kk) 60%,var(--card))}
+.cup i{position:absolute;left:0;width:12px;height:1px;background:var(--ink)}
+.mnl{width:100%;max-width:220px}
+@media(max-width:820px){.cpag{grid-template-columns:minmax(0,1fr)}.cpag .ar{justify-self:center;transform:rotate(90deg)}}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-size:1em;font-family:var(--nm);font-weight:inherit}
+.fr>span{display:block;text-align:center;padding:0 .18em;white-space:nowrap}.fr>span:first-child{border-bottom:max(1.5px,.07em) solid currentColor}
+#line.frac-on .fig{min-height:calc(190px*(0.4 + 0.6*var(--fs)))}
+.tps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
+.tps span{color:var(--mute);font-size:calc(15px*var(--fs));margin-right:4px}
+.tps button{min-height:38px;padding:2px 14px;font-size:calc(15px*var(--fs));border-radius:999px}
+.wq{font-size:calc(26px*var(--fs));line-height:1.9;font-weight:500;margin:0}
+.wq mark{background:none;color:inherit;padding:1px 3px;border-radius:5px;transition:background .3s}
+#word.s1 mark.ask{background:color-mix(in srgb,var(--hun) 40%,transparent)}
+#word.s2 mark.kn{background:color-mix(in srgb,var(--ten) 30%,transparent)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.steps li{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--mute)}
+.steps li.now{border-color:var(--hun);color:var(--ink)}.steps li.done{color:var(--ink)}
+.steps li b{display:block}.steps li p{margin:4px 0 0}
+.opb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.opb button{font-size:calc(24px*var(--fs));min-width:56px;font-family:var(--nm);font-weight:700}
+@media(max-width:600px){.sub{font-size:calc(15px*var(--fs))}h2{font-size:calc(24px*var(--fs))}.code{font-size:calc(13px*var(--fs));padding:2px 9px}}
+.code{display:inline-block;vertical-align:middle;margin-left:10px;font:500 calc(14px*var(--fs))/1.4 var(--nm);padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--hun) 18%,var(--card));color:var(--ink)}
+.code:empty{display:none}
+.boards{display:flex;gap:clamp(8px,2vw,16px);justify-content:center}
+.boards.tight{gap:4px}
+.bd{flex:1 1 0;max-width:320px;transition:opacity .3s}
+.bd p{margin:6px 0 0;text-align:center;color:var(--mute);font-size:calc(15px*var(--fs))}
+.g{display:grid;grid-template-rows:repeat(10,1fr);grid-auto-flow:column;grid-auto-columns:1fr;aspect-ratio:1;gap:2px;padding:2px;background:var(--line);border-radius:10px}
+.g i{background:var(--empty);border-radius:2px;transition:background .25s}
+.g i.t,.g i.a,.g i.c0{background:var(--ten)}.g i.h,.g i.b,.g i.c1,.g i.m{background:var(--hun)}.g i.c2{background:var(--one)}.g.full i{background:var(--one)}
+.g i.k{background:linear-gradient(90deg,var(--kk) var(--p),var(--empty) var(--p))}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:12px;font-size:calc(14px*var(--fs));color:var(--mute)}
+.lgd span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.lgd i{width:14px;height:14px;border-radius:3px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);margin:14px 0 0;font-size:calc(16px*var(--fs));border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.kv dt,.kv dd{margin:0;padding:8px 12px;border-top:1px solid var(--line)}.kv dt{color:var(--mute);background:var(--empty);white-space:nowrap}
+.kv dt:first-of-type,.kv dt:first-of-type+dd{border-top:0}
+.g i.la{background:color-mix(in srgb,var(--ten) 30%,var(--empty))}
+.g i.x{background:repeating-linear-gradient(45deg,var(--ten) 0 3px,var(--empty) 3px 7px)}
+.facts{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px;font-size:calc(16px*var(--fs))}
+.facts li{background:var(--empty);border-radius:12px;padding:8px 12px}
+.eq{font-size:calc(clamp(34px,5.5vw,60px)*var(--fs));text-align:center;margin:0 0 12px;line-height:1.15}
+.eq .a{color:var(--ten)}.eq .b{color:var(--hun)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+.ok{color:var(--ok)}.no{color:var(--no)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:6px}
+.top h1{font-size:calc(clamp(34px,5vw,52px)*var(--fs))}
+.top h1 span{color:var(--hun)}
+.ov{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:6px 6px 4px;max-width:640px}
+.ovh{margin:4px 10px 4px;font-size:calc(14px*var(--fs));color:var(--mute)}
+.chip{display:flex;gap:12px;align-items:baseline;text-decoration:none;color:var(--ink);border-radius:10px;padding:7px 10px;font-size:calc(15px*var(--fs));line-height:1.45}
+.chip:hover{background:var(--empty)}
+.chip b{color:var(--hun);white-space:nowrap;min-width:4.6em}
+.chip+.chip{border-top:1px solid var(--line);border-radius:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.bar>div{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+.nav a{flex:none;color:var(--ink);text-decoration:none;background:var(--card);border-radius:999px;padding:6px 14px;font-weight:500;font-size:15px;border:1.5px solid var(--line)}
+.nav a:hover{border-color:var(--hun)}
+.gl{display:none;font-size:14px;color:var(--mute);white-space:nowrap}
+.grade{display:flex;gap:3px;background:var(--card);padding:3px;border-radius:14px;border:1.5px solid var(--line);flex:none}
+.grade button{border:0;font-weight:500;white-space:nowrap;font-size:15px;padding:6px 12px;min-height:40px}
+.grade button[aria-pressed=true]{background:var(--hun);color:#2b2410}
+.aa{flex:none;min-height:40px;padding:4px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:700 17px/1 "Noto Sans TC",sans-serif}
+.aa[aria-pressed=true],.aa[aria-expanded=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.fp{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 12px;font:15px/1.4 "Noto Sans TC",system-ui,sans-serif}
+.fpin{width:100%;position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 32px;padding-right:96px}
+.fpin b{font-size:15px;display:block;margin-bottom:4px}
+#fpok{position:absolute;top:12px;right:14px;min-height:38px;padding:2px 16px;font-size:15px;border-radius:10px}
+.fsr{display:flex;align-items:flex-start;gap:10px}
+.fsr .A1{font-size:14px;line-height:28px}.fsr .A2{font-size:24px;line-height:28px;font-weight:700}
+.fsw{flex:1}
+#fsl{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;display:block}
+#fsl::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+#fsl::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--hun);border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--hun)}
+#fsl::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+#fsl::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--hun);border:3px solid var(--card)}
+.ftk{position:relative;height:30px;margin:0 12px}
+.ftk button{position:absolute;top:2px;transform:translateX(-50%);border:0;background:none;min-height:28px;padding:0 4px;font-size:14px;color:var(--mute);white-space:nowrap}
+.ftk button.on{color:var(--ink);font-weight:700}
+.ffo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ffo button{min-height:44px;padding:4px 2px;font-size:15px;border-radius:10px}
+@media(max-width:700px){.fpin{grid-template-columns:minmax(0,1fr);padding-right:18px}#fpok{position:static;width:100%}}
+@media(max-width:700px){.tsp{display:none}.tnav button{padding:4px 8px}.tnav b{font-size:16px}.nav{display:none}.gl{display:block}.grade{flex:1}.grade button{flex:1;padding:4px 6px}.grade button span{display:none}.bar>div{gap:10px;padding-block:8px}}
+</style>
+<header class="band top">
+  <h1>小數點<span>放大鏡</span></h1>
+  <p class="sub" style="margin:6px 0 0">把 1 切成 10、100、1000 份，看見小數。</p>
+  <div class="ov" id="ov"></div>
+</header>
+<div class="bar"><div>
+  <span class="gl">選年級</span>
+  <nav class="nav" id="nav"></nav>
+  <div class="tnav"><button id="tprev">‹ 上一區</button><b id="tname"></b><button id="tnext">下一區 ›</button></div>
+  <div class="grade" role="group" aria-label="選擇年級"><button data-g="3">三<span>年級</span></button><button data-g="4">四<span>年級</span></button><button data-g="5">五<span>年級</span></button><button data-g="6">六<span>年級</span></button></div>
+  <button class="aa" id="teach" aria-pressed="false">上課<span class="tsp">模式</span></button>
+  <button class="aa" id="aa" aria-expanded="false" aria-controls="fp" aria-label="字體大小與字型">Aa</button>
+</div>
+<div class="fp" id="fp" hidden><div class="fpin">
+  <div><b>字體大小</b><div class="fsr"><span class="A1" aria-hidden="true">A</span><div class="fsw"><input type="range" id="fsl" min="0" max="3" step="1" aria-label="字體大小"><div class="ftk" id="ftk"></div></div><span class="A2" aria-hidden="true">A</span></div></div>
+  <div><b>字型</b><div class="ffo" id="ffo"></div></div>
+  <button id="fpok">完成</button>
+</div></div>
+</div></div>
+</div>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;align-items:center;justify-content:center}
+.ctl input[type=range]{flex:1 1 100%}
+input[type=range]:not(#fsl){-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;background:transparent;touch-action:pan-y;cursor:pointer;--th:var(--hun);--p2:0%}
+#mul input#ma{--th:var(--ten)}#mul input#mbr{--th:var(--hun)}
+input[type=range]:not(#fsl)::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--th) var(--p2),var(--line) var(--p2))}
+input[type=range]:not(#fsl)::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:var(--th);border:4px solid var(--card);box-shadow:0 0 0 1.5px var(--th),0 2px 6px rgba(0,0,0,.18)}
+input[type=range]:not(#fsl)::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--th) var(--p2),var(--line) var(--p2))}
+input[type=range]:not(#fsl)::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--th);border:4px solid var(--card)}
+.grp{display:flex;gap:6px}
+.c-t{color:var(--ten);font-weight:900}.c-h{color:var(--hun);font-weight:900}.c-k{color:var(--kk);font-weight:900}
+.big{font-size:calc(clamp(60px,8.5vw,100px)*var(--fs));line-height:1;text-align:center;margin:4px 0 2px}
+.big .dot{color:var(--hun)}
+.read{text-align:center;font-size:calc(22px*var(--fs));font-weight:500;margin:0 0 14px}
+.pv{display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;text-align:center}
+.pv div{flex:1 1 0;padding:6px 2px;border-right:2px solid var(--line)}.pv div:last-child{border:0}
+.pv small{display:block;font-size:calc(13px*var(--fs));color:var(--mute);white-space:nowrap}
+.pv b{font-size:calc(34px*var(--fs));display:block;line-height:1.3}
+.pv .c1 b{color:var(--ink)}.pv .c2 b,.pv .c4 b{color:var(--hun)}.pv .c3 b{color:var(--ten)}.pv .c5 b{color:var(--kk)}
+.mag{margin-top:14px;display:flex;gap:14px;align-items:center;background:var(--empty);border-radius:14px;padding:10px 14px}
+.mag .sl{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:120px;height:120px;flex:none;padding:2px;background:var(--line);border-radius:8px}
+.mag .sl i{background:var(--card)}.mag .sl i.on{background:var(--kk)}
+.mag p{margin:0;font-size:calc(15px*var(--fs))}
+</style>
+<section class="band" id="grid" data-gr="3456" data-nav="百格板">
+  <h2>百格板與定位板<span class="code" data-c3="N-3-10" data-c4="N-4-7" data-c5="N-5-1" data-c6="複習 N-5-1"></span></h2>
+  <p class="sub" id="gridSub"></p>
+  <div class="two">
+    <div class="card">
+      <div class="boards"><div class="bd"><div class="g" id="g0"></div><p>第 1 片</p></div><div class="bd" id="bd1"><div class="g" id="g1"></div><p>第 2 片</p></div></div>
+      <div class="lgd" id="lgd"></div>
+      <div class="mag" data-gr="56"><div class="sl" id="sl" aria-hidden="true"></div><p id="magTxt"></p></div>
+      <div class="ctl">
+        <input type="range" id="rng" min="0" max="2000" value="370" aria-label="調整小數">
+        <div class="grp"><button data-d="-100" class="c-t">− 0.1</button><button data-d="100" class="c-t">+ 0.1</button></div>
+        <div class="grp" data-gr="456"><button data-d="-10" class="c-h">− 0.01</button><button data-d="10" class="c-h">+ 0.01</button></div>
+        <div class="grp" data-gr="56"><button data-d="-1" class="c-k">− 0.001</button><button data-d="1" class="c-k">+ 0.001</button></div>
+        <div class="grp"><button id="rand">隨機出題</button><button id="hide">遮住答案</button></div>
+      </div>
+    </div>
+    <div class="card" id="ans">
+      <div class="big num" id="big"></div>
+      <p class="read" id="read"></p>
+      <div class="pv num">
+        <div class="c1"><small>個位</small><b id="p1"></b></div>
+        <div class="c2"><small>.</small><b>.</b></div>
+        <div class="c3"><small>十分位</small><b id="p2"></b></div>
+        <div class="c4" data-gr="456"><small>百分位</small><b id="p3"></b></div>
+        <div class="c5" data-gr="56"><small>千分位</small><b id="p4"></b></div>
+      </div>
+      <dl class="kv" id="facts"></dl>
+    </div>
+  </div>
+</section>
+
+<style>
+.pt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(16px,4vw,48px);align-items:center;max-width:900px}
+.target{font-size:calc(clamp(36px,6vw,68px)*var(--fs));line-height:1.15;text-align:center;margin:0}
+.ptk{text-align:center;color:var(--mute);margin:0 0 10px}
+#pg{cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
+@media(hover:hover){#pg i:hover{outline:2px solid var(--hun)}}
+#pg i{transition:none}
+.pmsg{text-align:center;font-weight:900;font-size:calc(22px*var(--fs));min-height:34px;margin:12px 0 0}
+@media(max-width:820px){.pt{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="paint" data-gr="34" data-nav="我說你塗">
+  <h2>我說你塗<span class="code" data-c3="N-3-10" data-c4="N-4-7"></span></h2>
+  <p class="sub" id="paintSub"></p>
+  <div class="card pt">
+    <div>
+      <p class="ptk" id="ptk"></p>
+      <p class="target num" id="ptg"></p>
+      <p class="pmsg" id="pmsg" aria-live="polite"></p>
+      <div class="tabs"><button id="phint">提示</button><button id="pchk">檢查</button><button id="pclr">清除</button><button id="pnew">換一題</button></div>
+      <ol class="phl" id="phl" aria-live="polite"></ol>
+    </div>
+    <div><div class="g" id="pg" role="group" aria-label="點格子塗色"></div><p class="ptk" style="margin-top:8px">已塗：<span class="num" id="pnow"></span></p></div>
+  </div>
+</section>
+
+<style>
+.fig{position:relative;min-height:calc(140px*(0.4 + 0.6*var(--fs)))}.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
+.lab{font-family:var(--nm);font-size:calc(15px*var(--fs));fill:var(--mute)}
+.lab.b{fill:var(--ink);font-size:calc(18px*var(--fs));font-weight:700}
+.lab.f{font-size:calc(15px*var(--fs));fill:var(--ten);font-weight:700}
+.lab.s{font-size:calc(12px*var(--fs))}.lab.f.s{font-size:calc(13px*var(--fs))}
+.zoomtip{margin:14px 0 0;font-weight:500}
+</style>
+<section class="band" id="line" data-gr="3456" data-nav="數線">
+  <h2 id="lineH">數線放大鏡<span class="code" data-c3="n-II-8" data-c4="N-4-8" data-c5="N-5-11" data-c6="複習 N-5-11"></span></h2>
+  <p class="sub" id="lineSub"></p>
+  <div class="card">
+    <div class="tabs" style="margin:0 0 6px;justify-content:flex-start">
+      <button id="frT" data-gr="4" aria-pressed="false">顯示分數</button>
+      <span data-gr="56" class="grp" style="flex-wrap:wrap;align-items:center"><span style="font-size:calc(15px*var(--fs));color:var(--mute);margin-right:4px">四捨五入取到</span><button data-rd="-1" aria-pressed="true">不取</button><button data-rd="0">整數</button><button data-rd="1">第一位</button><button data-rd="2">第二位</button></span>
+    </div>
+    <div class="fig"><svg id="s0" aria-label="數線"></svg></div>
+    <div class="fig" data-gr="456"><svg id="s1" aria-label="放大一次的數線"></svg></div>
+    <div class="fig" data-gr="56"><svg id="s2" aria-label="放大兩次的數線"></svg></div>
+    <p class="zoomtip" id="ztip"></p>
+  </div>
+</section>
+
+<style>
+.frb{display:grid;gap:10px}
+.frb p{margin:0;font-size:calc(15px*var(--fs));color:var(--mute)}
+.bar2{display:flex;gap:3px;height:56px;padding:3px;background:var(--line);border-radius:10px}
+.bar2 i{flex:1 1 0;background:var(--empty);border-radius:4px}
+#barT i.on{background:var(--ten)}#barB i.on{background:var(--hun)}
+.dens{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+</style>
+<section class="band" id="frac" data-gr="4" data-nav="分數與小數">
+  <h2>分數變小數<span class="code" data-c4="N-4-6"></span></h2>
+  <p class="sub">分母是 2、5、10、100 的分數，都可以換成小數。上下兩條一樣長，比比看塗色的部分是不是一樣多。</p>
+  <div class="two">
+    <div class="card">
+      <div class="dens" role="group" aria-label="選擇分母"><button data-den="2">分母 2</button><button data-den="5">分母 5</button><button data-den="10">分母 10</button><button data-den="100">分母 100</button></div>
+      <div class="frb" id="frBars" style="margin-top:16px"><p class="num" id="frLT"></p><div class="bar2" id="barT"></div><p class="num" id="frLB"></p><div class="bar2" id="barB"></div></div>
+      <div id="frGW" style="max-width:300px;margin:16px auto 0"><div class="g" id="frG"></div></div>
+      <div class="tabs"><button id="frM">分子 − 1</button><button id="frP">分子 + 1</button><button id="frR">隨機</button></div>
+    </div>
+    <div class="card"><p class="eq num" id="frEq"></p><ul class="facts" id="frFacts"></ul></div>
+  </div>
+</section>
+
+<style>
+.vert{display:grid;justify-content:center;font-size:calc(40px*var(--fs));line-height:1.25;text-align:center;margin:0 auto}
+.vert .cr{font-size:calc(20px*var(--fs));color:var(--hun);line-height:1}
+.vert .pz{color:var(--mute);opacity:.6}
+.vert .hr{grid-column:1/-1;border-top:3px solid var(--ink);margin:4px 0}
+</style>
+<section class="band" id="calc" data-gr="345" data-nav="加減與整數倍">
+  <h2 id="calcH">加減與整數倍<span class="code" data-c3="N-3-10" data-c4="N-4-7" data-c5="N-5-1"></span></h2>
+  <p class="sub" id="calcSub"></p>
+  <div class="two">
+    <div class="card">
+      <div class="tabs" style="margin:0 0 14px"><button data-cm="add">加法</button><button data-cm="sub">減法</button><button data-cm="mul" data-gr="4">× 整數</button></div>
+      <p class="eq num" id="ceq"></p>
+      <div class="boards" data-gr="34"><div class="bd"><div class="g" id="c0"></div><p id="cc0"></p></div><div class="bd" id="cb1"><div class="g" id="c1"></div><p id="cc1"></p></div></div>
+      <div class="tabs"><button id="cstep"></button><button id="cnew">換一題</button></div>
+    </div>
+    <div class="card"><div class="vert num" id="cvert"></div><ul class="facts" id="cfacts"></ul></div>
+  </div>
+</section>
+
+<section class="band" id="mul" data-gr="56" data-nav="小數乘法">
+  <h2>小數乘法：面積看積<span class="code" data-c5="N-5-8" data-c6="複習 N-5-8"></span></h2>
+  <p class="sub">淺藍色是被乘數（多寬），橘色是取它的「乘數」那麼多（多高）。橘色有幾格，積就是幾個 0.01。</p>
+  <div class="two">
+    <div class="card">
+      <p class="eq num" id="meq"></p>
+      <div class="boards tight"><div class="bd"><div class="g" id="m0"></div></div><div class="bd" id="mb1"><div class="g" id="m1"></div></div></div>
+      <div class="ctl">
+        <label style="flex:1 1 220px">被乘數 <b class="num c-t" id="maL"></b><input type="range" id="ma" min="1" max="20" value="12" style="width:100%;accent-color:var(--ten)"></label>
+        <label style="flex:1 1 220px">乘數 <b class="num c-h" id="mbL"></b><input type="range" id="mbr" min="1" max="10" value="4" style="width:100%;accent-color:var(--hun)"></label>
+        <button id="mnew">隨機</button>
+      </div>
+    </div>
+    <div class="card"><ul class="facts" id="mfacts" style="margin:0"></ul></div>
+  </div>
+</section>
+
+<section class="band" id="div" data-gr="56" data-nav="小數除法">
+  <h2>小數除法：分一分<span class="code" data-c5="N-5-9" data-c6="N-6-4"></span></h2>
+  <p class="sub" id="divSub"></p>
+  <div class="two">
+    <div class="card">
+      <div class="tabs" style="margin:0 0 14px"><button data-dm="share">等分除（÷ 整數）</button><button data-dm="meas" data-gr="6">包含除（÷ 小數）</button></div>
+      <p class="eq num" id="deq"></p>
+      <div class="boards"><div class="bd"><div class="g" id="d0"></div><p>第 1 片</p></div><div class="bd" id="db1"><div class="g" id="d1"></div><p>第 2 片</p></div></div>
+      <div class="tabs"><button id="dgrp">分組看</button><button id="dnew">換一題</button></div>
+    </div>
+    <div class="card"><ul class="facts" id="dfacts" style="margin:0"></ul></div>
+  </div>
+</section>
+
+<style>
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:center}
+.qvis{display:flex;justify-content:center;align-items:center;min-height:240px}
+.qvis .g{width:min(100%,280px)}
+.bat{width:min(100%,300px)}.bat text{font-family:var(--nm);font-weight:700;font-size:38px;fill:var(--ink)}
+.ppl{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;width:min(100%,280px)}
+.ppl i{aspect-ratio:1;border-radius:50%;background:var(--empty);border:1.5px solid var(--line)}.ppl i.on{background:var(--ten);border-color:var(--ten)}
+.sale{width:min(100%,340px);text-align:center}.sale .tag{font-size:calc(30px*var(--fs));font-weight:900;color:var(--hun);margin:0 0 10px}
+.sbar{display:flex;height:64px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);font-size:calc(15px*var(--fs))}
+.sbar div{display:grid;place-items:center;white-space:nowrap;overflow:hidden}.sbar .pay{background:var(--ten);color:#fff}.sbar .save{background:var(--empty);color:var(--mute)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;text-align:center}
+.chain i{font-style:normal;font-size:calc(28px*var(--fs));color:var(--mute)}
+.ck{border:1.5px solid var(--line);border-radius:14px;padding:6px 14px;min-width:88px}
+.ck small{display:block;color:var(--mute);font-size:calc(13px*var(--fs))}
+.ck b{display:block;font-size:calc(clamp(28px,3.6vw,42px)*var(--fs));line-height:1.25}
+.ck.pc{border-color:var(--hun);background:color-mix(in srgb,var(--hun) 12%,var(--card))}.ck.pc b{color:var(--hun)}
+.ctx{flex-basis:100%;margin:10px 0 0;font-size:calc(19px*var(--fs));font-weight:500}
+.pwrap{margin:22px 14px 0;user-select:none}
+.prow{position:relative;height:24px}.prow span{position:absolute;transform:translateX(-50%);font-family:var(--nm);font-weight:700;font-size:calc(15px*var(--fs));white-space:nowrap}
+.prow.top span{color:var(--hun)}.prow.bot span{color:var(--ten)}
+.pbar{position:relative;height:48px;border-radius:12px;background:var(--empty);border:1.5px solid var(--line);cursor:pointer;touch-action:pan-y;margin:4px 0}
+.pfill{position:absolute;inset:0 auto 0 0;border-radius:10px 0 0 10px;background:color-mix(in srgb,var(--hun) 45%,var(--card))}
+.ptick{position:absolute;top:0;bottom:0;width:1.5px;background:var(--line)}
+.pthumb{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--hun);border:4px solid var(--card);box-shadow:0 0 0 1.5px var(--hun)}
+.pbar:focus-visible{outline:3px solid var(--hun);outline-offset:3px}
+.plab{display:flex;justify-content:space-between;color:var(--mute);font-size:calc(13px*var(--fs));margin:0 -14px 4px}
+.tip{text-align:center;color:var(--mute);margin:14px 0 0}
+.pre{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.pre button{min-height:40px;padding:2px 14px;font-size:calc(15px*var(--fs));border-radius:999px}
+@media(max-width:820px){.qwrap{grid-template-columns:minmax(0,1fr)}.qvis{min-height:0}}
+.chain{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.chain i{display:none}.ctx{grid-column:1/-1}
+.chain::before{content:'這四個都一樣大';grid-column:1/-1;color:var(--mute);font-size:calc(14px*var(--fs))}
+</style>
+<section class="band" id="pct" data-gr="56" data-nav="百分率">
+  <h2>小數與百分率<span class="code" data-c5="N-5-10" data-c6="複習 N-5-10"></span></h2>
+  <p class="sub">百分率就是「每 100 份裡有幾份」。拖動下面的尺，看看它在生活中長什麼樣子。</p>
+  <div class="card">
+    <div class="tabs" style="margin:0 0 16px" id="qtabs"><button data-qs="grid">100 格</button><button data-qs="ppl">全班 100 人</button><button data-qs="bat">電池</button><button data-qs="sale">打折</button></div>
+    <div class="qwrap">
+      <div class="qvis" id="qvis"></div>
+      <div class="chain">
+        <div class="ck"><small>100 份裡的</small><b class="num" id="qc1"></b></div><i>=</i>
+        <div class="ck"><small>分數</small><b class="num" id="qc2"></b></div><i>=</i>
+        <div class="ck"><small>小數</small><b class="num" id="qc3"></b></div><i>=</i>
+        <div class="ck pc"><small>百分率</small><b class="num" id="qc4"></b></div>
+        <p class="ctx" id="qctx"></p>
+      </div>
+    </div>
+    <div class="pwrap">
+      <div class="prow top" id="ptop"></div>
+      <div class="pbar" id="pbar" role="slider" tabindex="0" aria-label="百分率" aria-valuemin="0" aria-valuemax="100"><div class="pfill" id="pfill"></div><div id="ptks"></div><div class="pthumb" id="pthumb"></div></div>
+      <div class="prow bot" id="pbot"></div>
+    </div>
+    <div class="pre"><button data-qa="-1">− 1%</button><button data-qa="1">+ 1%</button><button data-qv="50">一半</button><button data-qv="25">1/4</button><button data-qv="75">3/4</button><button data-qv="10">1/10</button><button data-qv="80">8 折</button><button data-qv="100">全部</button></div>
+    <p class="tip">記法：小數 × 100 就是百分率，小數點往右移兩位。例如 0.37 → 37%。上面的 % 和下面的小數，在尺上是同一個位置。</p>
+  </div>
+</section>
+
+<section class="band" id="word" data-gr="6" data-nav="應用題步驟">
+  <h2>應用題解題五步驟<span class="code" data-c6="N-6-5"></span></h2>
+  <p class="sub">一步一步帶學生想：問什麼？知道什麼？用什麼算？算出來多少？答案合理嗎？</p>
+  <div class="two">
+    <div class="card"><p class="wq" id="wq"></p><div class="tabs"><button id="wnext"></button><button id="wnew">換一題</button></div></div>
+    <div class="card"><ol class="steps" id="wsteps"></ol></div>
+  </div>
+</section>
+
+<style>
+.gm{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px}
+.q{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,30px);flex-wrap:wrap;margin:6px 0 18px;text-align:center;min-height:96px}
+.q .n{font-size:calc(clamp(48px,7.5vw,84px)*var(--fs));line-height:1}
+.q .op{min-width:84px;height:84px;border:3px dashed var(--line);border-radius:20px;display:grid;place-items:center;font-size:calc(52px*var(--fs))}
+.q .qt{font-size:calc(clamp(24px,3.4vw,34px)*var(--fs));font-weight:900;line-height:1.45;max-width:30em;text-wrap:balance}
+.q .qt .num{font-size:1.15em}
+.ops{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ops button{font-size:calc(26px*var(--fs));min-width:84px;font-family:var(--nm);font-weight:700}
+.ops button.right{border-color:var(--ok);color:var(--ok)}.ops button.wrong{border-color:var(--no);color:var(--no)}
+.hintw button,.ops button.plain{font-size:calc(17px*var(--fs));font-family:inherit;font-weight:500;min-width:0}
+.msg{text-align:center;font-weight:900;font-size:calc(22px*var(--fs));min-height:34px;margin:14px 0 4px}
+.exp{text-align:center;color:var(--mute);margin:0 auto 10px;max-width:34em;min-height:1.6em}
+.cmp{display:none;grid-template-columns:repeat(2,minmax(0,170px));gap:18px;justify-content:center}
+.cmp.on{display:grid}.cmp p{text-align:center;margin:4px 0 0}
+.teams{display:grid;gap:12px;align-content:start}
+.tm{border-radius:16px;padding:12px 16px;border:3px solid transparent;background:var(--card)}
+.tm.on{border-color:var(--hun)}
+.tm b{font-size:calc(44px*var(--fs));line-height:1;display:block}
+.tm small{color:var(--mute)}
+.rnd{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 16px}
+.rnd small{color:var(--mute)}.rnd b{font-size:calc(28px*var(--fs));display:block;line-height:1.2}
+.clock{position:absolute;top:14px;right:16px;font-size:calc(24px*var(--fs));width:56px;height:56px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center}
+.clock.low{border-color:var(--no);color:var(--no)}
+@media(max-width:820px){.gm{grid-template-columns:minmax(0,1fr)}.teams{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="game" data-gr="3456" data-nav="闖關">
+  <h2>分組闖關<span class="code" data-c3="綜合練習" data-c4="綜合練習" data-c5="綜合練習" data-c6="N-6-5 應用題"></span></h2>
+  <p class="sub" id="gameSub"></p>
+  <div class="tps" id="tps"></div>
+  <div class="gm">
+    <div class="card" style="position:relative">
+      <div class="clock num" id="clk" hidden aria-live="off"></div>
+      <div class="q" id="qbox"></div>
+      <div class="ops" id="opts"></div>
+      <div class="hintw"><button id="hbtn" class="plain">需要提示</button><ol class="hints" id="hints" aria-live="polite"></ol></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <p class="exp" id="exp"></p>
+      <div class="cmp" id="cmp"><div><div class="g" id="ca"></div><p class="num" id="cal"></p></div><div><div class="g" id="cb"></div><p class="num" id="cbl"></p></div></div>
+      <div class="ops" style="margin-top:14px"><button id="next" class="plain">下一題 →</button></div>
+    </div>
+    <div class="teams">
+      <div class="tm on" id="tA"><small>藍隊</small><b class="num" id="sA">0</b></div>
+      <div class="tm" id="tB"><small>橘隊</small><b class="num" id="sB">0</b></div>
+      <div class="rnd"><small>本輪題數</small><b class="num nofr" id="rn">1 / 10</b></div>
+      <button id="tmr" aria-pressed="false">每題計時 30 秒</button>
+      <button id="reset">重新開始</button>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DIG='零一二三四五六七八九';
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[r(0,a.length-1)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+let G=4;
+const DP={3:1,4:2,5:3,6:3},STEP={3:100,4:10,5:1,6:1};
+const fmt=(n,dp)=>{const s=n<0?'-':'';n=Math.abs(n);const i=Math.floor(n/1000);return dp?s+i+'.'+String(n%1000).padStart(3,'0').slice(0,dp):s+i};
+const trim=n=>fmt(n,3).replace(/0+$/,'').replace(/\.$/,'');
+const F=n=>G>=5?trim(n):fmt(n,DP[G]);
+const sh=(s,p)=>String(+(Number(s)*10**p).toPrecision(12));
+const cnInt=i=>i<10?DIG[i]:(Math.floor(i/10)===1?'':DIG[Math.floor(i/10)])+'十'+(i%10?DIG[i%10]:'');
+const cn=n=>{const[a,b]=trim(n).split('.');return cnInt(+a)+(b?'點'+[...b].map(x=>DIG[x]).join(''):'')};
+const wrongRead=n=>{const ip=cnInt(Math.floor(n/1000)),d=(n%1000)/10;return ip+'點'+(d<10?DIG[d]:cnInt(d))};
+const li=a=>a.filter(Boolean).map(x=>'<li>'+x+'</li>').join('');
+document.querySelectorAll('.g').forEach(el=>{el.innerHTML='<i></i>'.repeat(100)});
+$('sl').innerHTML='<i></i>'.repeat(10);
+function paintU(el,u){u=Math.max(0,Math.min(1000,u));const full=u>=1000;el.classList.toggle('full',full);const cols=Math.floor(u/100)*10,cells=Math.floor(u/10),part=u%10;[...el.children].forEach((c,i)=>{const p=!full&&i===cells&&part;c.className=full?'':i<cols?'t':i<cells?'h':p?'k':'';c.style.cssText=p?'--p:'+part*10+'%':''})}
+function paintF(el,off,fn){el.classList.remove('full');[...el.children].forEach((c,i)=>{c.className=fn(i+off,i)||'';c.style.cssText=''})}
+
+const CUR={
+ 3:[['N-3-10','一位小數：十分位、化聚、比大小、加減直式','grid'],['n-II-8','在數線上標出小數','line']],
+ 4:[['N-4-6','分母 2、5、10、100 的分數與小數互換','frac'],['N-4-7','二位小數：百分位、比大小、加減與整數倍','calc'],['N-4-8','數線上的分數與小數','line']],
+ 5:[['N-5-10','小數、分數與百分率互換；折與成','pct'],['N-5-1','位值延伸到千分位','grid'],['N-5-1','多位小數加減：小數點對齊','calc'],['N-5-8','小數乘法','mul'],['N-5-9','整數、小數除以整數','div'],['N-5-11','小數取概數（四捨五入）','line']],
+ 6:[['N-6-4','除數是小數的除法','div'],['N-6-5','應用題解題五步驟','word'],['N-6-5','整數、分數、小數的應用題闖關','game']]};
+
+/* ---------- 百格板 ---------- */
+let v=370,hidden=false;
+function renderGrid(){
+  paintU($('g0'),Math.min(v,1000));paintU($('g1'),Math.max(v-1000,0));
+  $('bd1').style.opacity=v>1000?1:.45;
+  $('rng').value=v;window.__fillRanges&&__fillRanges();
+  $('big').innerHTML=F(v).replace('.','<span class="dot">.</span>');
+  $('read').textContent='讀作：'+cn(v);
+  const o=Math.floor(v/1000),t=Math.floor(v/100)%10,h=Math.floor(v/10)%10,k=v%10;
+  $('p1').textContent=o;$('p2').textContent=t;$('p3').textContent=h;$('p4').textContent=k;
+  const parts=[o&&o+' 個 1',t&&t+' 個 0.1',G>=4&&h&&h+' 個 0.01',G>=5&&k&&k+' 個 0.001'].filter(Boolean);
+  const unit={3:['0.1',100],4:['0.01',10],5:['0.001',1],6:['0.001',1]}[G];
+  const cnt=v/unit[1],den=1000/unit[1];
+  const qty={3:`1 片當 1 公分 → ${v/100} 毫米`,4:`1 片當 1 公尺 → ${v/10} 公分`,5:`1 片當 1 公斤 → ${v} 公克`,6:`1 片當 1 公升 → ${v} 毫升`}[G];
+  $('facts').innerHTML=[['組成',parts.join('、')||'0'],['化聚',cnt+' 個 '+unit[0]],['分數','<span class="num">'+(v%1000===0?v/1000:cnt+'/'+den)+'</span>'],['換算',qty]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('lgd').innerHTML=[['var(--one)','1 整片'],['var(--ten)','0.1 一條'],G>=4&&['var(--hun)','0.01 一格'],G>=5&&['var(--kk)','0.001 細條']].filter(Boolean).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+  $('ans').style.visibility=hidden?'hidden':'visible';
+  const sl=[...$('sl').children];sl.forEach((c,i)=>c.className=i<k?'on':'');
+  $('magTxt').innerHTML=k?`把下一小格（0.01）放大，再切成 10 細條，每細條是 <b class="num">0.001</b>。這裡塗了 ${k} 細條，就是千分位的 ${k}。`:'剛好塗滿整格，千分位是 0。把一小格（0.01）切成 10 細條，每細條是 0.001。';
+  drawLines();cpaGrid();
+}
+$('rng').oninput=e=>{v=+e.target.value;renderGrid()};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{v=Math.max(0,Math.min(2000,v+ +b.dataset.d));renderGrid()});
+$('rand').onclick=()=>{const s=STEP[G];v=r(1,Math.floor(1999/s))*s;renderGrid()};
+$('hide').onclick=e=>{hidden=!hidden;e.target.textContent=hidden?'顯示答案':'遮住答案';renderGrid()};
+
+/* ---------- 我說你塗 ---------- */
+let pt=0,pf=0;
+function newPaint(){
+  pt=G===3?r(1,9)*100:r(11,99)*10;pf=0;
+  const k=pick(['dec','comp','read','frac','cnt']);
+  const lab={dec:'塗出這個小數',comp:'塗出這些',read:'塗出這個讀法的小數',frac:'塗出這個分數',cnt:'塗出這些'}[k];
+  const t=Math.floor(pt/100),h=Math.floor(pt/10)%10;
+  const txt={dec:F(pt),comp:G===3?t+' 個 0.1':[t&&t+' 個 0.1',h&&h+' 個 0.01'].filter(Boolean).join(' 和 '),read:cn(pt),frac:G===3?t+'/10':pt/10+'/100',cnt:G===3?t+' 個 0.1':pt/10+' 個 0.01'}[k];
+  $('ptk').textContent=lab;$('ptg').textContent=txt;
+  $('ptg').style.fontSize=/個/.test(txt)?'calc(clamp(28px,4vw,44px)*var(--fs))':'';
+  $('pmsg').textContent='';$('pmsg').className='pmsg';ph=0;renderPH();showPaint();
+}
+let ph=0;
+function renderPH(){const t=Math.floor(pt/100),h=Math.floor(pt/10)%10;
+  const H=[G===3?'一條是 0.1。想一想：要塗幾條？':'一條是 0.1，一小格是 0.01。想一想：要塗幾條，再加幾小格？',
+    G===3?`要塗 ${t} 條。`:`要塗 ${t} 條${h?`，再加 ${h} 小格`:''}，也就是 ${pt/10} 小格。`,
+    '虛線框起來的地方，就是要塗的範圍。'];
+  $('phl').innerHTML=H.slice(0,ph).map((x,i)=>`<li><b>提示 ${i+1}</b>${x}</li>`).join('');
+  $('phint').textContent=ph>=3?'提示用完了':ph?`再一個提示（${3-ph}）`:'提示';$('phint').disabled=ph>=3}
+function showPaint(){paintU($('pg'),pf);$('pnow').textContent=F(pf);if(ph>=3){const n=pt/10;[...$('pg').children].forEach((c,i)=>{if(i<n)c.classList.add('gh')})}}
+$('phint').onclick=()=>{ph=Math.min(3,ph+1);renderPH();showPaint()};
+const cellAt=e=>{const rc=$('pg').getBoundingClientRect();const c=Math.max(0,Math.min(9,Math.floor((e.clientX-rc.left)/rc.width*10))),w=Math.max(0,Math.min(9,Math.floor((e.clientY-rc.top)/rc.height*10)));return G===3?(c+1)*100:(c*10+w+1)*10};
+let dragging=false;
+$('pg').addEventListener('pointerdown',e=>{e.preventDefault();const n=cellAt(e);pf=pf===n?n-(G===3?100:10):n;dragging=true;try{$('pg').setPointerCapture(e.pointerId)}catch(_){};$('pmsg').textContent='';showPaint()});
+$('pg').addEventListener('pointermove',e=>{if(!dragging)return;const n=cellAt(e);if(n!==pf){pf=n;showPaint()}});
+addEventListener('pointerup',()=>{dragging=false});
+$('pchk').onclick=()=>{const ok=pf===pt;$('pmsg').textContent=ok?'塗對了！':'還不對喔，'+(pf<pt?'塗太少了':'塗太多了');$('pmsg').className='pmsg '+(ok?'ok':'no')};
+$('pclr').onclick=()=>{pf=0;$('pmsg').textContent='';showPaint()};
+$('pnew').onclick=newPaint;
+
+/* ---------- 數線 ---------- */
+let LV=[],showFrac=false,rd=-1;
+const svgs=[$('s0'),$('s1'),$('s2')];
+function drawLines(){
+  const W=svgs[0].clientWidth;if(!W)return;
+  const pad=Math.max(28,W*.05),L=W-pad*2,base=Math.min(Math.floor(v/1000),1)*1000;
+  LV=[{lo:base,span:1000}];
+  if(G>=4)LV.push({lo:base+Math.min(Math.floor((v-base)/100),9)*100,span:100});
+  if(G>=5){const p=LV[1];LV.push({lo:p.lo+Math.min(Math.floor((v-p.lo)/10),9)*10,span:10})}
+  let res=null,lvR=-1;
+  if(G>=5&&rd>=0){const st=[1000,100,10][rd],lo=Math.floor(v/st)*st,dg=Math.floor(v%st/(st/10));res={st,lo,dg,val:dg>=5?lo+st:lo};lvR=rd===2?1:0}
+  LV.forEach((o,k)=>{
+    const s=svgs[k],H=s.clientHeight,y=H*(k?.45:.5),x=n=>pad+(n-o.lo)/o.span*L,tk=o.span/10,col=['var(--ink)','var(--ten)','var(--one)'][k];
+    let h='';
+    if(k){const p=LV[k-1],px=n=>pad+(n-p.lo)/p.span*L;h+=`<path d="M${px(o.lo)} 0 L${pad} ${y-26} M${px(o.lo+o.span)} 0 L${W-pad} ${y-26}" stroke="var(--hun)" stroke-dasharray="5 5" fill="none"/>`}
+    if(k<LV.length-1){const c=LV[k+1];h+=`<rect x="${x(c.lo)}" y="${y-20}" width="${L/10}" height="40" rx="6" fill="var(--hun)" opacity=".18"/>`}
+    h+=`<line x1="${pad}" x2="${W-pad}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+    for(let i=0;i<=10;i++){const n=o.lo+i*tk,xx=x(n),m=i%10===0;
+      h+=`<line x1="${xx}" x2="${xx}" y1="${y-(m?14:9)}" y2="${y+(m?14:9)}" stroke="${col}" stroke-width="${m?3:2}"/>`;
+      const nar=W<=560,show=m||!nar||i%2===0,sm=!m&&nar?' s':'';
+      if(show)h+=`<text class="lab${m?' b':''}${sm}" x="${xx}" y="${y+34}" text-anchor="middle">${k===0&&m?trim(n):fmt(n,k+1)}</text>`;
+      if(showFrac&&G===4&&show&&n!==0){const nu=k===0?n/100:n/10,de=k===0?10:100,hw=Math.max(String(nu).length,String(de).length)*5.2+3;
+        h+=`<text class="lab f${sm}" x="${xx}" y="${y+54}" text-anchor="middle">${nu}</text><line x1="${xx-hw}" x2="${xx+hw}" y1="${y+59}" y2="${y+59}" stroke="var(--ten)" stroke-width="1.3"/><text class="lab f${sm}" x="${xx}" y="${y+76}" text-anchor="middle">${de}</text>`}
+    }
+    if(res&&lvR===k)h+=`<circle cx="${x(res.val)}" cy="${y}" r="15" fill="none" stroke="var(--ok)" stroke-width="4"/>`;
+    h+=`<circle cx="${x(v)}" cy="${y}" r="9" fill="var(--hun)" stroke="var(--card)" stroke-width="3"/>`;
+    if(k===0)h+=`<text class="lab b" x="${Math.max(pad,Math.min(W-pad,x(v)))}" y="${y-26}" text-anchor="middle" style="fill:var(--hun)">${F(v)}</text>`;
+    s.innerHTML=h;
+  });
+  let tip;
+  if(res){const nm=['整數','小數第一位','小數第二位'][rd],nx=['小數第一位','小數第二位','小數第三位'][rd];
+    tip=v%res.st===0?`<span class="num">${F(v)}</span> 剛好就是 <span class="num">${fmt(v,rd)}</span>。`:`取到${nm}：<span class="num">${F(v)}</span> 在 <span class="num">${fmt(res.lo,rd)}</span> 和 <span class="num">${fmt(res.lo+res.st,rd)}</span> 之間。看${nx}是 ${res.dg}，${res.dg>=5?'5 以上要進位':'比 5 小就捨去'}，所以約是 <b class="num ok">${fmt(res.val,rd)}</b>（綠色圈）。`}
+  else if(G===3)tip=`<span class="num">${F(v)}</span> 是從 <span class="num">${base/1000}</span> 往右數第 ${(v-base)/100} 格，每格是 0.1。`;
+  else if(G===4){const lo=LV[1].lo;tip=v===lo?`<span class="num">${F(v)}</span> 剛好落在 <span class="num">${trim(lo)}</span> 的刻度上，往右每一小格多 0.01。`:`<span class="num">${F(v)}</span> 在 <span class="num">${trim(lo)}</span> 和 <span class="num">${trim(lo+100)}</span> 之間，往右數第 ${(v-lo)/10} 小格，每小格是 0.01。`+(showFrac?` 寫成分數是 <span class="num">${v/10}/100</span>。`:'')}
+  else{const lo=LV[2].lo;tip=v===lo?`<span class="num">${F(v)}</span> 剛好落在 <span class="num">${fmt(lo,2)}</span> 的刻度上，往右每一細格多 0.001。`:`<span class="num">${F(v)}</span> 在 <span class="num">${fmt(lo,2)}</span> 和 <span class="num">${fmt(lo+10,2)}</span> 之間，往右數第 ${v-lo} 細格，每細格是 0.001。`}
+  $('ztip').innerHTML=tip;cpaLine();
+}
+const lineAt=(s,k,e)=>{const o=LV[k];if(!o)return;const rc=s.getBoundingClientRect(),pad=Math.max(28,rc.width*.05),snap=Math.max(STEP[G],o.span/100);let f=(e.clientX-rc.left-pad)/(rc.width-pad*2);f=Math.max(0,Math.min(1,f));v=Math.max(0,Math.min(2000,o.lo+Math.round(f*o.span/snap)*snap));renderGrid()};
+let ldrag=-1;svgs.forEach((s,k)=>{s.addEventListener('pointerdown',e=>{ldrag=k;try{s.setPointerCapture(e.pointerId)}catch(_){}lineAt(s,k,e)});s.addEventListener('pointermove',e=>{if(ldrag===k)lineAt(s,k,e)});['pointerup','pointercancel'].forEach(t=>s.addEventListener(t,()=>{ldrag=-1}))});
+$('frT').onclick=e=>{showFrac=!showFrac;e.target.setAttribute('aria-pressed',showFrac);$('line').classList.toggle('frac-on',showFrac);requestAnimationFrame(drawLines)};
+document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{rd=+b.dataset.rd;document.querySelectorAll('[data-rd]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLines()});
+const ro=new ResizeObserver(drawLines);svgs.forEach(s=>ro.observe(s));
+
+/* ---------- 分數與小數 ---------- */
+let fd=5,fn=3;
+function renderFrac(){
+  document.querySelectorAll('[data-den]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.den===fd));
+  const big=fd===100;$('frBars').hidden=big;$('frGW').hidden=!big;
+  const u=fn*1000/fd,m=fn*10/fd,k=10/fd;
+  if(!big){
+    $('barT').innerHTML=Array.from({length:fd},(_,i)=>`<i class="${i<fn?'on':''}"></i>`).join('');
+    $('barB').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<m?'on':''}"></i>`).join('');
+    $('frLT').textContent=`平分成 ${fd} 份，塗 ${fn} 份 = ${fn}/${fd}`;$('frLB').textContent=`平分成 10 份，塗 ${m} 份 = ${m}/10`;
+  }else paintU($('frG'),u);
+  $('barB').hidden=$('frLB').hidden=fd===10;
+  const dec=fn===fd?'1':trim(u);
+  $('frEq').innerHTML=fd===100?`${fn}/100 = ${dec}`:fd===10?`${fn}/10 = ${dec}`:`${fn}/${fd} = ${m}/10 = ${dec}`;
+  $('frFacts').innerHTML=li([
+    fd<10&&`分母 ${fd} 不是 10，分子、分母同時乘以 ${k}：${fn}/${fd} = ${fn}×${k}/${fd}×${k} = ${m}/10`,
+    fd===100&&`${fn} 個 0.01 就是 ${dec}`+(fn%10===0?`，也等於 ${fn/10}/10`:''),
+    fd===10&&`${fn} 個 0.1 就是 ${dec}`,
+    `反過來看：${dec} 也可以寫成 ${fn}/${fd}`,
+    fd===2&&'常用的要記住：1/2 = 0.5',
+    fd===5&&'常用的要記住：1/5 = 0.2、2/5 = 0.4、3/5 = 0.6、4/5 = 0.8'
+  ]);cpaFrac();
+}
+document.querySelectorAll('[data-den]').forEach(b=>b.onclick=()=>{fd=+b.dataset.den;fn=Math.min(fn,fd);if(fd===100&&fn<5)fn=r(11,99);renderFrac()});
+$('frM').onclick=()=>{fn=Math.max(1,fn-1);renderFrac()};
+$('frP').onclick=()=>{fn=Math.min(fd,fn+1);renderFrac()};
+$('frR').onclick=()=>{fd=pick([2,5,10,100]);fn=fd===2?1:r(1,fd-1);renderFrac()};
+
+/* ---------- 加減與整數倍（以 0.01 格計） ---------- */
+let cm='add',ca=0,cb=0,cn_=2,cs=false;
+const dpc=()=>G===3?1:2;
+const FC=c=>fmt(c*10,dpc());
+function newCalc(){
+  if(G!==4&&cm==='mul')cm='add';
+  if(G===5){if(cm==='add'){const dA=pick([1,2]),st=dA===1?100:10;do{ca=r(1,29)*st}while(ca%(st*10)===0);do{cb=r(101,999)}while(cb%10===0);if(Math.random()<.5)[ca,cb]=[cb,ca]}
+    else{do{ca=r(11,29)*100}while(ca%1000===0);do{cb=r(101,999)}while(cb%10===0||cb>=ca)}
+    cs=false;renderCalc();return}
+  if(cm==='add'){if(G===3){ca=r(2,9)*10;cb=r(2,9)*10}else do{ca=r(11,89);cb=r(11,89)}while(ca%10===0||cb%10===0||(Math.random()<.7&&ca%10+cb%10<10))}
+  else if(cm==='sub'){if(G===3)do{ca=r(5,19)*10;cb=r(1,9)*10}while(cb>=ca||(Math.random()<.7&&(ca/10)%10>=cb/10));else do{ca=r(50,199);cb=r(11,99)}while(cb>=ca||ca%10===0||cb%10===0||(Math.random()<.7&&ca%10>=cb%10))}
+  else do{ca=r(11,66);cn_=r(2,5)}while(ca%10===0||ca*cn_>200);
+  cs=false;renderCalc();
+}
+function renderCalc(){
+  document.querySelectorAll('[data-cm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cm===cm));
+  if(G===5){renderCalc5();return}
+  const res=cm==='add'?ca+cb:cm==='sub'?ca-cb:ca*cn_;
+  const opS={add:'+',sub:'−',mul:'×'}[cm],second=cm==='mul'?String(cn_):FC(cb);
+  $('ceq').innerHTML=`<span class="a">${FC(ca)}</span> ${opS} <span class="b">${second}</span> = ${cs?FC(res):'?'}`;
+  $('cstep').textContent={add:cs?'分開看':'合起來',sub:cs?'還原':'拿走',mul:cs?'只看一組':`${cn_} 組合起來`}[cm];
+  let fn0,fn1,cap=['第 1 片','第 2 片'],dim;
+  if(cm==='add'){if(!cs){fn0=k=>k<ca?'a':'';fn1=k=>k-100<cb?'b':'';cap=[FC(ca),FC(cb)];dim=1}else{fn0=fn1=k=>k<ca?'a':k<ca+cb?'b':'';dim=res>100?1:.4}}
+  else if(cm==='sub'){fn0=fn1=k=>k<(cs?ca-cb:ca)?'a':k<ca?(cs?'x':'a'):'';dim=ca>100?1:.4}
+  else{fn0=fn1=k=>k<(cs?res:ca)?'c'+(Math.floor(k/ca)%3):'';dim=(cs?res:ca)>100?1:.4}
+  paintF($('c0'),0,fn0);paintF($('c1'),100,fn1);
+  $('cc0').textContent=cap[0];$('cc1').textContent=cap[1];$('cb1').style.opacity=dim;
+  const D=c=>[Math.floor(c/100),Math.floor(c/10)%10,c%10],A=D(ca),B=D(cb),S=D(res);
+  const g4=G===4,cell=x=>`<div>${x}</div>`,cols=g4?5:4;
+  const row=(sg,d)=>cell(sg)+cell(d[0])+cell('.')+cell(d[1])+(g4?cell(d[2]):'');
+  const f=[];let top='';
+  if(cm==='add'){
+    const hs=A[2]+B[2],c1=g4&&hs>=10?1:0,ts=A[1]+B[1]+c1,c2=ts>=10?1:0;
+    top=cell('')+`<div class="cr">${cs&&c2?'1':''}</div>`+cell('')+`<div class="cr">${cs&&c1?'1':''}</div>`+(g4?cell(''):'');
+    if(!cs)f.push(`藍色是 ${FC(ca)}，橘色是 ${FC(cb)}。先猜猜看，合起來會超過 1 嗎？`);
+    else{if(g4)f.push(`百分位：${A[2]} + ${B[2]} = ${hs} 個 0.01`+(c1?'，滿 10 個 0.01 換成 1 個 0.1（進位）':''));
+      f.push(`十分位：${A[1]} + ${B[1]}${c1?' + 1':''} = ${ts} 個 0.1`+(c2?'，滿 10 個 0.1 換成 1（進位）':''));f.push(`答案是 ${trim(res*10)}，讀作${cn(res*10)}`)}
+  }else if(cm==='sub'){
+    top='';
+    if(!cs)f.push(`先塗出 ${FC(ca)}，等一下要拿走 ${FC(cb)}。`);
+    else{let bh=0;
+      if(g4){bh=A[2]<B[2]?1:0;f.push(bh?`百分位：${A[2]} 不夠減 ${B[2]}，從十分位退 1 個 0.1 換成 10 個 0.01，${A[2]+10} − ${B[2]} = ${A[2]+10-B[2]}`:`百分位：${A[2]} − ${B[2]} = ${A[2]-B[2]}`)}
+      const ta=A[1]-bh,bt=ta<B[1]?1:0;
+      f.push(bt?`十分位：${ta} 不夠減 ${B[1]}，從個位退 1 換成 10 個 0.1，${ta+10} − ${B[1]} = ${ta+10-B[1]}`:`十分位：${bh?A[1]+' 退 1 後剩 '+ta+'，':''}${ta} − ${B[1]} = ${ta-B[1]}`);
+      f.push(`斜線是拿走的部分，剩下的藍色是 ${FC(res)}`)}
+  }else{
+    f.push(`${FC(ca)} 是 ${ca} 個 0.01，有 ${cn_} 組，每組換一種顏色`);
+    if(cs){f.push(`${ca} 個 0.01 × ${cn_} = ${res} 個 0.01 = ${FC(res)}`);f.push('直式：先當成整數 '+ca+' × '+cn_+' = '+res+'，被乘數有 2 位小數，積也點出 2 位小數')}
+  }
+  const r2=cm==='mul'?cell('×')+cell('')+cell('')+(g4?cell(''):'')+cell(cn_):row(opS,B);
+  $('cvert').style.gridTemplateColumns=`repeat(${cols},48px)`;
+  $('cvert').innerHTML=top+row('',A)+r2+'<div class="hr"></div>'+row('',cs?S:['?','?','?']);
+  $('cfacts').innerHTML=li(f);cpaCalc();
+}
+function renderCalc5(){
+  const res=cm==='add'?ca+cb:ca-cb,op=cm==='add'?'+':'−';
+  $('ceq').innerHTML=`<span class="a">${trim(ca)}</span> ${op} <span class="b">${trim(cb)}</span> = ${cs?trim(res):'?'}`;
+  $('cstep').textContent=cs?'藏起答案':'算算看';
+  const dl=n=>(trim(n).split('.')[1]||'').length,D=n=>[Math.floor(n/1000),Math.floor(n/100)%10,Math.floor(n/10)%10,n%10];
+  const A=D(ca),B=D(cb),S=D(res),la=dl(ca),lb=dl(cb),mx=Math.max(la,lb);
+  const NM=['個位','十分位','百分位','千分位'],UNM=['1','0.1','0.01','0.001'];
+  const cell=(x,c)=>`<div${c?` class="${c}"`:''}>${x}</div>`;
+  const row=(sg,d,l)=>cell(sg)+cell(d[0])+cell('.')+[1,2,3].map(j=>cell(d[j],j>l?'pz':'')).join('');
+  const f=[],carr=[0,0,0,0];
+  if(la!==lb){const sh2=la<lb?ca:cb;f.push(`小數點要對齊！${trim(sh2)} 只有 ${Math.min(la,lb)} 位小數，後面補 0 寫成 ${fmt(sh2,mx)}，大小不變（灰色的 0）`)}
+  if(cs){
+    if(cm==='add'){let c=0;for(let j=3;j>=0;j--){const t=A[j]+B[j]+c;if(j<=mx&&(A[j]||B[j]||c))f.push(`${NM[j]}：${A[j]} + ${B[j]}${c?' + 1':''} = ${t}`+(t>=10&&j?`，滿 10 個 ${UNM[j]} 進 1 到${NM[j-1]}`:''));c=t>=10?1:0;if(j)carr[j-1]=c}}
+    else{const a=[...A];for(let j=3;j>=0;j--){if(!(a[j]||B[j])&&j>mx)continue;
+      if(a[j]<B[j]){let k=j-1;const zs=[];while(a[k]===0){a[k]=9;zs.push(NM[k]);k--}a[k]-=1;const o=a[j];a[j]+=10;
+        f.push(`${NM[j]}：${o} 不夠減 ${B[j]}，從${NM[k]}退 1`+(zs.length?`（${zs.join('、')}是 0，退位後變成 9）`:'')+`，${a[j]} − ${B[j]} = ${a[j]-B[j]}`)}
+      else if(a[j]||B[j])f.push(`${NM[j]}：${a[j]} − ${B[j]} = ${a[j]-B[j]}`+(a[j]!==A[j]?`（退 1 後剩 ${a[j]}）`:''))}}
+    f.push(`答案是 ${trim(res)}`);
+  }else f.push('先把小數點對齊，再從最右邊的位數開始算。按「算算看」看每一位怎麼算。');
+  const cr=x=>`<div class="cr">${cs&&x?'1':''}</div>`;
+  $('cvert').style.gridTemplateColumns='repeat(6,44px)';
+  $('cvert').innerHTML=cell('')+cr(carr[0])+cell('')+cr(carr[1])+cr(carr[2])+cr(carr[3])+row('',A,la)+row(op,B,lb)+'<div class="hr"></div>'+(cs?row('',S,dl(res)):row('',['?','?','?','?'],3));
+  $('cfacts').innerHTML=li(f);cpaCalc();
+}
+document.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{cm=b.dataset.cm;newCalc()});
+$('cstep').onclick=()=>{cs=!cs;renderCalc()};
+$('cnew').onclick=newCalc;
+
+/* ---------- 小數乘法（以 0.1 為單位） ---------- */
+let ma=12,mb=4;
+function renderMul(){
+  $('ma').value=ma;$('mbr').value=mb;window.__fillRanges&&__fillRanges();$('maL').textContent=trim(ma*100);$('mbL').textContent=trim(mb*100);
+  [$('m0'),$('m1')].forEach((el,b)=>paintF(el,0,(k,i)=>{const c=Math.floor(i/10)+b*10,w=i%10,inA=c<ma,inB=w<mb;return inA&&inB?'m':inA?'la':''}));
+  $('mb1').style.opacity=ma>10?1:.45;
+  const p=ma*mb,A=ma%10?ma:ma/10,B=mb%10?mb:mb/10,dA=ma%10?1:0,dB=mb%10?1:0;
+  $('meq').innerHTML=`<span class="a">${trim(ma*100)}</span> × <span class="b">${trim(mb*100)}</span> = ${trim(p*10)}`;
+  $('mfacts').innerHTML=li([
+    `橘色長方形是 ${ma} 條寬、${mb} 格高，共 ${p} 格，每格 0.01 → <b class="num">${trim(p*10)}</b>`,
+    (dA||dB)&&`直式：先當成整數算 ${A} × ${B} = ${A*B}，被乘數 ${dA} 位小數、乘數 ${dB} 位小數，積要有 ${dA+dB} 位小數 → ${trim(p*10)}`,
+    !dA&&dB&&'這是「整數 × 小數」：'+trim(ma*100)+' 的 '+trim(mb*100)+' 倍',
+    mb<10?`乘數 ${trim(mb*100)} 比 1 小，所以積 ${trim(p*10)} 比被乘數 ${trim(ma*100)} 小。乘法不一定會「變大」！`:'乘數是 1，積和被乘數一樣大'
+  ]);;cpaMul();
+}
+$('ma').oninput=e=>{ma=+e.target.value;renderMul()};
+$('mbr').oninput=e=>{mb=+e.target.value;renderMul()};
+$('mnew').onclick=()=>{ma=pick([r(2,9),r(11,19),r(1,2)*10]);mb=r(2,9);renderMul()};
+
+/* ---------- 小數除法（以 0.01 格計） ---------- */
+let dm='share',dD=84,dn=4,dq=21,dg=false;
+function newDiv(){
+  if(G===5)dm='share';
+  if(dm==='share'){if(Math.random()<.4){[dD,dn]=pick([[100,2],[100,4],[100,5],[200,4],[200,5],[200,8]]);dq=dD/dn}else{do{dq=r(11,49);dn=r(2,6)}while(dq*dn>200);dD=dq*dn}}
+  else{do{dn=pick([10,20,30,40,50,12,15,25]);dq=r(2,8)}while(dn*dq>200);dD=dn*dq}
+  dg=false;renderDiv();
+}
+function renderDiv(){
+  document.querySelectorAll('[data-dm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dm===dm));
+  const size=dm==='share'?dq:dn,fn2=k=>k<dD?(dg?'c'+(Math.floor(k/size)%3):'a'):'';
+  paintF($('d0'),0,fn2);paintF($('d1'),100,fn2);$('db1').style.opacity=dD>100?1:.4;
+  $('dgrp').textContent=dg?'不分組':'分組看';
+  const Ds=trim(dD*10);
+  if(dm==='share'){
+    $('deq').innerHTML=`<span class="a">${Ds}</span> ÷ <span class="b">${dn}</span> = ${dg?trim(dq*10):'?'}`;
+    $('dfacts').innerHTML=li([`把 ${Ds} 平分成 ${dn} 份。${Ds} 是 ${dD} 個 0.01`,dg&&`${dD} ÷ ${dn} = ${dq}，每份 ${dq} 個 0.01 = <b class="num">${trim(dq*10)}</b>（每種顏色是一份）`,dD%100===0&&'整數除以整數，除不完時可以在個位後面點上小數點、補 0 繼續除，商就是小數',!dg&&'按「分組看」，每一份會換一種顏色']);
+  }else{
+    const ds=trim(dn*10),k=dD%10===0&&dn%10===0?10:100;
+    $('deq').innerHTML=`<span class="a">${Ds}</span> ÷ <span class="b">${ds}</span> = ${dg?dq:'?'}`;
+    $('dfacts').innerHTML=li([`問的是「${Ds} 裡面有幾個 ${ds}」，每 ${dn} 格分成一組`,dg&&`每種顏色是一組 ${ds}，數一數共有 <b class="num">${dq}</b> 組`,`直式：被除數和除數同時乘以 ${k}，商不變 → ${dD*10/(1000/k)} ÷ ${dn*10/(1000/k)} = ${dg?dq:'?'}`,`除數 ${ds} 比 1 小，所以商會比被除數 ${Ds} 大。除法不一定會「變小」！`]);
+  };cpaDiv();
+}
+document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{dm=b.dataset.dm;newDiv()});
+$('dgrp').onclick=()=>{dg=!dg;renderDiv()};
+$('dnew').onclick=newDiv;
+
+/* ---------- 闖關 ---------- */
+const UN={3:[100,'0.1'],4:[10,'0.01'],5:[1,'0.001'],6:[1,'0.001']};
+const cmpQ=(a,b,sa,sb)=>{if(Math.random()<.5)[a,b,sa,sb]=[b,a,sb,sa];return{kind:'cmp',a,b,sa,sb}};
+const mc=(q,ans,wr,exp,grid)=>{const o=[...new Set([ans,...wr])].filter(x=>x!==undefined).slice(0,4);return{kind:'mc',q,opts:shuf(o),ans,exp,grid}};
+const N=s=>`<span class="num">${s}</span>`;
+function gen3(T){const t=T??r(0,4);
+  if(t<=1){let a,b;if(Math.random()<.4){a=r(5,9)*100;b=1000+r(0,5)*100}else{a=r(1,19)*100;do{b=r(1,19)*100}while(b===a)}return cmpQ(a,b,fmt(a,1),fmt(b,1))}
+  if(t===2){if(Math.random()<.5){const k=r(11,29);return mc(`${N(k)} 個 0.1 是多少？`,fmt(k*100,1),['0.'+k,String(k)],`10 個 0.1 是 1，所以 ${k} 個 0.1 = ${fmt(k*100,1)}`)}
+    const x=r(11,29);return mc(`${N(fmt(x*100,1))} 是幾個 0.1？`,String(x),[String(x*10),String(Math.floor(x/10))],`1 是 10 個 0.1，${fmt(x*100,1)} = ${Math.floor(x/10)*10} 個 0.1 + ${x%10} 個 0.1 = ${x} 個 0.1`)}
+  if(t===3){const ai=r(0,1);let ad,bd;do{ad=r(2,9);bd=r(2,9)}while(ad+bd<10&&Math.random()<.7);const a=ai*1000+ad*100,b=bd*100;
+    return mc(`${N(fmt(a,1))} + ${N(fmt(b,1))} = ？`,fmt(a+b,1),[`${ai}.${ad+bd}`,`${ai}.${(ad+bd)%10}`,fmt(a+b+1000,1)],`十分位 ${ad} + ${bd} = ${ad+bd} 個 0.1`+(ad+bd>=10?'，滿 10 個 0.1 要進位成 1':''))}
+  const ai=r(1,2),ad=r(0,7),bd=r(ad+1,9),a=ai*1000+ad*100,b=bd*100;
+  return mc(`${N(fmt(a,1))} − ${N(fmt(b,1))} = ？`,fmt(a-b,1),[`${ai}.${bd-ad}`,fmt(a+b,1)],`${ad} 個 0.1 不夠減 ${bd} 個 0.1，從個位退 1 換成 10 個 0.1，${ad+10} − ${bd} = ${ad+10-bd}`)}
+function gen4(T){const t=T??r(0,7);
+  if(t<=1){const k=r(0,4);let a,b,sa,sb;
+    if(k<=1){const x=r(2,9);a=x*100;b=(x-1)*100+r(1,9)*10;sa=fmt(a,1);sb=fmt(b,2)}
+    else if(k===2){const x=r(1,9);a=b=x*100;sa=fmt(a,1);sb=fmt(b,2)}
+    else if(k===3){a=r(2,9)*10;b=r(1,2)*100;sa=fmt(a,2);sb=fmt(b,1)}
+    else{a=1000+r(1,9)*10;b=r(5,9)*100;sa=fmt(a,2);sb=fmt(b,1)}
+    return cmpQ(a,b,sa,sb)}
+  if(t===2){const n=r(0,1)*1000+(Math.random()<.7?(()=>{let d;do{d=r(11,99)}while(d%10===0);return d})():r(1,9))*10,ok=Math.random()<.5;
+    return mc(`${N(fmt(n,2))} 讀作「${ok?cn(n):wrongRead(n)}」`,ok?'讀對了':'讀錯了',[ok?'讀錯了':'讀對了'],`正確讀法是「${cn(n)}」，小數點後面的數字要一個一個讀`)}
+  if(t===3){if(Math.random()<.5){let x;do{x=r(11,99)}while(x%10===0);return mc(`${N(fmt(x*10,2))} 是幾個 0.01？`,String(x),[sh(x,-1),String(x*10)],`1 是 100 個 0.01，${fmt(x*10,2)} 是 ${x} 個 0.01`,x*10)}
+    const tt=r(1,9),hh=r(11,19);return mc(`${tt} 個 0.1 和 ${hh} 個 0.01 合起來是多少？`,fmt(tt*100+hh*10,2),['0.'+tt+hh,fmt(tt*100+hh*100,1)],`${hh} 個 0.01 = ${fmt(hh*10,2)}，再加 ${fmt(tt*100,1)} = ${fmt(tt*100+hh*10,2)}`,tt*100+hh*10)}
+  if(t===4){const d=pick([2,5,5,10,100]);let n=d===2?1:d===5?r(1,4):d===10?r(1,9):(()=>{let x;do{x=r(1,99)}while(x%10===0);return x})();const ans=trim(n*1000/d);
+    const wr=d<10?['0.'+n+d,'0.'+n]:d===10?['0.0'+n,n+'.0']:n<10?['0.'+n,'0.00'+n]:['0.0'+n,sh(ans,2)];
+    return mc(`${N(n+'/'+d)} 換成小數是多少？`,ans,wr,d<10?`${n}/${d} = ${n*10/d}/10 = ${ans}`:`${n}/${d} 就是 ${n} 個 ${d===10?'0.1':'0.01'} = ${ans}`,n*1000/d)}
+  if(t===5){let a,n;do{a=r(11,49);n=r(2,5)}while(a%10===0);return mc(`${N(fmt(a*10,2))} × ${N(n)} = ？`,trim(a*n*10),[sh(trim(a*n*10),1),sh(trim(a*n*10),-1)],`${a} 個 0.01 × ${n} = ${a*n} 個 0.01 = ${fmt(a*n*10,2)}，積的小數位數和被乘數一樣`)}
+  let a,b;do{a=r(100,199);b=r(11,99)}while(a%10===0||b%10===0||a%10>=b%10||b>=a);
+  const D=c=>[Math.floor(c/100),Math.floor(c/10)%10,c%10],A=D(a),B=D(b);
+  return mc(`${N(fmt(a*10,2))} − ${N(fmt(b*10,2))} = ？`,fmt((a-b)*10,2),[`${Math.abs(A[0]-B[0])}.${Math.abs(A[1]-B[1])}${Math.abs(A[2]-B[2])}`,fmt((a+b)*10,2)],`百分位 ${A[2]} 不夠減 ${B[2]}，要從十分位退 1 個 0.1 換成 10 個 0.01`)}
+function gen5(T){const t=T??r(0,7);
+  if(t===8){let x;const k=r(0,2);if(k===0)x=r(1,99)*10;else if(k===1){do{x=r(101,999)}while(x%10===0)}else x=1000+r(1,9)*100;const d=trim(x),pc=pctS(x);
+    if(Math.random()<.5)return mc(`${N(d)} 寫成百分率是多少？`,pc+'%',[sh(d,1)+'%',d+'%'],`百分率的基準是 100：${d} × 100% = ${pc}%，小數點往右移兩位`);
+    return mc(`${N(pc+'%')} 寫成小數是多少？`,d,[sh(d,1),pc],`% 就是 ÷ 100：${pc}% = ${pc}/100 = ${d}，小數點往左移兩位`)}
+  if(t===9){const k=r(0,2);
+    if(k===0){const pc=r(1,9)*10+pick([0,5]);return mc(`${cheng(pc)}是百分之多少？`,pc+'%',[sh(pc,-1)+'%',String(pc*10)+'%'],`一成是 10%，${cheng(pc)} = ${pc}%`)}
+    let P,d,pc;do{P=pick([100,200,250,300,400,500,600,800,1200]);d=pick([9,8,7,6,75,85,95]);pc=d<10?d*10:d}while((P*pc)%100);const c=P*pc/100;
+    return mc(`定價 ${N(P)} 元的東西打 ${N(d)} 折，要付多少元？`,String(c),[String(P-c),String(P+P-c)],`打 ${d} 折是付原價的 ${pc}%：${P} × ${pc}% = ${P} × ${sh(pc,-2)} = ${c}`)}
+  if(t===0||t===7){const k=r(0,2);let a,b;
+    if(k===0){a=r(2,9)*100+r(1,9)*10;b=Math.floor(a/100)*100+r(1,9)}
+    else if(k===1){a=1000+r(1,9)*100;b=a-r(1,9)}
+    else{a=r(101,999);do{b=r(101,999)}while(b===a)}
+    return cmpQ(a,b,trim(a),trim(b))}
+  if(t===1){let x;do{x=r(101,999)}while(x%10===0);return mc(`${N(fmt(x,3))} 是幾個 0.001？`,String(x),[sh(x,-1),String(x*10)],`1 是 1000 個 0.001，${fmt(x,3)} 是 ${x} 個 0.001`)}
+  if(t===2){const a=Math.random()<.6?r(1,9):r(11,19),b=r(2,9),ans=trim(a*b*10);return mc(`${N(trim(a*100))} × ${N(trim(b*100))} = ？`,ans,[sh(ans,1),sh(ans,-1)],`先算 ${a} × ${b} = ${a*b}，被乘數和乘數各有 1 位小數，積要有 2 位小數 → ${ans}`)}
+  if(t===3){const x=r(21,99),y=Math.random()<.7?r(2,9):r(11,19),xs=trim(x*100);return mc(`不用算！<br>${N(xs)} × ${N(trim(y*100))} 的積，和 ${N(xs)} 比起來？`,y<10?'比較小':'比較大',['比較大','比較小','一樣大'],'乘以比 1 小的數，積會比被乘數小；乘以比 1 大的數，積會比被乘數大')}
+  if(t===4){if(Math.random()<.5){const[a,b]=pick([[1,4],[3,4],[1,5],[2,5],[3,5],[3,2],[1,8],[3,8],[5,8],[7,4]]),ans=trim(a*1000/b);return mc(`${N(a)} ÷ ${N(b)} = ？`,ans,[sh(ans,1),sh(ans,-1)],`${a} 不夠分給 ${b} 份，在個位後面點上小數點、補 0 繼續除，商是 ${ans}`)}
+    let q,n;do{q=r(11,49);n=r(2,6)}while(q*n>200);const ans=trim(q*10);return mc(`${N(trim(q*n*10))} ÷ ${N(n)} = ？`,ans,[sh(ans,1),sh(ans,-1)],`${trim(q*n*10)} 是 ${q*n} 個 0.01，平分成 ${n} 份，每份 ${q} 個 0.01 = ${ans}`)}
+  if(t===5){let x;do{x=r(1001,2999)}while(x%10===0);const d=pick([0,1,2]),st=[1000,100,10][d],lo=Math.floor(x/st)*st,dg=Math.floor(x%st/(st/10)),res=dg>=5?lo+st:lo,oth=dg>=5?lo:lo+st;
+    return mc(`${N(fmt(x,3))} 四捨五入，取到${['整數','小數第一位','小數第二位'][d]}是多少？`,fmt(res,d),[fmt(oth,d),fmt(x,d+1)],`看${['小數第一位','小數第二位','小數第三位'][d]}是 ${dg}，${dg>=5?'5 以上要進位':'比 5 小要捨去'}`)}
+  const[a,b]=pick([[10,3],[20,3],[5,3],[2,3],[7,6],[5,6],[10,7],[4,7]]),d=pick([1,2]),P=10**d,rn=Math.round(a*P/b),fl=Math.floor(a*P/b),oth=(rn===fl?fl+1:fl)/P,tr=(Math.floor(a*P*10/b)/(P*10)).toFixed(d+1);
+  return mc(`${N(a)} ÷ ${N(b)} 的商，四捨五入取到小數第${d===1?'一':'二'}位是多少？`,(rn/P).toFixed(d),[oth.toFixed(d),tr],`${a} ÷ ${b} = ${tr}…，除到小數第${d===1?'二':'三'}位，再看那一位四捨五入`)}
+function gen6(T){const t=T??r(0,8);
+  if(t===9)return gen5(r(8,9));
+  if(t===0||t===1){if(Math.random()<.5){const d=r(2,9),m=r(2,9);return mc(`${N(trim(d*m*100))} ÷ ${N(trim(d*100))} = ？`,String(m),[sh(m,-1),sh(m,1)],`被除數和除數同時乘以 10，商不變：${d*m} ÷ ${d} = ${m}`)}
+    const d=pick([12,15,25,24,35]),m=r(2,6);return mc(`${N(trim(d*m*10))} ÷ ${N(trim(d*10))} = ？`,String(m),[sh(m,-1),sh(m,1)],`被除數和除數同時乘以 100，商不變：${d*m} ÷ ${d} = ${m}`)}
+  if(t===2){const x=r(21,99),y=Math.random()<.7?r(2,9):r(11,19),xs=trim(x*100);return mc(`不用算！<br>${N(xs)} ÷ ${N(trim(y*100))} 的商，和 ${N(xs)} 比起來？`,y<10?'比較大':'比較小',['比較大','比較小','一樣大'],'除以比 1 小的數，商會比被除數大；除以比 1 大的數，商會比被除數小')}
+  if(t===3){const c=r(2,5),m=r(3,8),T=c*m;return mc(`一瓶果汁有 ${N(trim(T*100))} 公升，每杯倒 ${N(trim(c*100))} 公升，可以倒滿幾杯？`,String(m),[trim(T*c*10),sh(m,-1)],`問「裡面有幾個 ${trim(c*100)}」，用除法：${trim(T*100)} ÷ ${trim(c*100)} = ${m}（杯）`)}
+  if(t===4){let p,w;do{p=r(25,60);w=r(12,35)}while((p*w)%10||w%10===0);const cost=p*w/10;return mc(`1 公斤蘋果 ${N(p)} 元，買 ${N(trim(w*100))} 公斤要付多少元？`,String(cost),[String(cost*10),sh(cost,-1)],`單價 × 重量：${p} × ${trim(w*100)} = ${cost}（元）`)}
+  if(t===5){const s=r(3,9),n=r(2,6),L=s*n;return mc(`一條緞帶長 ${N(trim(L*100))} 公尺，剪成同樣長的 ${N(n)} 段，每段長幾公尺？`,trim(s*100),[trim(L*n*100),sh(trim(s*100),1)],`平分用除法：${trim(L*100)} ÷ ${n} = ${trim(s*100)}（公尺）`)}
+  if(t===6){let a,k,p;do{a=r(3,9);k=r(2,6);p=r(2,5)}while((a*k*10)%p);const tot=a*k*100,ans=trim(tot/p);return mc(`每瓶飲料 ${N(trim(a*100))} 公升，買了 ${N(k)} 瓶，平分給 ${N(p)} 個人，每人分到幾公升？`,ans,[trim(tot),sh(ans,1)],`先算總共：${trim(a*100)} × ${k} = ${trim(tot)}，再平分：${trim(tot)} ÷ ${p} = ${ans}（公升）`)}
+  if(t===7){const T=4*r(2,9);return mc(`一桶水有 ${N(trim(T*100))} 公升，用掉了 ${N('3/4')}，還剩下幾公升？`,trim(T*25),[trim(T*75),trim(T*100-750)],`剩下 1 − 3/4 = 1/4，${trim(T*100)} × 1/4 = ${trim(T*25)}（公升）`)}
+  return gen5();}
+const CAT={3:[['比大小',[0,1]],['化聚',[2]],['加減',[3,4]]],4:[['比大小',[0,1]],['讀法',[2]],['化聚',[3]],['分數換小數',[4]],['整數倍',[5]],['減法',[6]]],5:[['比大小',[0]],['化聚',[1]],['乘法',[2,3]],['除法',[4]],['四捨五入',[5,6]],['百分率',[8,9]]],6:[['小數除法',[0,1,2]],['應用題',[3,4,5,6,7]],['百分率',[9]],['五年級複習',[8]]]};
+const SEL={};
+function pickT(){const on=CAT[G].filter(([n])=>!SEL[G]||SEL[G].has(n));const c=pick(on);return [c[0],pick(c[1])]}
+const HINT={
+ 3:{比大小:['先比個位；個位一樣，再比十分位。','例：0.8 和 1.2 → 1.2 的個位是 1，0.8 的個位是 0，所以 1.2 比較大。'],
+  化聚:['1 = 10 個 0.1。','例：1.5 = 10 個 0.1 + 5 個 0.1 = 15 個 0.1。'],
+  加減:['把 0.1 當成一個單位，先算有幾個 0.1。','例：0.7 + 0.5 = 7 個 0.1 + 5 個 0.1 = 12 個 0.1 = 1.2。']},
+ 4:{比大小:['位數不一樣時，在後面補 0，讓位數一樣再比。','例：0.5 和 0.45 → 0.50 和 0.45，50 個 0.01 比 45 個 0.01 多。'],
+  讀法:['小數點後面的數字，要一個一個讀出來。','例：0.25 讀作「零點二五」，不是「零點二十五」。'],
+  化聚:['1 = 100 個 0.01，0.1 = 10 個 0.01。','例：0.46 = 4 個 0.1 + 6 個 0.01 = 46 個 0.01。'],
+  分數換小數:['先把分母變成 10 或 100，分子、分母要乘同一個數。','例：2/5 = 4/10 = 0.4；7/100 = 0.07。'],
+  整數倍:['先把小數看成幾個 0.01，再乘。','例：0.12 × 3 = 12 個 0.01 × 3 = 36 個 0.01 = 0.36。'],
+  減法:['小數點對齊，從百分位開始減；不夠減就從前一位退 1。','例：1.32 − 0.15：百分位 2 不夠減 5，從十分位退 1 個 0.1，變成 12 − 5 = 7。']},
+ 5:{比大小:['補 0 讓位數一樣，再一位一位比。','例：0.4 和 0.395 → 0.400 和 0.395，400 個 0.001 比較多。'],
+  化聚:['1 = 1000 個 0.001。','例：0.208 = 208 個 0.001。'],
+  乘法:['先當成整數相乘，再數被乘數和乘數一共有幾位小數。乘以比 1 小的數，積會變小。','例：0.3 × 0.2：3 × 2 = 6，一共 2 位小數 → 0.06。'],
+  除法:['把被除數看成幾個 0.01，再平分；除不完就補 0 繼續除。','例：0.48 ÷ 4 = 48 個 0.01 ÷ 4 = 12 個 0.01 = 0.12。'],
+  四捨五入:['先找到要取到的那一位，再看它的「下一位」。','例：3.46 取到小數第一位 → 看第二位是 6，5 以上要進位 → 3.5。'],
+  百分率:['百分率的基準是 100：1 = 100%。小數變百分率，小數點往右移兩位再加 %。','例：0.25 = 25/100 = 25%；8 折 = 付 80%，二成五 = 25%。']},
+ 6:{小數除法:['被除數和除數同時乘以 10 或 100，把除數變成整數。除以比 1 小的數，商會變大。','例：1.2 ÷ 0.3 = 12 ÷ 3 = 4。'],
+  百分率:['百分率的基準是 100：1 = 100%。小數變百分率，小數點往右移兩位再加 %。','例：0.25 = 25%；打 8 折 = 付原價的 80%。'],
+  應用題:['先圈出「問什麼」，再找出題目給了哪些數。','「一共」用加、「相差」用減、「幾倍、單價 × 數量」用乘、「平分、裡面有幾個」用除。'],
+  五年級複習:['想想看這是哪一種題目：比大小、乘法、除法還是四捨五入？','回想五年級的方法：補 0 對齊、數小數位數、看下一位四捨五入。']}};
+let hl=0;
+function hintList(){const h=[...((HINT[G]||{})[Q.cat]||[])];if(Q.kind==='cmp'){if(!h.length)h.push(...HINT[4].比大小);h.push('看圖比一比：塗起來比較多的，就比較大。')}return h}
+function renderHints(){const h=hintList();$('hints').innerHTML=h.slice(0,hl).map((x,i)=>`<li><b>提示 ${i+1}</b>${x}</li>`).join('');
+  if(Q.kind==='cmp'&&hl>=h.length&&!done){paintU($('ca'),Q.a);paintU($('cb'),Q.b);$('cal').textContent=Q.sa;$('cbl').textContent=Q.sb;$('cmp').classList.add('on')}
+  $('hbtn').hidden=done||hl>=h.length||!h.length;$('hbtn').textContent=hl?`再一個提示（還有 ${h.length-hl} 個）`:'需要提示'}
+$('hbtn').onclick=()=>{hl++;renderHints()};
+function renderTps(){if(!SEL[G])SEL[G]=new Set(CAT[G].map(c=>c[0]));$('tps').innerHTML='<span>題型</span>'+CAT[G].map(([n])=>`<button data-tp="${n}" aria-pressed="${SEL[G].has(n)}">${n}</button>`).join('')}
+$('tps').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;const S=SEL[G],n=b.dataset.tp;if(S.has(n)){if(S.size===1)return;S.delete(n)}else S.add(n);renderTps();newQ()});
+const ROUND=10;let Q,done=false,team='A',qn=0,timerOn=false,tleft=0,tid=0;const sc={A:0,B:0};
+try{const o=JSON.parse(localStorage.getItem('decimal-game-v1')||'null');if(o){sc.A=o.A|0;sc.B=o.B|0;team=o.team==='B'?'B':'A';qn=Math.min(ROUND,o.qn|0)}}catch(e){}
+const save=()=>{try{localStorage.setItem('decimal-game-v1',JSON.stringify({A:sc.A,B:sc.B,team,qn}))}catch(e){}};
+const TN=t=>t==='A'?'藍隊':'橘隊';
+function startClock(){clearInterval(tid);$('clk').hidden=!timerOn||done;if(!timerOn||done)return;tleft=30;$('clk').textContent=tleft;$('clk').classList.remove('low');tid=setInterval(()=>{tleft--;$('clk').textContent=tleft;$('clk').classList.toggle('low',tleft<=5);if(tleft<=0){clearInterval(tid);if(!done)reveal(null)}},1000)}
+function newQ(){
+  clearInterval(tid);
+  if(qn>=ROUND){showEnd();return}
+  const[cat,tt]=pickT();Q=({3:gen3,4:gen4,5:gen5,6:gen6})[G](tt);Q.cat=cat;done=false;hl=0;
+  if(Q.kind==='cmp'){$('qbox').innerHTML=`<span class="num n">${Q.sa}</span><span class="op num" id="qop">?</span><span class="num n">${Q.sb}</span>`;$('opts').innerHTML=['>','=','<'].map(o=>`<button data-a="${o}">${o==='>'?'&gt;':o==='<'?'&lt;':o}</button>`).join('')}
+  else{$('qbox').innerHTML=`<div class="qt">${Q.q}</div>`;$('opts').innerHTML=Q.opts.map(o=>`<button data-a="${o}">${o}</button>`).join('')}
+  $('msg').textContent=`輪到${TN(team)}作答`;$('msg').className='msg';$('exp').textContent='';$('cmp').classList.remove('on');
+  $('rn').textContent=`${qn+1} / ${ROUND}`;$('next').textContent='跳過這題 →';renderHints();
+  startClock();
+}
+function reveal(ch){
+  done=true;clearInterval(tid);
+  let right,exp;
+  if(Q.kind==='cmp'){right=Q.a>Q.b?'>':Q.a<Q.b?'<':'=';$('qop').textContent=right;const[u,nm]=UN[G];
+    exp=`${Q.sa} 是 ${Q.a/u} 個 ${nm}，${Q.sb} 是 ${Q.b/u} 個 ${nm}，化成一樣的單位再比`;
+    paintU($('ca'),Q.a);paintU($('cb'),Q.b);$('cal').textContent=Q.sa+(Q.a>1000?'（超過 1）':'');$('cbl').textContent=Q.sb+(Q.b>1000?'（超過 1）':'');$('cmp').classList.add('on')}
+  else{right=Q.ans;exp=Q.exp}
+  const ok=ch!==null&&ch===right;
+  [...$('opts').children].forEach(x=>{if(x.dataset.a===right)x.classList.add('right');else if(x.dataset.a===ch)x.classList.add('wrong')});
+  if(ok)sc[team]++;
+  $('msg').textContent=TN(team)+(ch===null?' 時間到！答案是 '+right:ok?' 答對了！+1 分':' 再想想，答案是 '+right)+(hl?`（用了 ${hl} 個提示）`:'');$('hbtn').hidden=true;
+  $('msg').className='msg '+(ok?'ok':'no');$('exp').textContent=exp;
+  qn++;team=team==='A'?'B':'A';save();showT();
+  $('next').textContent=qn>=ROUND?'看結果 →':'下一題 →';
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||done)return;reveal(b.dataset.a)});
+function showEnd(){clearInterval(tid);done=true;$('clk').hidden=true;$('hbtn').hidden=true;$('hints').innerHTML='';
+  const w=sc.A===sc.B?'平手！兩隊都很棒':TN(sc.A>sc.B?'A':'B')+'獲勝！';
+  $('qbox').innerHTML=`<div class="qt">本輪結束<br><span class="num">藍隊 ${sc.A} 分・橘隊 ${sc.B} 分</span><br>${w}</div>`;
+  $('opts').innerHTML='';$('msg').textContent='';$('exp').textContent='';$('cmp').classList.remove('on');
+  $('rn').textContent=`${ROUND} / ${ROUND}`;$('next').textContent='再玩一輪';}
+function showT(){$('sA').textContent=sc.A;$('sB').textContent=sc.B;$('tA').classList.toggle('on',team==='A');$('tB').classList.toggle('on',team==='B')}
+const restart=()=>{sc.A=0;sc.B=0;team='A';qn=0;save();showT();newQ()};
+$('next').onclick=()=>{if(qn>=ROUND&&$('next').textContent==='再玩一輪')restart();else newQ()};
+$('reset').onclick=restart;
+$('tmr').onclick=e=>{timerOn=!timerOn;e.target.setAttribute('aria-pressed',timerOn);startClock()};
+
+/* ---------- 小數與百分率 ---------- */
+let qp=37,qs='grid';
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const pctS=u=>sh(trim(u),2);
+const cheng=p=>p===100?'十成':`${cnInt(Math.floor(p/10))}成${p%10?DIG[p%10]:''}`;
+$('ptop').innerHTML=[0,25,50,75,100].map(x=>`<span style="left:${x}%">${x}%</span>`).join('');
+$('pbot').innerHTML=[0,25,50,75,100].map(x=>`<span style="left:${x}%">${trim(x*10)}</span>`).join('');
+$('ptks').innerHTML=Array.from({length:9},(_,i)=>`<i class="ptick" style="left:${(i+1)*10}%"></i>`).join('');
+function renderPct(){
+  document.querySelectorAll('[data-qs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.qs===qs));
+  const p=qp,zhe=p%10===0?p/10:p;
+  let v='';
+  if(qs==='grid'){v='<div class="g" id="qg">'+'<i></i>'.repeat(100)+'</div>'}
+  else if(qs==='ppl'){v='<div class="ppl" aria-label="100 個人">'+Array.from({length:100},(_,i)=>`<i class="${i<p?'on':''}"></i>`).join('')+'</div>'}
+  else if(qs==='bat'){v=`<svg class="bat" viewBox="0 0 240 120" role="img" aria-label="電池 ${p}%"><rect x="6" y="10" width="200" height="100" rx="16" fill="none" stroke="var(--ink)" stroke-width="6"/><rect x="212" y="40" width="20" height="40" rx="6" fill="var(--ink)"/><rect x="17" y="21" width="${178*p/100}" height="78" rx="9" fill="${p<=20?'var(--no)':'var(--kk)'}"/><text x="106" y="74" text-anchor="middle">${p}%</text></svg>`}
+  else{const pay=500*p/100;v=`<div class="sale"><p class="tag">原價 500 元，${p===100?'不打折':p<10?`付 ${p}%`:`打 ${zhe} 折`}</p><div class="sbar">${p?`<div class="pay" style="width:${p}%">${p>=25?'付 '+pay+' 元':''}</div>`:''}${p<100?`<div class="save" style="width:${100-p}%">${p<=75?'省 '+(500-pay)+' 元':''}</div>`:''}</div></div>`}
+  $('qvis').innerHTML=v;if(qs==='grid')paintU($('qg'),p*10);
+  $('qc1').textContent=p+' 份';$('qc2').textContent=p+'/100';$('qc3').textContent=trim(p*10);$('qc4').textContent=p+'%';
+  $('qctx').textContent={grid:`100 格塗了 ${p} 格，就是 ${p}%，也就是 ${trim(p*10)}。`,ppl:`全班 100 人中有 ${p} 人，就是 ${p}%。`+(p===50?'剛好一半！':''),bat:`把電池看成 100 份，還剩 ${p} 份，就是 ${p}%。`+(p===100?'充飽了，就是 1。':''),sale:p===100?'不打折，就是付原價的 100%。':`打 ${zhe} 折，就是付原價的 ${p}%：500 × ${trim(p*10)} = ${500*p/100} 元。`}[qs];
+  $('pfill').style.width=p+'%';$('pthumb').style.left=p+'%';$('pbar').setAttribute('aria-valuenow',p);$('pbar').setAttribute('aria-valuetext',p+'%');;cpaPct();
+}
+const setP=n=>{qp=Math.max(0,Math.min(100,Math.round(n)));renderPct()};
+const fromX=e=>{const rc=$('pbar').getBoundingClientRect();setP((e.clientX-rc.left)/rc.width*100)};
+let qdrag=false;
+$('pbar').addEventListener('pointerdown',e=>{qdrag=true;$('pbar').setPointerCapture(e.pointerId);fromX(e)});
+$('pbar').addEventListener('pointermove',e=>{if(qdrag)fromX(e)});
+$('pbar').addEventListener('pointerup',()=>{qdrag=false});
+$('pbar').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();setP(qp+d*(e.shiftKey?10:1))}});
+document.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{qs=b.dataset.qs;renderPct()});
+document.querySelectorAll('[data-qv]').forEach(b=>b.onclick=()=>setP(+b.dataset.qv));
+document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>setP(qp+ +b.dataset.qa));
+
+/* ---------- 應用題五步驟 ---------- */
+let W=null,ws=0,wch=null;
+const tdS=t=>trim(t*100),thS=h=>trim(h*10);
+function newWord(){
+  const k=r(0,4);
+  if(k===0){const c=r(2,5),m=r(3,8),T=c*m;W={html:`一瓶果汁有 <mark class="kn">${tdS(T)} 公升</mark>，每杯倒 <mark class="kn">${tdS(c)} 公升</mark>，<mark class="ask">可以倒滿幾杯</mark>？`,ask:'可以倒滿幾杯',kn:[tdS(T)+' 公升（全部）',tdS(c)+' 公升（每杯）'],op:'÷',why:`問的是「${tdS(T)} 裡面有幾個 ${tdS(c)}」，用除法`,ex:`${tdS(T)} ÷ ${tdS(c)} = ${m}`,ans:`${m} 杯`,chk:`${m} 杯 × ${tdS(c)} 公升 = ${tdS(T)} 公升，剛好倒完；杯數是整數，合理。`}}
+  else if(k===1){let p,w;do{p=r(25,60);w=r(5,35)}while((p*w)%10||w%10===0);const c=p*w/10;W={html:`1 公斤蘋果 <mark class="kn">${p} 元</mark>，媽媽買了 <mark class="kn">${tdS(w)} 公斤</mark>，<mark class="ask">要付多少元</mark>？`,ask:'要付多少元',kn:[`1 公斤 ${p} 元`,`買 ${tdS(w)} 公斤`],op:'×',why:`買 ${tdS(w)} 公斤，就是 ${p} 元的 ${tdS(w)} 倍，用乘法`,ex:`${p} × ${tdS(w)} = ${c}`,ans:`${c} 元`,chk:w>10?`買超過 1 公斤，付的錢要比 ${p} 元多，${c} 元合理。`:`買不到 1 公斤，付的錢要比 ${p} 元少，${c} 元合理。`}}
+  else if(k===2){const sx=r(3,9),n=r(2,6),L=sx*n;W={html:`一條緞帶長 <mark class="kn">${tdS(L)} 公尺</mark>，剪成同樣長的 <mark class="kn">${n} 段</mark>，<mark class="ask">每段長幾公尺</mark>？`,ask:'每段長幾公尺',kn:[`全長 ${tdS(L)} 公尺`,`平分成 ${n} 段`],op:'÷',why:'把全長平分成幾段，求每一段，用除法',ex:`${tdS(L)} ÷ ${n} = ${tdS(sx)}`,ans:`${tdS(sx)} 公尺`,chk:`${tdS(sx)} × ${n} = ${tdS(L)}，接起來剛好是全長，合理。`}}
+  else if(k===3){let a,b;do{a=r(130,165);b=r(112,a-5)}while(a%10===0||b%10===0);W={html:`哥哥身高 <mark class="kn">${thS(a)} 公尺</mark>，妹妹身高 <mark class="kn">${thS(b)} 公尺</mark>，<mark class="ask">哥哥比妹妹高多少公尺</mark>？`,ask:'哥哥比妹妹高多少公尺',kn:[`哥哥 ${thS(a)} 公尺`,`妹妹 ${thS(b)} 公尺`],op:'−',why:'問「高多少」是比較相差多少，用減法',ex:`${thS(a)} − ${thS(b)} = ${thS(a-b)}`,ans:`${thS(a-b)} 公尺`,chk:`${thS(b)} + ${thS(a-b)} = ${thS(a)}，加回去等於哥哥的身高，合理。`}}
+  else{let x,y;do{x=r(21,59);y=r(21,59)}while(x%10===0||y%10===0);W={html:`小明早上喝了 <mark class="kn">${thS(x)} 公升</mark>水，下午喝了 <mark class="kn">${thS(y)} 公升</mark>，<mark class="ask">一共喝了多少公升</mark>？`,ask:'一共喝了多少公升',kn:[`早上 ${thS(x)} 公升`,`下午 ${thS(y)} 公升`],op:'+',why:'問「一共」是把兩個合起來，用加法',ex:`${thS(x)} + ${thS(y)} = ${thS(x+y)}`,ans:`${thS(x+y)} 公升`,chk:'答案比早上、下午各自喝的都多，合理。'}}
+  ws=0;wch=null;renderWord();
+}
+function renderWord(){
+  $('wq').innerHTML=W.html;$('word').classList.toggle('s1',ws>=1);$('word').classList.toggle('s2',ws>=2);
+  const ST=[['① 問什麼？',`題目問的是「${W.ask}」。`],['② 知道什麼？',`已知：${W.kn.join('、')}。`],['③ 用什麼算？',`<span class="opb">${['+','−','×','÷'].map(o=>`<button data-op="${o}" aria-pressed="${wch===o}">${o}</button>`).join('')}</span><p>${wch?(wch===W.op?'<b class="ok">答對了！</b>':'<b class="no">再想想：</b>')+W.why:'請學生選一種算法。'}</p>`],['④ 列式計算',`${W.ex}，答：${W.ans}`],['⑤ 答案合理嗎？',W.chk]];
+  $('wsteps').innerHTML=ST.map(([t,b],i)=>{const n=i+1;return `<li class="${n<ws?'done':n===ws?'now':''}"><b>${t}</b>${n<=ws?(n===3?b:'<p>'+b+'</p>'):''}</li>`}).join('');
+  $('wnext').textContent=ws===0?'開始：第 1 步':ws<5?`下一步：第 ${ws+1} 步`:'完成！換一題';
+}
+$('wnext').onclick=()=>{if(ws>=5)return newWord();ws++;renderWord()};
+$('wnew').onclick=newWord;
+$('wsteps').addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(b){wch=b.dataset.op;renderWord()}});
+
+/* ---------- 上課模式 ---------- */
+let teach=false;
+const visS=()=>[...document.querySelectorAll('section[data-nav]')].filter(x=>!x.hidden);
+function setCur(sec){document.querySelectorAll('section.cur').forEach(x=>x.classList.remove('cur'));sec.classList.add('cur');const L=visS(),i=L.indexOf(sec);
+  $('tname').textContent=sec.dataset.nav;$('tprev').disabled=i<=0;$('tnext').disabled=i>=L.length-1;scrollTo(0,0);requestAnimationFrame(drawLines)}
+function setTeach(on){teach=on;document.body.classList.toggle('teach',on);$('teach').setAttribute('aria-pressed',on);$('teach').firstChild.textContent=on?'結束':'上課';$('teach').lastChild.textContent=on?'上課':'模式';
+  if(on){const L=visS();setCur(L.find(x=>x.getBoundingClientRect().bottom>140)||L[0])}
+  else{const c=document.querySelector('section.cur');requestAnimationFrame(()=>{drawLines();c&&c.scrollIntoView({behavior:'instant'})})}}
+const step=d=>{const L=visS(),i=L.indexOf(document.querySelector('section.cur'));const n=L[i+d];if(n)setCur(n)};
+$('teach').onclick=()=>setTeach(!teach);$('tprev').onclick=()=>step(-1);$('tnext').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(!teach||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown')step(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')step(-1);else if(e.key==='Escape')setTeach(false)});
+
+/* ---------- 具體 → 圖像 → 符號 ---------- */
+const UNI={3:['公分','毫米',100,'rul'],4:['公尺','公分',10,'rul'],5:['公升','毫升',1,'cup'],6:['公升','毫升',1,'cup']};
+function meas(f,kind,end){f=Math.max(0,Math.min(1,f));
+  if(kind==='cup')return `<div class="cmw"><div class="cup"><div class="cf" style="height:${f*100}%"></div>${Array.from({length:9},(_,i)=>`<i style="bottom:${(i+1)*10}%"></i>`).join('')}</div><div class="rl" style="justify-content:center">${end}</div></div>`;
+  return `<div class="cmw"><div class="rul"><div class="rf" style="width:${f*100}%"></div>${Array.from({length:9},(_,i)=>`<i style="left:${(i+1)*10}%;height:${i===4?14:9}px"></i>`).join('')}</div><div class="rl"><span>0</span><span>${end}</span></div></div>`}
+const CPS=['grid','line','frac','calc','mul','div','pct'];
+CPS.forEach(id=>{const d=document.createElement('div');d.className='cpa';d.innerHTML='<p class="cpah">從具體到符號<small>為什麼是這樣？三步看懂</small></p><div class="cpag">'+['① 具體','② 圖像','③ 符號'].map((t,i)=>`<div class="cpc"><span class="stg">${t}</span><div class="cv"></div><p class="ct"></p></div>`).join('<span class="ar" aria-hidden="true">→</span>')+'</div>';$(id).appendChild(d)});
+function alignEq(h){return h.replace(/<div class="sy"([^>]*)>([\s\S]*?)<\/div>/g,(all,attr,inner)=>{if(!inner.includes('<br>'))return all;
+  const rows=[];inner.split('<br>').map(x=>x.trim()).forEach(L=>{if(L.startsWith('= '))rows.push(['','=',L.slice(2)]);else{const i=L.indexOf(' = ');rows.push(i<0?[L,'','']:[L.slice(0,i),'=',L.slice(i+3)])}});
+  for(let i=0;i<rows.length-1;i++)if(!rows[i][1]&&!rows[i+1][0]){rows[i][1]='=';rows[i][2]=rows[i+1][2];rows.splice(i+1,1)}
+  return `<div class="sy"${attr}><div class="eqa">${rows.map(([a,m,b])=>`<span class="l">${a}</span><span class="m">${m}</span><span class="r">${b}</span>`).join('')}</div></div>`})}
+function cpa(id,c){const sec=$(id);if(!sec)return;const cols=sec.querySelectorAll('.cpa .cpc');if(!cols.length)return;
+  [[c.cv,c.ct],[c.iv,c.it],[c.sv,c.st]].forEach(([v,t],k)=>{const cv=cols[k].querySelector('.cv');
+    if(typeof v==='function'){cv.innerHTML='<div class="g mini">'+'<i></i>'.repeat(100)+'</div>';v(cv.firstChild)}else cv.innerHTML=alignEq(v||'');
+    cols[k].querySelector('.ct').innerHTML=t||''})}
+const qty=u=>{const[,,ups]=UNI[G];return u/ups};
+function cpaGrid(){const[B,S,ups,kind]=UNI[G],o=Math.floor(v/1000),t=Math.floor(v/100)%10,h=Math.floor(v/10)%10,k=v%10;
+  const parts=[o&&`${o} × 1`,t&&`${t} × 0.1`,G>=4&&h&&`${h} × 0.01`,G>=5&&k&&`${k} × 0.001`].filter(Boolean);
+  const den={3:10,4:100,5:1000,6:1000}[G],num=v/(1000/den);
+  cpa('grid',{cv:meas((v%1000||(v?1000:0))/1000,kind,'1 '+B),ct:`${kind==='rul'?'用尺量':'用量杯裝'}：${F(v)} ${B} 就是 ${qty(v)} ${S}（1 ${B} = ${1000/ups} ${S}）。`+(v>1000?`超過 1 ${B}，圖上只畫出多出來的部分。`:''),
+    iv:el=>paintU(el,v>1000?v-1000:v),it:(v>1000?'（小圖只畫超過 1 的部分）':'')+{3:'把 1 公分畫成一整片：一條是 1 毫米，也就是 0.1 公分。',4:'把 1 公尺畫成一整片：一條是 10 公分（0.1 公尺），一格是 1 公分（0.01 公尺）。',5:'把 1 公升畫成一整片：一條 100 毫升（0.1），一格 10 毫升（0.01），一細條 1 毫升（0.001）。',6:'把 1 公升畫成一整片：一條 100 毫升（0.1），一格 10 毫升（0.01），一細條 1 毫升（0.001）。'}[G],
+    sv:`<div class="sy">${F(v)} = ${parts.join(' + ')||'0'}<br>= ${num}/${den}</div>`,st:'每往右一位，就是前一位的十分之一。所以位值表上，數字放在哪一位，就代表幾個 1、0.1、0.01……'})}
+function cpaLine(){const[B,S,ups,kind]=UNI[G],step=STEP[G]*(G===3?1:1),lo=Math.floor(v/(G===3?100:G===4?10:1))*(G===3?100:G===4?10:1);
+  const L0=Math.min(Math.floor(v/1000),1)*1000,f=(v-L0)/1000;
+  const mini=`<svg class="mnl" viewBox="0 0 220 50" aria-hidden="true"><line x1="10" x2="210" y1="25" y2="25" stroke="var(--ink)" stroke-width="2"/>${Array.from({length:11},(_,i)=>`<line x1="${10+i*20}" x2="${10+i*20}" y1="${i%5?20:16}" y2="${i%5?30:34}" stroke="var(--ink)" stroke-width="1.5"/>`).join('')}<circle cx="${10+f*200}" cy="25" r="6" fill="var(--hun)"/><text x="10" y="48" font-size="11" fill="var(--mute)">${L0/1000}</text><text x="196" y="48" font-size="11" fill="var(--mute)">${L0/1000+1}</text></svg>`;
+  let sym,st;
+  if(G>=5&&rd>=0){const s2=[1000,100,10][rd],l=Math.floor(v/s2)*s2,dg=Math.floor(v%s2/(s2/10)),r2=dg>=5?l+s2:l;sym=`${F(v)} ≈ ${fmt(r2,rd)}`;st=`看${['小數第一位','小數第二位','小數第三位'][rd]}的 ${dg}：${dg>=5?'5 以上，往右靠到下一個刻度（進位）':'比 5 小，往左靠回這個刻度（捨去）'}。`}
+  else{const g=G===3?100:G===4?10:1,a=Math.floor(v/(g*10))*(g*10);sym=v%(g*10)===0?`${F(v)} 剛好在刻度上`:`${fmt(a,DP[G]-1)} < ${F(v)} < ${fmt(a+g*10,DP[G]-1)}`;st=G===3?'先找它在哪兩個整數之間，再數第幾格。':'先找它夾在哪兩個刻度之間，再放大數第幾小格。'}
+  cpa('line',{cv:meas(f,kind,(L0/1000+1)+' '+B),ct:`捲尺、量杯上的刻度：從 0 量到 ${F(v)} ${B}，就是 ${qty(v)} ${S}。`,iv:mini,it:'數線就是把尺畫成一條線：每一格一樣長，0 到 1 平分成 10 格；還可以再放大，每格再切 10 份。',sv:`<div class="sy">${sym}</div>`,st})}
+function cpaFrac(){const k=10/fd,m=fn*10/fd,u=fn*1000/fd;
+  cpa('frac',{cv:fd===100?meas(fn/100,'rul','100 元'):meas(fn/fd,'rul','1 條蛋糕'),ct:fd===100?`100 元平分成 100 個 1 元，拿 ${fn} 個，就是 ${fn}/100 張百元鈔。`:fd===10?`一條蛋糕平分成 10 塊，拿 ${fn} 塊。`:`一條蛋糕平分成 ${fd} 塊，拿 ${fn} 塊；再把每一塊切成 ${k} 小塊，就變成 10 小塊中的 ${m} 塊。`,
+    iv:el=>paintU(el,u),it:'把 1 畫成百格板：塗的部分一樣多，代表的數就一樣大。',
+    sv:`<div class="sy">${fd===100?`${fn}/100 = ${trim(u)}`:fd===10?`${fn}/10 = ${trim(u)}`:`${fn}/${fd} = ${fn}×${k}/${fd}×${k} = ${m}/10 = ${trim(u)}`}</div>`,st:fd<10?'分子、分母同乘一個數，大小不變（擴分）；分母變成 10 或 100，就能直接寫成小數。':'分母是 10 就是十分位，分母是 100 就是百分位。'})}
+function cpaCalc(){const[B,S]=UNI[G],g5=G===5,U=x=>g5?x:x*10,res=cm==='add'?ca+cb:cm==='sub'?ca-cb:ca*cn_;
+  const A=g5?trim(ca):FC(ca),Bs=g5?trim(cb):FC(cb),Rs=g5?trim(res):FC(res),qa=qty(U(ca)),qb=qty(U(cb)),qr=qty(U(res));
+  let ct,sv,st;
+  if(cm==='add'){ct=`${A} ${B} + ${Bs} ${B} = ${qa} ${S} + ${qb} ${S} = ${qr} ${S} = ${Rs} ${B}`;sv=`${A} + ${Bs} = ${Rs}`;st='直式把小數點對齊，就是讓「同一種單位」對齊：十分位加十分位、百分位加百分位，滿 10 個就換成前一位的 1。'}
+  else if(cm==='sub'){ct=`${A} ${B} − ${Bs} ${B} = ${qa} ${S} − ${qb} ${S} = ${qr} ${S} = ${Rs} ${B}`;sv=`${A} − ${Bs} = ${Rs}`;st='小數點對齊才是同單位相減；某一位不夠減，就從前一位退 1，換成 10 個這一位的單位。'}
+  else{ct=`每段 ${A} ${B}，${cn_} 段：${qa} ${S} × ${cn_} = ${qr} ${S} = ${Rs} ${B}`;sv=`${A} × ${cn_} = ${ca} 個 0.01 × ${cn_}<br>= ${res} 個 0.01 = ${Rs}`;st='把小數看成「幾個 0.01」，就變成整數乘法；積的單位還是 0.01，所以小數位數和被乘數一樣。'}
+  cpa('calc',{cv:meas(Math.min(qr/(1000/UNI[G][2]),1),UNI[G][3],'1 '+B),ct:'換成小一點的單位來算：'+ct+'。',
+    iv:g5?'<div class="sy" style="font-size:calc(17px*var(--fs))">個 . 十分 百分 千分<br>位數對齊、補 0</div>':(el=>paintF(el,0,k=>cm==='add'?(k<ca?'a':k<ca+cb?'b':''):cm==='sub'?(k<ca-cb?'a':k<ca?'x':''):(k<res?'c'+(Math.floor(k/ca)%3):''))),
+    it:g5?'位數不一樣時，在後面補 0，讓每一位對齊，就像把單位都換成「毫升」再算。':cm==='add'?'藍色接著橘色往下塗，補滿 10 小格就變成一整條（進位）。':cm==='sub'?'從塗好的部分拿走（斜線），不夠拿就把一整條拆成 10 小格（退位）。':'一組換一種顏色，數一數總共幾格。',
+    sv:`<div class="sy">${sv}</div>`,st})}
+function cpaMul(){const A=trim(ma*100),Bv=trim(mb*100),p=ma*mb,R2=trim(p*10),dA=ma%10?1:0,dB=mb%10?1:0;
+  cpa('mul',{cv:`<svg viewBox="0 0 240 110" style="width:100%;max-width:240px" aria-hidden="true"><rect x="10" y="10" width="${Math.min(ma,20)*9}" height="90" fill="color-mix(in srgb,var(--ten) 25%,var(--card))" stroke="var(--ink)"/><rect x="10" y="${100-mb*9}" width="${Math.min(ma,20)*9}" height="${mb*9}" fill="var(--hun)" opacity=".85"/><text x="${Math.min(ma,20)*9+16}" y="${100-mb*4.5}" font-size="11" fill="var(--ink)">寬 ${Bv}</text><text x="10" y="8" font-size="10" fill="var(--mute)">長 ${A} 公尺</text></svg>`,
+    ct:`長 ${A} 公尺、寬 ${Bv} 公尺的地墊，用邊長 10 公分的小方磚鋪。每塊小方磚是 0.1 × 0.1 = 0.01 平方公尺，共 ${ma} × ${mb} = ${p} 塊，面積就是 ${R2} 平方公尺。`,
+    iv:el=>paintF(el,0,(k,i)=>{const c=Math.floor(i/10),w=i%10;return c<ma&&w<mb?'m':c<ma?'la':''}),it:'百格板的每一格就是一塊小方磚：橘色的格數，就是積是幾個 0.01。'+(ma>10?'（小圖只畫出第 1 片）':''),
+    sv:`<div class="sy">${A} × ${Bv}<br>= (${ma%10?ma:ma/10} × ${mb%10?mb:mb/10}) ÷ ${10**(dA+dB)}<br>= ${R2}</div>`,st:'乘以 0.1 就是除以 10。被乘數和乘數一共有幾位小數，就要除以 10 幾次，所以積的小數位數 = 被乘數和乘數的小數位數相加。'})}
+function cpaDiv(){const Ds=trim(dD*10);
+  if(dm==='share')cpa('div',{cv:meas(Math.min(dD/100,1),'cup','1 公升'),ct:`把 ${Ds} 公升果汁平分給 ${dn} 人：${dD*10} 毫升 ÷ ${dn} = ${dq*10} 毫升，每人 ${trim(dq*10)} 公升。`,
+    iv:el=>paintF(el,0,k=>k<dD?'c'+(Math.floor(k/dq)%3):''),it:'每一種顏色是一個人分到的量，每份一樣多。'+(dD>100?'（小圖只畫出第 1 片）':''),
+    sv:`<div class="sy">${Ds} ÷ ${dn}<br>= ${dD} 個 0.01 ÷ ${dn}<br>= ${dq} 個 0.01 = ${trim(dq*10)}</div>`,st:'把被除數看成幾個 0.01，就變成整數除法；商的單位還是 0.01。'});
+  else{const ds=trim(dn*10),k=dD%10===0&&dn%10===0?10:100;cpa('div',{cv:meas(Math.min(dD/100,1),'rul','1 公尺'),ct:`${Ds} 公尺的緞帶，每 ${ds} 公尺剪一段：${dD} 公分 ÷ ${dn} 公分 = ${dq} 段。`,
+    iv:el=>paintF(el,0,j=>j<dD?'c'+(Math.floor(j/dn)%3):''),it:`每一種顏色是一段 ${ds}，數一數有幾段。`+(dD>100?'（小圖只畫出第 1 片）':''),
+    sv:`<div class="sy">${Ds} ÷ ${ds}<br>= (${Ds}×${k}) ÷ (${ds}×${k})<br>= ${dD*10/(1000/k)} ÷ ${dn*10/(1000/k)} = ${dq}</div>`,st:'被除數和除數同時乘以同一個數，商不變；把除數變成整數再算。換成公分來算也是同一個道理。'})}}
+function cpaPct(){const p=qp;
+  cpa('pct',{cv:meas(p/100,'rul','100 元'),ct:`100 元裡花掉 ${p} 元：每 100 份裡有 ${p} 份，就是 ${p}%。`,iv:el=>paintU(el,p*10),it:`100 格塗 ${p} 格。百分率就是把全部看成 100 份。`,
+    sv:`<div class="sy">${p}% = ${p}/100<br>= ${p} ÷ 100 = ${trim(p*10)}</div>`,st:'% 就是「÷ 100」。反過來，小數 × 100 就是百分率，所以小數點往右移兩位。'})}
+
+/* ---------- 老師引導語 ---------- */
+const GUIDE={
+ grid:{3:['一整片代表 1，平分成 10 條，每一條是多少？','塗 3 條是多少？要怎麼寫、怎麼讀？','10 個 0.1 合起來是多少？','1.4 是幾個 0.1？在百格板上要怎麼塗？'],
+  4:['一條是 0.1，一條裡有幾小格？一小格是多少？','0.37 是幾條加幾格？也可以說是幾個 0.01？','0.4 和 0.40 塗起來一樣多嗎？為什麼？','再多塗一格，數字會怎麼變？是哪一位變了？'],
+  5:['把一小格再切成 10 細條，一細條是多少？','0.375 的 5 在哪一位？代表多少？','1、0.1、0.01、0.001，每往右一位，變成原來的幾分之幾？','1.375 是幾個 0.001？'],
+  6:['0.01 是 0.001 的幾倍？','2.5 可以說是幾個 0.1？幾個 0.01？','小數點往右移一位，數字會變大還是變小？變成幾倍？']},
+ paint:{3:['先想一想要塗幾條，再上台塗。','塗完請說說看：你是怎麼知道要塗這麼多的？','同學塗得對嗎？如果不對，多了還是少了多少？'],
+  4:['先想一想要塗幾條、幾格，再上台塗。','「37 個 0.01」和「3 個 0.1 和 7 個 0.01」塗起來一樣嗎？','同學塗得對嗎？如果不對，多了還是少了多少？']},
+ line:{3:['0 到 1 之間平分成幾格？每一格是多少？','0.7 比較靠近 0 還是 1？','1.3 在數線上要放在哪裡？為什麼？'],
+  4:['放大鏡把 0.3 到 0.4 之間又切成幾小格？每小格是多少？','0.37 在哪兩個刻度之間？比較靠近哪一個？','打開分數：0.3 和 3/10 在同一個點，代表什麼？'],
+  5:['2.346 取到小數第一位，會靠近 2.3 還是 2.4？要看哪一位決定？','為什麼看到 5 就要進位？','0.996 取到小數第二位是多少？小心連續進位！'],
+  6:['3.14159 取到小數第二位是多少？','生活中哪些地方會用到取概數？（例如價錢、身高、時間）']},
+ frac:{4:['3/5 是把 1 平分成 5 份拿 3 份；要變成分母 10，每一份要再切成幾份？','上下兩條塗色的長度一樣嗎？這代表什麼？','1/2 為什麼等於 0.5？','挑戰：1/4 可以換成小數嗎？分母要變成多少？']},
+ calc:{3:['0.6 + 0.8：一共有幾個 0.1？滿 10 個 0.1 會變成什麼？','1.3 − 0.8：3 個 0.1 不夠拿走 8 個，怎麼辦？','先估一估，答案會比 1 大還是小？'],
+  4:['百分位加起來超過 10，要怎麼辦？','退位時，退下來的 1 個 0.1 可以換成幾個 0.01？','0.36 × 4 和 36 × 4 有什麼關係？小數點要點在哪裡？'],
+  5:['2.5 和 0.375 位數不一樣，直式要怎麼對齊？','後面補上的 0 會改變數的大小嗎？','連續退位時，中間的 0 為什麼會變成 9？']},
+ mul:{5:['1.2 × 0.4 是在算「1.2 的多少」？','先猜猜看：答案會比 1.2 大還是小？為什麼？','橘色有幾格？每一格是多少？','12 × 4 = 48，那 1.2 × 0.4 的小數點要點在哪裡？'],
+  6:['乘數比 1 大、等於 1、比 1 小時，積分別會怎麼變？','不用算，說說看 8.6 × 0.9 的積比 8.6 大還是小？']},
+ div:{5:['把 2 平分成 8 份，每份不到 1，要怎麼表示？','每一種顏色有幾格？每一格是多少？','整數除不完時，可以怎麼繼續除下去？'],
+  6:['0.8 ÷ 0.2 在問什麼？（0.8 裡面有幾個 0.2）','為什麼商 4 比被除數 0.8 還大？','被除數和除數同時乘以 10，商會改變嗎？'],},
+ pct:{5:['一整片是 1，塗滿是百分之多少？為什麼百分率的基準是 100？','0.5 和 5% 一樣嗎？在百格板上各要塗幾格？','打 8 折是付原價的百分之幾？少付了百分之幾？','超過 100% 可能出現在什麼情況？（例如人數成長、加價）'],
+  6:['小數、分數、百分率，三種寫法哪一種最方便比大小？','3/8 換成百分率是多少？可以怎麼算？']},
+ word:{6:['先請學生把「問什麼」圈起來，再往下想。','「一共」「相差」「平分」「裡面有幾個」各要用什麼算法？','算完把答案放回題目裡讀一次，合不合理？']},
+ game:{3:['先在小白板寫答案，數到三一起舉起來。','答錯的隊伍可以說說看，剛剛是怎麼想的。'],
+  4:['陷阱題：位數比較多，一定比較大嗎？','讀小數時，小數點後面要怎麼讀？','答錯的隊伍可以說說看，剛剛是怎麼想的。'],
+  5:['乘法和除法題，先估一估答案大概多大。','四捨五入：先找出要看的是哪一位。','答錯的隊伍可以說說看，剛剛是怎麼想的。'],
+  6:['應用題先圈出「問什麼」，再決定要用乘法還是除法。','算完檢查：答案合不合理？例如杯數不會是小數。','答錯的隊伍可以說說看，剛剛是怎麼想的。']}};
+[3,4,5,6].forEach(g=>GUIDE.game[g].unshift('學生卡住時，先按「需要提示」：第一層給方法，第二層給相似的例子，比大小還有第三層看圖。'));GUIDE.paint[3].unshift('塗不出來時按「提示」：先想幾條，再告訴你幾條幾格，最後用虛線框出範圍。');GUIDE.paint[4].unshift('塗不出來時按「提示」：先想幾條，再告訴你幾條幾格，最後用虛線框出範圍。');
+Object.keys(GUIDE).forEach(id=>{const sec=$(id),sub=sec.querySelector('.sub');const d=document.createElement('details');d.className='guide';d.innerHTML='<summary><b>老師引導語</b> <small>（點開看可以問學生的問題）</small></summary><ol></ol>';sub.after(d)});
+function renderGuide(){Object.keys(GUIDE).forEach(id=>{const q=GUIDE[id][G]||[];const d=$(id).querySelector('.guide');d.hidden=!q.length;d.querySelector('ol').innerHTML=q.map(x=>'<li>'+x+'</li>').join('')})}
+
+/* ---------- 字體大小與字型 ---------- */
+{const FLV=['1','1.15','1.35','1.6'],FLN=['小','中','大','特大'],FN=[['hei','黑體'],['wk','手寫楷書'],['iy','手寫圓潤'],['ming','明體']];
+ const FF=window.__FF;let fs=window.__fs||'1.15',ff=window.__ff||'hei';
+ const save=()=>{try{localStorage.setItem('dec-fs2',fs);localStorage.setItem('dec-ff',ff)}catch(e){}};
+ const st=document.documentElement.style;
+ function paint(){const i=Math.max(0,FLV.indexOf(fs));$('fsl').value=i;$('fsl').setAttribute('aria-valuetext',FLN[i]);
+   $('ftk').innerHTML=FLN.map((n,k)=>`<button data-fs="${k}" class="${k===i?'on':''}" style="left:${k/3*100}%">${n}</button>`).join('');
+   $('ffo').innerHTML=FN.map(([k,n])=>`<button data-ff="${k}" aria-pressed="${k===ff}" style="font-family:${FF[k][0].replace(/"/g,"'")}">${n}</button>`).join('')}
+ function apply(){st.setProperty('--fs',fs);st.setProperty('--tx',FF[ff][0]);st.setProperty('--nm',FF[ff][1]);save();paint();requestAnimationFrame(drawLines)}
+ $('fsl').addEventListener('input',e=>{fs=FLV[+e.target.value];apply()});
+ $('ftk').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b){fs=FLV[+b.dataset.fs];apply()}});
+ $('ffo').addEventListener('click',e=>{const b=e.target.closest('[data-ff]');if(!b)return;ff=b.dataset.ff;apply()});
+ const tog=o=>{$('fp').hidden=!o;$('aa').setAttribute('aria-expanded',o)};
+ $('aa').onclick=()=>tog($('fp').hidden);$('fpok').onclick=()=>tog(false);
+ paint();if(document.fonts)document.fonts.ready.then(()=>drawLines());}
+
+/* ---------- 好拖的滑桿 ---------- */
+{const fill=el=>{const mn=+el.min||0,mx=+el.max||100;el.style.setProperty('--p2',((el.value-mn)/(mx-mn)*100)+'%')};
+ const rs=[...document.querySelectorAll('input[type=range]:not(#fsl)')];
+ const setFromX=(el,x)=>{const rc=el.getBoundingClientRect(),mn=+el.min||0,mx=+el.max||100,st=+el.step||1,pad=17;let f=(x-rc.left-pad)/(rc.width-pad*2);f=Math.max(0,Math.min(1,f));const v=Math.round((mn+f*(mx-mn))/st)*st;if(+el.value!==v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}};
+ rs.forEach(el=>{let on=false;
+   el.addEventListener('pointerdown',e=>{on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}setFromX(el,e.clientX)});
+   el.addEventListener('pointermove',e=>{if(on)setFromX(el,e.clientX)});
+   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,()=>{on=false}));
+   el.addEventListener('input',()=>fill(el))});
+ const tick=()=>{rs.forEach(fill)};window.__fillRanges=tick;setInterval(tick,400);}
+
+/* ---------- 直立式分數 ---------- */
+{const FRX=/(\d+(?:×\d+)?)\/(\d+(?:×\d+)?)/g;
+ const skip=n=>{const p=n.parentElement;return !p||!!p.closest('svg,script,style,textarea,title,.fr,.nofr')};
+ function conv(t){if(skip(t))return;const d=t.data;FRX.lastIndex=0;if(!FRX.test(d))return;FRX.lastIndex=0;
+   const f=document.createDocumentFragment();let i=0,m;
+   while((m=FRX.exec(d))){if(m.index>i)f.append(d.slice(i,m.index));const sp=document.createElement('span');sp.className='fr';sp.setAttribute('role','img');
+     const nu=m[1].replace(/\s/g,''),de=m[2].replace(/\s/g,'');sp.setAttribute('aria-label',`${de}分之${nu}`);sp.innerHTML=`<span>${nu}</span><span>${de}</span>`;f.append(sp);i=m.index+m[0].length}
+   if(i<d.length)f.append(d.slice(i));t.replaceWith(f)}
+ function walk(r){if(r.nodeType===3)return conv(r);if(r.nodeType!==1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(conv)}
+ walk(document.body);
+ new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(walk)}).observe(document.body,{childList:true,subtree:true});}
+
+/* ---------- 年級切換 ---------- */
+function setGrade(g){
+  G=g;
+  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===G));
+  document.querySelectorAll('[data-gr]').forEach(e=>e.hidden=!e.dataset.gr.includes(G));
+  document.querySelectorAll('.code').forEach(e=>e.textContent=e.dataset['c'+G]||'');
+  $('nav').innerHTML=[...document.querySelectorAll('section[data-nav]')].filter(s=>!s.hidden).map(s=>`<a href="#${s.id}">${s.dataset.nav}</a>`).join('');
+  $('ov').innerHTML=`<p class="ovh">${'三四五六'[G-3]}年級學習內容・108 課綱（點一下跳過去）</p>`+CUR[G].map(([c,t,id])=>`<a class="chip" href="#${id}"><b class="num">${c}</b><span>${t}</span></a>`).join('');
+  $('rng').step=STEP[G];v=Math.round(v/STEP[G])*STEP[G];
+  $('gridSub').textContent={3:'一片是 1，切成 10 條，藍色一條是 0.1。10 條拼成 1。',4:'一片百格板是 1。藍色一整條是 0.1，橘色一小格是 0.01。',5:'一片是 1，一條是 0.1，一小格是 0.01；再把一小格切成 10 細條，每細條是 0.001。',6:'複習：1、0.1、0.01、0.001 的關係，每一個都是前一個的十分之一。'}[G];
+  $('paintSub').textContent=G===3?'請小朋友上台點格子，點一下塗滿一整條（0.1），再點同一條可以退回。':'請小朋友上台點格子，點哪一格就塗到哪一格（從左邊一條一條往下），再點一次可以退一格。';
+  $('lineSub').textContent={3:'點一下數線就能移動。0 到 1 之間切成 10 格，每格是 0.1。',4:'點一下數線就能移動。上面一格是 0.1，放大鏡把那一格再切成 10 小格，每小格是 0.01。可以打開「顯示分數」，看小數和分數在同一個位置。',5:'點數線移動，第二條再放大，每細格是 0.001。上方選「四捨五入取到」第幾位，綠色圈會標出結果。',6:'點數線移動，複習千分位與四捨五入。'}[G];
+  $('lineH').firstChild.textContent=G>=5?'數線與四捨五入':'數線放大鏡';
+  $('calcSub').textContent={3:'一位小數的加法和減法：滿 10 個 0.1 進位成 1，不夠減就從個位退 1。',4:'二位小數的加法、減法和整數倍：進位、退位都看得見。',5:'位數不一樣的小數相加減：小數點對齊，位數不夠就補 0，連續退位也一步一步說明。'}[G]||'';
+  $('calcH').firstChild.textContent=G===5?'多位小數加減':'加減與整數倍';$('calc').dataset.nav=G===5?'多位小數加減':'加減與整數倍';
+  $('divSub').textContent=G===5?'等分除：把一個整數或小數平分成幾份，每份是多少。商可以是小數。':'等分除：每份是多少？包含除：裡面有幾個？除數是小數時，商可能比被除數大。';
+  $('gameSub').textContent={3:'一位小數比大小、化聚和加減。',4:'小心陷阱：位數多不一定比較大，讀法也可能有錯！還有化聚、分數換小數、整數倍和退位減法。',5:'千分位比大小、小數乘法、除法和四捨五入。',6:'除數是小數的除法，加上整數、分數、小數的生活應用題。'}[G];
+  if(G<5){rd=-1;document.querySelectorAll('[data-rd]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.rd==='-1'))}
+  if(G!==4)showFrac=false,$('frT').setAttribute('aria-pressed',false),$('line').classList.remove('frac-on');
+  if(G===6)dm='meas';
+  $('gameSub').textContent+='兩隊輪流作答，一輪 10 題，答對得 1 分；分數會記在這台裝置上。';
+  $('nav').innerHTML=[...document.querySelectorAll('section[data-nav]')].filter(s=>!s.hidden).map(s=>`<a href="#${s.id}">${s.dataset.nav}</a>`).join('');
+  renderGuide();renderTps();renderGrid();newPaint();renderFrac();renderPct();newCalc();renderMul();newDiv();newWord();newQ();
+}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>setGrade(+b.dataset.g));
+showT();setGrade(4);
+}
+</script>
+</body>
+</html>

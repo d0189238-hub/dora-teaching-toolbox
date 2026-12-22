@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light" data-fs="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>因數與倍數</title>
+<meta name="claude:search" content="國小五年級數學互動教學網頁「因數與倍數」。用小方塊排長方形找因數、在百數表上跳格子找倍數與公倍數、並排比較公因數、用篩法找出質數，用個位與數字和判別 2、5、10、3 的倍數，百數表青蛙跳、糖果裝袋、磁磚鋪地、公車時間軸、積木疊高等一步一步動畫引導，還有可分組計分、含生活應用題的隨機闖關練習與 108 課綱對應表。日系溫暖教室風格，低飽和配色，可切換深淺色與字級，適合投影與平板操作。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫和、像老師在黑板旁輕聲引導；大字、大按鈕。
+   IDEA: 日系教室的方格筆記本與教具盒——小方塊、百數表、貼紙。
+   PICTURE: 每個單元的教具本身（方塊長方形、因數彩虹、百數表）就是主角。
+   COLOUR and TYPE: 米白紙張＋鼠尾草綠、陶土橘、灰藍、芥末黃；標題 Huninn，內文 Noto Sans TC。
+   LAYOUT: 頂部標題與工具，分頁籤切換五個單元，窄螢幕單欄堆疊。 */
+:root{--bg:#f4efe6;--paper:#fffcf6;--ink:#3b3631;--mute:#786f63;--line:#e2d9c9;--sage:#7a9a75;--terra:#c7805f;--blue:#6a8ca8;--mustard:#c9a043;--plum:#a0809c;--teal:#5f9c98;--sageS:#e3ecdf;--terraS:#f5e1d6;--blueS:#dee8f0;--mustardS:#f6ebcc;--shadow:0 2px 0 #e6dccb,0 8px 22px rgba(90,70,40,.08);color-scheme:light}
+:root[data-theme=dark]{--bg:#1e1c19;--paper:#2a2723;--ink:#eee7da;--mute:#ab9f8f;--line:#403a33;--sage:#9cba95;--terra:#e2a283;--blue:#93b2cb;--mustard:#e0bf6a;--plum:#c3a3bf;--teal:#86c0bb;--sageS:#33402f;--terraS:#4a3329;--blueS:#2c3a46;--mustardS:#463b1f;--shadow:0 2px 0 #151311,0 8px 22px rgba(0,0,0,.3);color-scheme:dark}
+:root{--c1:var(--sage);--c2:var(--terra);--c3:var(--blue);--c4:var(--mustard);--c5:var(--plum);--c6:var(--teal)}
+html[data-fs=s]{font-size:15px}html[data-fs=m]{font-size:17px}html[data-fs=l]{font-size:20px}html[data-fs=xl]{font-size:23px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed;transition:background-color .3s}
+h1,h2,h3,.hn{font-family:"Huninn","Noto Sans TC",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(16px,3vw,28px)}
+.btn{min-height:48px;padding:.4em 1.1em;border-radius:14px;border:2px solid var(--line);background:var(--paper);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4em;transition:transform .12s,background .2s}
+.btn:active{transform:translateY(2px)}.btn.pri{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-width:48px;min-height:48px;padding:0 .8em;border-radius:999px;border:2px solid var(--line);background:var(--paper);font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.muted{color:var(--mute)}.small{font-size:.88rem}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 10px}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:64px;height:64px;flex:none}
+h1{font-size:clamp(2rem,5vw,2.9rem)}
+.sub{color:var(--mute);margin-top:4px}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:3px}
+.seg button{min-width:46px;min-height:42px;border:0;background:none;border-radius:10px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg .lab{align-self:center;padding:0 .5em;color:var(--mute);font-size:.85rem}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;display:flex;align-items:center;gap:.45em;min-height:50px;padding:0 1.05em;border-radius:16px;text-decoration:none;color:var(--ink);font-family:"Huninn","Noto Sans TC",sans-serif;font-size:1.08rem;background:var(--paper);border:2px solid var(--line)}
+.tabs a .n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--line);font-size:.8rem}
+.tabs a[aria-current=page]{background:var(--sage);border-color:var(--sage);color:#fff}
+.tabs a[aria-current=page] .n{background:rgba(255,255,255,.3)}
+</style>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="56" height="50" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><g><rect x="12" y="16" width="12" height="12" rx="3" fill="var(--sage)"/><rect x="26" y="16" width="12" height="12" rx="3" fill="var(--sage)"/><rect x="40" y="16" width="12" height="12" rx="3" fill="var(--sage)"/><rect x="12" y="30" width="12" height="12" rx="3" fill="var(--terra)"/><rect x="26" y="30" width="12" height="12" rx="3" fill="var(--terra)"/><rect x="40" y="30" width="12" height="12" rx="3" fill="var(--terra)"/><rect x="12" y="44" width="12" height="8" rx="3" fill="var(--mustard)"/><rect x="26" y="44" width="12" height="8" rx="3" fill="var(--mustard)"/><rect x="40" y="44" width="12" height="8" rx="3" fill="var(--mustard)"/></g></svg>
+      <div><h1>因數與倍數</h1><div class="sub">五年級數學・互動教室</div></div>
+    </div>
+    <div class="tools">
+      <div class="seg" id="fsGroup" role="group" aria-label="字級"><span class="lab">字級</span><button data-fs="s">小</button><button data-fs="m">中</button><button data-fs="l">大</button><button data-fs="xl">特大</button></div>
+      <button class="btn" id="themeBtn" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><span class="lbl">深色</span></button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="單元">
+  <div class="wrap">
+    <button class="btn pri" id="backQ" hidden>← 回到闖關</button>
+    <a href="#factors"><span class="n">1</span>找因數</a>
+    <a href="#multiples"><span class="n">2</span>倍數跳格子</a>
+    <a href="#rules"><span class="n">3</span>倍數判別</a>
+    <a href="#gcd"><span class="n">4</span>最大公因數</a>
+    <a href="#lcm"><span class="n">5</span>最小公倍數</a>
+    <a href="#primes"><span class="n">6</span>質數與合數</a>
+    <a href="#quiz"><span class="n">7</span>練習闖關</a>
+    <a href="#curriculum"><span class="n">課</span>課綱對應</a>
+  </div>
+</nav>
+
+<style>
+main{padding:22px 0 40px}
+.view{display:grid;gap:16px}
+.head h2{font-size:clamp(1.7rem,3.8vw,2.3rem)}
+.lead{margin:.3em 0 0;font-size:1.08rem}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--paper);font-size:1.5rem;font-weight:700}
+.stepper input{width:5.2rem;height:52px;text-align:center;font-size:1.5rem;font-weight:700;border:2px solid var(--line);border-radius:14px;background:var(--paper);font-family:"Huninn",sans-serif}
+.lbl2{font-weight:700;color:var(--mute);font-size:.9rem;margin-right:4px}
+.stagecard{display:grid;gap:14px}
+@media(min-width:1000px){.stagecard.side{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:28px}}
+/* 播放器 */
+.player{display:grid;gap:10px}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sage);border-radius:4px;transition:width .3s}
+.cap{margin:0;min-height:3.2em;font-family:"Huninn","Noto Sans TC",sans-serif;font-size:clamp(1.2rem,2.8vw,1.55rem);line-height:1.45;text-align:center;text-wrap:balance}
+.cap b{color:var(--terra);font-weight:400}
+.cap .ok{color:var(--sage)}.cap .no{color:var(--terra)}.cap .hi{color:var(--mustard)}
+.pbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pbtn button{min-height:52px;padding:0 1.1em;border-radius:14px;border:2px solid var(--line);background:var(--paper);font-weight:700;font-size:1.02rem}
+.pbtn button.pri{background:var(--sage);border-color:var(--sage);color:#fff;min-width:8em}
+.pbtn button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pbtn button:disabled{opacity:.4;cursor:default}
+.spd{display:flex;gap:4px;justify-content:center;align-items:center;font-size:.9rem;color:var(--mute)}.spd span{margin-right:6px}.spd button{min-width:48px;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:700}.spd button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.kbd{text-align:center;font-size:.8rem;color:var(--mute)}
+@media(max-width:520px){.pbtn button{flex:1 1 40%}}
+</style>
+<main class="wrap">
+
+<style>
+.fstage{position:relative;height:200px;transition:height .45s;margin:0 auto;width:100%}
+.blk{position:absolute;left:0;top:0;border-radius:22%;background:var(--mustard);transition:transform .55s cubic-bezier(.5,0,.2,1),background .35s,width .45s,height .45s;transition-delay:calc(var(--d)*6ms)}
+.blk.left{background:var(--terra);outline:2px dashed var(--terra);outline-offset:2px}
+.fbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-height:56px}
+.pairchip{display:flex;align-items:center;gap:.4em;padding:.35em .9em;border-radius:14px;border:2.5px solid var(--pc);background:var(--paper);font-family:"Huninn",sans-serif;font-size:1.35rem;animation:pop .4s both}
+.empty{color:var(--mute)}
+.rb{width:100%;height:auto;display:block;max-height:240px}
+.rb text{fill:var(--ink);font-family:"Huninn",sans-serif;font-size:24px;text-anchor:middle;dominant-baseline:central}
+.rb .dot{fill:var(--paper);stroke-width:3}
+.rb path{fill:none;stroke-width:4;stroke-linecap:round}
+@keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.12)}100%{transform:none}}
+</style>
+<section class="view" id="v-factors" aria-labelledby="h-f">
+  <div class="head"><h2 id="h-f">找因數</h2><p class="lead">把方塊排成長方形，每一種排法就是一對因數。</p></div>
+  <div class="card ctrl">
+    <div class="stepper"><button id="fMinus" aria-label="減 1">−</button><input id="fIn" type="number" inputmode="numeric" min="1" max="100" aria-label="方塊數量"><button id="fPlus" aria-label="加 1">+</button></div>
+    <div class="chips" id="fPre"></div>
+  </div>
+  <div class="card stagecard">
+    <div class="fstage" id="fStage"></div>
+    <div class="player" id="pl-f"></div>
+  </div>
+  <div class="card"><h3 class="hn" style="font-size:1.3rem;margin-bottom:10px">因數收集盒</h3><div class="fbox" id="fBox"></div><svg class="rb" id="rb" style="margin-top:10px"></svg></div>
+</section>
+
+<style>
+.hwrap{position:relative;max-width:620px;margin:0 auto;width:100%}
+.hgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.8vw,7px);width:100%}
+.cell{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:clamp(6px,1.2vw,12px);background:var(--paper);border:1.5px solid var(--line);font-weight:700;font-size:clamp(.75rem,2.6vw,1.15rem);font-variant-numeric:tabular-nums;position:relative;padding:0;transition:background .25s,border-color .25s,opacity .25s,transform .25s}
+.cell.ma{background:var(--blueS);border-color:var(--blue)}
+.cell.mb{background:var(--terraS);border-color:var(--terra)}
+.cell.both{background:linear-gradient(135deg,var(--blueS) 50%,var(--terraS) 50%);border:2.5px solid var(--mustard)}
+.hgrid.focus .cell:not(.both){opacity:.3}
+.cell.lcm{box-shadow:0 0 0 4px var(--mustard);z-index:1;transform:scale(1.12)}
+.cell.lcm::after{content:"最小";position:absolute;top:-1em;left:50%;transform:translateX(-50%);background:var(--mustard);color:#fff;font-size:.62rem;padding:0 .4em;border-radius:6px;white-space:nowrap}
+.frog{position:absolute;left:0;top:0;pointer-events:none;transition:transform .32s cubic-bezier(.4,0,.3,1),opacity .3s;opacity:0;z-index:3}
+.frog svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.frog.on{opacity:1}
+.frog.hop svg{animation:hopf .32s}
+@keyframes hopf{50%{transform:translateY(-45%) scale(1.1)}}
+.mkey{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:.95rem}
+.mkey i{display:inline-block;width:1.1em;height:1.1em;border-radius:5px;vertical-align:-.15em;margin-right:.35em;border:2px solid}
+</style>
+<section class="view" id="v-multiples" hidden aria-labelledby="h-m">
+  <div class="head"><h2 id="h-m">倍數跳格子</h2><p class="lead">青蛙一次跳固定的格數，踩到的格子就是倍數。</p></div>
+  <div class="card" style="display:grid;gap:10px">
+    <div><span class="lbl2" style="color:var(--blue)">藍青蛙每次跳</span><div class="chips" id="mA" style="margin-top:6px"></div></div>
+    <div><span class="lbl2" style="color:var(--terra)">橘青蛙每次跳</span><div class="chips" id="mB" style="margin-top:6px"></div></div>
+  </div>
+  <div class="card stagecard side">
+    <div class="hwrap" id="hwrap"><div class="hgrid" id="mGrid"></div>
+      <div class="frog" id="frogA"><svg viewBox="0 0 40 36" aria-hidden="true"><ellipse cx="20" cy="23" rx="17" ry="12" fill="var(--blue)"/><circle cx="11" cy="10" r="7" fill="var(--blue)"/><circle cx="29" cy="10" r="7" fill="var(--blue)"/><circle cx="11" cy="10" r="3.6" fill="#fff"/><circle cx="29" cy="10" r="3.6" fill="#fff"/><circle cx="11.6" cy="10.5" r="1.8" fill="#2b2b2b"/><circle cx="29.6" cy="10.5" r="1.8" fill="#2b2b2b"/><path d="M13 25q7 5 14 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      <div class="frog" id="frogB"><svg viewBox="0 0 40 36" aria-hidden="true"><ellipse cx="20" cy="23" rx="17" ry="12" fill="var(--terra)"/><circle cx="11" cy="10" r="7" fill="var(--terra)"/><circle cx="29" cy="10" r="7" fill="var(--terra)"/><circle cx="11" cy="10" r="3.6" fill="#fff"/><circle cx="29" cy="10" r="3.6" fill="#fff"/><circle cx="11.6" cy="10.5" r="1.8" fill="#2b2b2b"/><circle cx="29.6" cy="10.5" r="1.8" fill="#2b2b2b"/><path d="M13 25q7 5 14 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+    </div>
+    <div style="display:grid;gap:14px"><div class="mkey" id="mKey"></div><div class="player" id="pl-m"></div></div>
+  </div>
+</section>
+
+<style>
+.digits{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;padding:10px 0 26px}
+.dg{width:clamp(3.4rem,13vw,5.4rem);aspect-ratio:3/4;display:grid;place-items:center;border-radius:16px;background:var(--paper);border:2.5px solid var(--line);font-family:"Huninn",sans-serif;font-size:clamp(2.3rem,9vw,3.6rem);position:relative;transition:all .35s}
+.dg small{position:absolute;bottom:-1.6em;font-size:.78rem;color:var(--mute);font-family:"Noto Sans TC",sans-serif}
+.dg.dim{opacity:.25}
+.dg.hl{background:var(--mustardS);border-color:var(--mustard);transform:translateY(-8px) scale(1.08)}
+.dg.sum{background:var(--blueS);border-color:var(--blue);width:clamp(2.5rem,10vw,4.4rem);font-size:clamp(1.8rem,7vw,3rem)}
+.digits.s{gap:4px;flex-wrap:nowrap}.digits.s .plus{font-size:clamp(1.2rem,5vw,2rem)}
+.plus{font-family:"Huninn",sans-serif;font-size:2rem;color:var(--blue);transition:opacity .3s}
+.eqsum{font-family:"Huninn",sans-serif;font-size:clamp(2rem,7vw,3rem);color:var(--blue);animation:pop .4s both}
+.okset{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-family:"Huninn",sans-serif;font-size:1.3rem}
+.okset span{padding:.2em .7em;border-radius:12px;border:2px solid var(--line)}
+.okset span.on{border-color:var(--mustard);background:var(--mustardS)}
+.sumdots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:2.4rem}
+.sumdots span{display:flex;gap:4px;padding:6px;border-radius:12px;border:2.5px solid var(--blue);background:var(--blueS);animation:pop .35s calc(var(--d)*120ms) both}
+.sumdots span.left{border-color:var(--terra);background:var(--terraS);border-style:dashed}
+.sumdots i{width:1rem;height:1rem;border-radius:50%;background:var(--blue);display:block}
+.sumdots span.left i{background:var(--terra)}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.badge4{border-radius:16px;border:2px dashed var(--line);padding:10px 4px;text-align:center;font-family:"Huninn",sans-serif;font-size:clamp(.85rem,2.6vw,1.15rem);color:var(--mute);white-space:nowrap}
+.badge4 b{display:block;font-size:1.6rem;font-weight:400}
+.badge4.yes{border:2.5px solid var(--sage);background:var(--sageS);color:var(--ink)}
+.badge4.no{border:2.5px solid var(--terra);background:var(--terraS);color:var(--ink)}
+.rstage{display:grid;gap:14px;min-height:15rem;align-content:center}
+</style>
+<section class="view" id="v-rules" hidden aria-labelledby="h-r">
+  <div class="head"><h2 id="h-r">倍數判別</h2><p class="lead">不用除，看一看、加一加就知道。</p></div>
+  <div class="card ctrl">
+    <div class="stepper"><button id="rMinus" aria-label="減 1">−</button><input id="rIn" type="number" inputmode="numeric" min="1" max="99999" aria-label="要判別的數" style="width:7.5rem"><button id="rPlus" aria-label="加 1">+</button></div>
+    <button class="btn" id="rRand">換一個數</button>
+  </div>
+  <div class="card stagecard">
+    <div class="rstage" id="rStage"></div>
+    <div class="badges" id="rBadges"></div>
+    <div class="player" id="pl-r"></div>
+  </div>
+</section>
+
+<style>
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:5px}
+.modes button{min-height:54px;border:0;border-radius:13px;background:none;font-family:"Huninn","Noto Sans TC",sans-serif;font-size:clamp(1rem,2.6vw,1.2rem)}
+.modes button[aria-pressed=true]{background:var(--sage);color:#fff}
+.got{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:48px}
+.got .lb{color:var(--mute);font-size:.9rem;margin-right:4px}
+.got span.c{min-width:2.6rem;height:2.6rem;padding:0 .4em;display:grid;place-items:center;border-radius:999px;border:2.5px solid var(--sage);background:var(--sageS);font-family:"Huninn",sans-serif;font-size:1.25rem;animation:pop .35s both}
+.got span.c.max{background:var(--mustard);border-color:var(--mustard);color:#fff;transform:scale(1.15)}
+.gstage{min-height:16rem;display:grid;align-content:center;gap:12px}
+/* 糖果裝袋 */
+.pile{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:30rem;margin:0 auto}
+.bags{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--bw,6.5rem),1fr));gap:8px}
+.bag{border:2.5px solid var(--sage);background:var(--sageS);border-radius:6px 6px 18px 18px;padding:14px 6px 8px;position:relative;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:flex-start;animation:pop .35s calc(var(--d)*50ms) both}
+.bag::before{content:"";position:absolute;top:-2px;left:20%;right:20%;height:6px;border-radius:0 0 6px 6px;background:var(--sage)}
+.bag.bad{border-color:var(--line);background:var(--paper)}
+.bag.bad::before{background:var(--line)}
+.can{width:var(--it,.95rem);height:var(--it,.95rem);border-radius:50%;background:var(--mustard);display:block}
+.coo{width:var(--it,.95rem);height:var(--it,.95rem);border-radius:3px;background:var(--terra);display:block}
+.leftbox{border:2.5px dashed var(--terra);background:var(--terraS);border-radius:14px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center}
+.leftbox b{font-weight:700;color:var(--terra);margin-right:6px;font-size:.95rem}
+.legend2{display:flex;gap:16px;justify-content:center;color:var(--mute);font-size:.92rem;align-items:center}
+.legend2 i{display:inline-block;vertical-align:-.1em;margin-right:4px}
+/* 磁磚 */
+.tile{width:100%;height:auto;max-height:300px;display:block}
+/* 列表 */
+.lt{display:grid;gap:6px;grid-auto-flow:column;grid-template-rows:auto auto;justify-content:start;padding:30px 4px 22px;width:max-content;margin:0 auto}
+.lt .h{min-width:max-content;position:sticky;left:0;z-index:2;background:var(--paper);font-weight:700;font-size:.95rem;display:flex;align-items:center;padding-right:10px;white-space:nowrap}
+.lt .c{width:2.9rem;height:2.9rem;display:grid;place-items:center;border-radius:12px;font-family:"Huninn",sans-serif;font-size:1.25rem;position:relative;transition:all .35s}
+.lt .c.a{background:var(--blueS);border:2px solid var(--blue);animation:pop .3s calc(var(--d)*60ms) both}
+.lt .c.b{background:var(--terraS);border:2px solid var(--terra);animation:pop .3s calc(var(--d)*60ms) both}
+.lt .col{display:contents}
+.lt .c.mk{box-shadow:0 0 0 4px var(--mustard);background:var(--mustardS);border-color:var(--mustard)}
+.lt .c.star{background:var(--mustard);color:#fff;border-color:var(--mustard)}
+.lt .c.star::after{content:attr(data-t);position:absolute;top:-1.7em;white-space:nowrap;font-size:.7rem;color:var(--mustard);font-family:"Noto Sans TC",sans-serif;font-weight:700}
+.lt .c.dim{opacity:.35}
+.ltwrap{overflow-x:auto;scroll-behavior:smooth}
+/* 公車 */
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bus{height:260px}
+.bus text{font-family:"Huninn",sans-serif}
+/* 積木塔 */
+.towers{display:flex;justify-content:center;align-items:flex-end;gap:clamp(24px,8vw,70px);position:relative;padding:28px 0 0 34px;margin-bottom:3.2em}
+.tw{display:flex;flex-direction:column-reverse;align-items:center;width:clamp(4.2rem,16vw,6rem);position:relative}
+.tw .bk{width:100%;border-radius:8px;border:2px solid rgba(0,0,0,.12);display:grid;place-items:center;font-size:.8rem;color:#fff;font-weight:700;margin-top:2px;animation:drop .4s both}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}}
+.tw .ht{position:absolute;top:-1.8em;font-family:"Huninn",sans-serif;font-size:1.15rem;white-space:nowrap}
+.tw .nm{position:absolute;bottom:-2.9em;font-size:.85rem;line-height:1.3;color:var(--mute);text-align:center;width:140%}
+.ruler{position:absolute;left:0;bottom:0;width:30px}
+.ruler span{position:absolute;left:0;font-size:.72rem;color:var(--mute);transform:translateY(50%)}
+.eqline{position:absolute;left:30px;right:0;border-top:3px dashed var(--mustard)}
+</style>
+<section class="view" id="v-gcd" hidden aria-labelledby="h-g">
+  <div class="head"><h2 id="h-g">最大公因數</h2><p class="lead">兩個數都能「剛好分完」的數，最大的是哪一個？</p></div>
+  <div class="card ctrl">
+    <div class="row"><span class="lbl2" style="color:var(--blue)">甲數</span><div class="stepper"><button data-g="a" data-d="-1" aria-label="甲數減 1">−</button><input id="gA" type="number" inputmode="numeric" min="1" max="100" aria-label="甲數"><button data-g="a" data-d="1" aria-label="甲數加 1">+</button></div></div>
+    <div class="row"><span class="lbl2" style="color:var(--terra)">乙數</span><div class="stepper"><button data-g="b" data-d="-1" aria-label="乙數減 1">−</button><input id="gB" type="number" inputmode="numeric" min="1" max="100" aria-label="乙數"><button data-g="b" data-d="1" aria-label="乙數加 1">+</button></div></div>
+    <div class="chips" id="gPre"></div>
+  </div>
+  <div class="modes" id="gMode"><button data-m="bag">糖果裝袋</button><button data-m="tile">磁磚鋪地</button><button data-m="list">列表圈圈</button></div>
+  <div class="card stagecard">
+    <div class="gstage" id="gStage"></div>
+    <div class="got" id="gGot"></div>
+    <div class="player" id="pl-g"></div>
+  </div>
+</section>
+
+<section class="view" id="v-lcm" hidden aria-labelledby="h-l">
+  <div class="head"><h2 id="h-l">最小公倍數</h2><p class="lead">兩個數的倍數，第一次「碰在一起」是什麼時候？</p></div>
+  <div class="card ctrl">
+    <div class="row"><span class="lbl2" style="color:var(--blue)">甲數</span><div class="stepper"><button data-l="a" data-d="-1" aria-label="甲數減 1">−</button><input id="lA" type="number" inputmode="numeric" min="2" max="15" aria-label="甲數"><button data-l="a" data-d="1" aria-label="甲數加 1">+</button></div></div>
+    <div class="row"><span class="lbl2" style="color:var(--terra)">乙數</span><div class="stepper"><button data-l="b" data-d="-1" aria-label="乙數減 1">−</button><input id="lB" type="number" inputmode="numeric" min="2" max="15" aria-label="乙數"><button data-l="b" data-d="1" aria-label="乙數加 1">+</button></div></div>
+    <div class="chips" id="lPre"></div>
+  </div>
+  <div class="modes" id="lMode"><button data-m="bus">公車時間軸</button><button data-m="tower">積木疊高</button><button data-m="list">列表圈圈</button></div>
+  <div class="card stagecard">
+    <div class="gstage" id="lStage"></div>
+    <div class="player" id="pl-l"></div>
+  </div>
+</section>
+
+
+<style>
+.cell.one{background:var(--line);color:var(--mute)}
+.cell.comp{color:var(--mute);opacity:.5;background:linear-gradient(to top right,transparent calc(50% - 1.5px),var(--pcol) calc(50% - 1.5px),var(--pcol) calc(50% + 1.5px),transparent calc(50% + 1.5px)),var(--paper)}
+.cell.prime{background:var(--sageS);border:2.5px solid var(--sage);border-radius:50%}
+.cell.cur{box-shadow:0 0 0 4px var(--mustard);border-radius:50%;background:var(--mustardS);border-color:var(--mustard);transform:scale(1.1);z-index:1}
+.cell.pick{outline:3px solid var(--ink);outline-offset:1px}
+button.cell{cursor:pointer}
+.badge{display:inline-block;vertical-align:middle;font-family:"Noto Sans TC",sans-serif;font-size:.8rem;font-weight:700;padding:.15em .7em;border-radius:999px;background:var(--mustardS);border:1px solid var(--mustard);color:var(--ink)}
+.minis{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:8px}
+.minis figure{margin:0;display:grid;gap:4px;justify-items:center;font-family:"Huninn",sans-serif}
+.minis svg{display:block;max-width:100%}
+</style>
+<section class="view" id="v-primes" hidden aria-labelledby="h-p">
+  <div class="head"><h2 id="h-p">質數與合數 <span class="badge">六上預習</span></h2><p class="lead">只能排成一種長方形的是質數，可以排成好幾種的是合數。</p></div>
+  <div class="card ctrl"><div class="chips" id="pRange"><button class="chip" data-r="20">1～20（課本範圍）</button><button class="chip" data-r="100">1～100（延伸挑戰）</button></div></div>
+  <div class="card stagecard side">
+    <div class="hwrap"><div class="hgrid" id="pGrid"></div></div>
+    <div class="player" id="pl-p"></div>
+  </div>
+  <div class="card" id="pInfo"><span class="muted">點任何一個數，看看它能排成幾種長方形。</span></div>
+</section>
+
+<style>
+.qset{display:grid;gap:12px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.team{border-radius:18px;padding:12px;border:2px solid var(--line);background:var(--paper);display:grid;gap:6px;transition:transform .2s,border-color .2s}
+.team.turn{border-color:var(--tc);box-shadow:0 0 0 3px var(--tc);transform:translateY(-3px)}
+.team input{border:0;background:none;font-weight:700;font-size:1rem;width:100%;border-bottom:2px dashed var(--line);padding:2px 0}
+.team .sc{font-family:"Huninn",sans-serif;font-size:2.6rem;line-height:1;color:var(--tc)}
+.team .pm{display:flex;gap:6px}.team .pm button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:700;font-size:1.2rem}
+.team .tt{font-size:.8rem;color:var(--tc);font-weight:700;min-height:1.2em}
+.qcard{text-align:center;display:grid;gap:18px;padding-block:clamp(22px,4vw,40px)}
+.qtype{display:inline-block;justify-self:center;padding:.15em .9em;border-radius:999px;background:var(--sageS);color:var(--ink);font-size:.9rem;font-weight:700}
+.qtext{font-family:"Huninn","Noto Sans TC",sans-serif;font-size:clamp(1.7rem,4.6vw,2.6rem);line-height:1.3;text-wrap:balance}
+.qtext.long{font-size:clamp(1.25rem,3.2vw,1.7rem);line-height:1.55;text-align:left;max-width:34em;margin:0 auto;text-wrap:pretty}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:640px;width:100%;margin:0 auto}
+.opt{min-height:72px;border-radius:18px;border:2.5px solid var(--line);background:var(--paper);font-family:"Huninn",sans-serif;font-size:clamp(1.4rem,3.6vw,2rem);transition:transform .12s,background .2s,border-color .2s}
+.opt:active{transform:scale(.97)}
+.opt.ok{background:var(--sageS);border-color:var(--sage)}
+.opt.no{background:var(--terraS);border-color:var(--terra)}
+.opt:disabled{cursor:default}
+.fb{min-height:3em;max-width:640px;margin:0 auto;width:100%}
+.fb .msg{font-family:"Huninn",sans-serif;font-size:1.8rem}
+@keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.15)}100%{transform:none}}
+.fb .msg{display:inline-block;animation:pop .4s both}
+.fb.good .msg{color:var(--sage)}.fb.bad .msg{color:var(--terra)}
+.stat{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;color:var(--mute)}
+.stat b{color:var(--ink);font-size:1.2em}
+</style>
+<section class="view" id="v-quiz" hidden aria-labelledby="h-q">
+  <div>
+    <h2 id="h-q">練習闖關</h2>
+    <p class="lead">隨機出題，可以個人練習或分組比賽。</p>
+  </div>
+  <div class="card qset">
+    <div><span class="lbl2">題型</span><div class="chips" id="qTypes" style="margin-top:6px"></div></div>
+    <div><span class="lbl2">難度</span><div class="chips" id="qLv" style="margin-top:6px"><button class="chip" data-lv="0">基本（數字較小）</button><button class="chip" data-lv="1">挑戰（數字到 100）</button></div></div>
+    <div><span class="lbl2">比賽方式</span><div class="chips" id="qMode" style="margin-top:6px"></div></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="card qcard" id="qCard">
+    <span class="qtype" id="qType"></span>
+    <div class="qtext" id="qText"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="fb" id="qFb" aria-live="polite"></div>
+    <div class="row" style="justify-content:center"><button class="btn pri" id="qNext">下一題</button><button class="btn" id="qReset">分數歸零</button></div>
+    <div class="stat" id="qStat"></div>
+  </div>
+</section>
+
+<style>
+.ctab{width:100%;border-collapse:collapse}
+.ctab th,.ctab td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ctab th{font-size:.85rem;color:var(--mute)}
+.ctab td:first-child{font-family:"Huninn",sans-serif;white-space:nowrap}
+.code{display:inline-block;font-weight:700;padding:0 .5em;border-radius:8px;background:var(--sageS);margin-right:.4em}
+.kv{display:grid;gap:12px}
+.kv p{margin:0}
+@media(max-width:600px){.ctab thead{display:none}.ctab tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.ctab td{border:0;padding:2px 0}}
+</style>
+<section class="view" id="v-curriculum" hidden aria-labelledby="h-k">
+  <div>
+    <h2 id="h-k">課綱對應</h2>
+    <p class="lead">依 108 課綱數學領域，五年級學習內容是 N-5-3「公因數和公倍數」，以理解意義為主，<b>不用短除法</b>。這個網頁用排方塊、跳格子、列舉來找，沒有用到短除法。</p>
+  </div>
+  <div class="card kv">
+    <p><span class="code">n-III-3</span>學習表現：認識因數、倍數、質數、最大公因數、最小公倍數的意義、計算與應用。</p>
+    <p><span class="code">N-5-3</span>學習內容（五年級）：因數、倍數、公因數、公倍數、最大公因數、最小公倍數的意義。備註：以概念認識為主，不用短除法。</p>
+    <p><span class="code">N-6-1</span>學習內容（六年級）：20 以內的質數與合數、質因數分解。本網頁的「質數與合數」單元屬於六上預習。</p>
+  </div>
+  <div class="card">
+    <table class="ctab">
+      <thead><tr><th>單元</th><th>對應學習目標</th><th>年級</th></tr></thead>
+      <tbody>
+        <tr><td>1 找因數</td><td>理解「整除」的意義；一排一排試著排長方形（排得剛好＝整除），找出所有因數，發現因數成對出現。</td><td>五上</td></tr>
+        <tr><td>2 倍數跳格子</td><td>理解倍數、公倍數的意義；在百數表上看出公倍數有很多個，而且都是最小公倍數的倍數。</td><td>五上</td></tr>
+        <tr><td>3 倍數判別</td><td>判別 2、5、10、3 的倍數（各版本教材安排略有不同，請對照貴校課本）。</td><td>五上</td></tr>
+        <tr><td>4 最大公因數</td><td>理解公因數、最大公因數的意義與找法；用糖果裝袋（平分）、正方形磁磚鋪地、列出因數圈出相同的三種方式。</td><td>五上</td></tr>
+        <tr><td>5 最小公倍數</td><td>理解公倍數、最小公倍數的意義與找法；用公車同時發車、積木疊到一樣高、列出倍數圈出相同的三種方式。</td><td>五上</td></tr>
+        <tr><td>6 質數與合數</td><td>認識質數與合數（課本範圍為 20 以內）。</td><td>六上預習</td></tr>
+        <tr><td>7 練習闖關</td><td>因數、倍數、公因數、公倍數的計算與生活應用題（平分物品、剪正方形、公車同時發車等）。</td><td>五上</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<style>
+#backQ{flex:none;min-height:50px;border-radius:16px;position:sticky;left:0;z-index:2;box-shadow:6px 0 10px var(--bg)}
+footer{padding:26px 0 40px;text-align:center;color:var(--mute);font-family:"Huninn","Noto Sans TC",sans-serif;font-size:1.05rem}
+</style>
+<footer>Dora 製作</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const st={get(k,d){try{const v=localStorage.getItem('ffm_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ffm_'+k,JSON.stringify(v))}catch(e){}}};
+const root=document.documentElement;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const factors=n=>{const r=[];for(let i=1;i<=n;i++)if(n%i===0)r.push(i);return r};
+const gcd=(a,b)=>b?gcd(b,a%b):a,lcm=(a,b)=>a/gcd(a,b)*b;
+const isPrime=n=>n>1&&factors(n).length===2;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const PC=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
+
+/* 主題與字級 */
+function setTheme(t){root.dataset.theme=t;$('#themeBtn').setAttribute('aria-pressed',String(t==='dark'));$('#themeBtn .lbl').textContent=t==='dark'?'淺色':'深色';st.set('theme',t)}
+setTheme(st.get('theme','light'));
+new MutationObserver(()=>{const t=st.get('theme','light');if(root.dataset.theme!==t)root.dataset.theme=t}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+$('#themeBtn').addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
+function setFs(f){root.dataset.fs=f;$$('#fsGroup button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fs===f)));st.set('fs',f)}
+setFs(st.get('fs','m'));
+$$('#fsGroup button').forEach(b=>b.addEventListener('click',()=>setFs(b.dataset.fs)));
+
+/* 分頁 */
+const views=['factors','multiples','rules','gcd','lcm','primes','quiz','curriculum'];
+function show(){let h=location.hash.slice(1);if(!views.includes(h))h='factors';views.forEach(v=>{$('#v-'+v).hidden=v!==h});$$('.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));const t=$('.tabs a[aria-current=page]');if(t)t.scrollIntoView({block:'nearest',inline:'nearest'})}
+addEventListener('hashchange',show);show();
+
+/* 播放器 */
+const players={};let SPD=+st.get('spd',1);if(![1.7,1,.5].includes(SPD))SPD=1;
+function makePlayer(id,{count,render,speed}){
+  const el=$('#'+id);
+  el.innerHTML=`<div class="prog"><i></i></div><p class="cap" aria-live="polite"></p><div class="pbtn"><button data-a="prev">上一步</button><button data-a="next" class="pri">下一步</button><button data-a="play" aria-pressed="false">自動播放</button><button data-a="end">直接看結果</button><button data-a="reset">重來</button></div><div class="spd" role="group" aria-label="自動播放速度"><span>速度</span>${[['1.7','慢'],['1','中'],['0.5','快']].map(([v,l])=>`<button data-sp="${v}" aria-pressed="${+v===SPD}">${l}</button>`).join('')}</div><div class="kbd">投影時可用鍵盤 ← → 切換步驟</div>`;
+  const cap=el.querySelector('.cap'),bar=el.querySelector('.prog i'),btn=a=>el.querySelector(`[data-a=${a}]`);
+  const P={s:0,t:null};
+  P.go=n=>{const c=count();P.s=clamp(n,0,c-1);cap.innerHTML=render(P.s)||'';bar.style.width=(c>1?P.s/(c-1)*100:100)+'%';btn('prev').disabled=P.s===0;btn('next').disabled=btn('end').disabled=P.s>=c-1;if(P.s>=c-1)P.stop()};
+  P.stop=()=>{clearTimeout(P.t);P.t=null;btn('play').textContent='自動播放';btn('play').setAttribute('aria-pressed','false')};
+  const tick=()=>{P.go(P.s+1);if(P.t!==null&&P.s<count()-1)P.t=setTimeout(tick,speed(P.s)*SPD)};
+  P.play=()=>{if(P.t!==null){P.stop();return}if(P.s>=count()-1)P.go(0);btn('play').textContent='暫停';btn('play').setAttribute('aria-pressed','true');P.t=setTimeout(tick,speed(P.s)*SPD)};
+  el.addEventListener('click',e=>{const sp=e.target.closest('[data-sp]');if(sp){SPD=+sp.dataset.sp;st.set('spd',SPD);$$('.spd button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.sp===SPD)));return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='play'){P.play();return}P.stop();if(a==='prev')P.go(P.s-1);else if(a==='next')P.go(P.s+1);else if(a==='end')P.go(count()-1);else P.go(0)});
+  players[id]=P;return P}
+document.addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  const v=$$('.view').find(x=>!x.hidden);const pl=v&&v.querySelector('.player');if(!pl||!players[pl.id])return;e.preventDefault();const P=players[pl.id];P.stop();P.go(P.s+(e.key==='ArrowRight'?1:-1))});
+
+/* 1 找因數 */
+let fN=clamp(+st.get('fN',12)||12,1,100),fSteps=[];
+$('#fPre').innerHTML=[6,12,18,24,36,13].map(n=>`<button class="chip" data-n="${n}">${n}</button>`).join('');
+function setF(n){fN=clamp(Math.round(n)||1,1,100);st.set('fN',fN);buildF()}
+$('#fMinus').addEventListener('click',()=>setF(fN-1));
+$('#fPlus').addEventListener('click',()=>setF(fN+1));
+$('#fIn').addEventListener('change',e=>setF(+e.target.value));
+$('#fPre').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)setF(+b.dataset.n)});
+const fStage=$('#fStage');
+function buildF(){const n=fN;$('#fIn').value=n;$$('#fPre .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.n===n)));
+  fSteps=[];for(let k=1;k*k<=n;k++)fSteps.push({k,ok:n%k===0});fSteps.push({final:true});
+  let pi=0;fSteps.forEach(s=>{if(s.ok)s.pi=pi++});
+  fStage.innerHTML=Array.from({length:n},(_,i)=>`<i class="blk" style="--d:${i}"></i>`).join('');
+  plF.stop();plF.go(0)}
+function layoutF(){const s=plF.s,n=fN,st0=fSteps[s];
+  const k=st0.final?[...fSteps].reverse().find(x=>x.ok).k:st0.k,q=Math.floor(n/k),r=n%k,ok=r===0;
+  const pc=st0.final?PC[[...fSteps].reverse().find(x=>x.ok).pi%6]:ok?PC[st0.pi%6]:'var(--mustard)';
+  const W=fStage.clientWidth||320,rowsH=k+(r?1.5:0),cell=Math.max(5,Math.min(48,(W-4)/Math.max(q,r,1),300/rowsH)),g=Math.max(1,cell*.12);
+  const x0=(W-q*cell)/2;
+  [...fStage.children].forEach((b,i)=>{let x,y,left=false;if(i<k*q){x=x0+(i%q)*cell;y=Math.floor(i/q)*cell}else{const j=i-k*q;x=x0+j*cell;y=(k+.5)*cell;left=true}
+    b.style.width=b.style.height=(cell-g)+'px';b.style.transform=`translate(${x}px,${y}px)`;b.style.background=left?'':pc;b.classList.toggle('left',left)});
+  fStage.style.height=(rowsH*cell+4)+'px'}
+function boxF(){const s=plF.s,n=fN,found=fSteps.slice(0,s+1).filter(x=>x.ok),all=factors(n);
+  $('#fBox').innerHTML=found.length?found.map(x=>`<span class="pairchip" style="--pc:${PC[x.pi%6]}">${x.k===n/x.k?x.k:`${x.k} 和 ${n/x.k}`}</span>`).join(''):'<span class="empty">還沒找到因數</span>';
+  const have=new Set();found.forEach(x=>{have.add(x.k);have.add(n/x.k)});
+  const step=60,W=Math.max(all.length,2)*step,maxR=(all.length-1)*step/2,H=Math.max(maxR,24)+70,y0=H-30,X=i=>step/2+i*step+(Math.max(all.length,2)-all.length)*step/2;
+  let svg='';found.forEach(x=>{const a=x.k,b=n/x.k,ia=all.indexOf(a),ib=all.indexOf(b),c=PC[x.pi%6];
+    svg+=a===b?`<circle cx="${X(ia)}" cy="${y0-34}" r="9" style="fill:none;stroke:${c};stroke-width:4"/>`:`<path d="M${X(ia)} ${y0-24}A${(X(ib)-X(ia))/2} ${(X(ib)-X(ia))/2} 0 0 1 ${X(ib)} ${y0-24}" style="stroke:${c}"/>`});
+  all.forEach((f,i)=>{const x=found.find(p=>p.k===f||n/p.k===f);svg+=`<g style="opacity:${have.has(f)?1:.18}"><circle class="dot" cx="${X(i)}" cy="${y0}" r="22" style="stroke:${x?PC[x.pi%6]:'var(--line)'}"/><text x="${X(i)}" y="${y0+1}">${have.has(f)?f:'?'}</text></g>`});
+  const rb=$('#rb');rb.setAttribute('viewBox',`0 0 ${W} ${H}`);rb.innerHTML=svg}
+const plF=makePlayer('pl-f',{count:()=>fSteps.length,speed:()=>1500,render(s){
+  layoutF();boxF();const n=fN,x=fSteps[s];
+  if(x.final){const all=factors(n);return `${n} 的因數找齊了：<span class="ok">${all.join('、')}</span>${n>1?`<br><small>${all.length===2?'只能排成一種長方形 → 質數':`共 ${all.length} 個`}</small>`:''}`}
+  const q=Math.floor(n/x.k),r=n%x.k;
+  if(x.ok)return `排成 <b>${x.k}</b> 排，每排 <b>${q}</b> 個，<span class="ok">剛好排滿！</span><br>${x.k} × ${q} = ${n}`;
+  return `排成 <b>${x.k}</b> 排，每排 ${q} 個，<span class="no">還多 ${r} 個</span><br>${x.k} 不是 ${n} 的因數`}});
+const fRO=new ResizeObserver(()=>layoutF());fRO.observe(fStage);
+buildF();
+
+/* 2 倍數跳格子 */
+let mA=st.get('mA',3),mB=st.get('mB',4),mSteps=[];
+const nums=[2,3,4,5,6,7,8,9,10,12,15];
+$('#mA').innerHTML=nums.map(n=>`<button class="chip" data-n="${n}">${n} 格</button>`).join('');
+$('#mB').innerHTML=`<button class="chip" data-n="0">不要</button>`+nums.map(n=>`<button class="chip" data-n="${n}">${n} 格</button>`).join('');
+$('#mGrid').innerHTML=Array.from({length:100},(_,i)=>`<div class="cell">${i+1}</div>`).join('');
+$('#mA').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;mA=+b.dataset.n;if(mA===mB)mB=0;st.set('mA',mA);st.set('mB',mB);buildM()});
+$('#mB').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;mB=+b.dataset.n;if(mB===mA)mB=0;st.set('mB',mB);buildM()});
+function buildM(){
+  $$('#mA .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.n===mA)));
+  $$('#mB .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.n===mB)));
+  mSteps=[{t:'start'}];for(let v=mA;v<=100;v+=mA)mSteps.push({f:'a',v});
+  if(mB){for(let v=mB;v<=100;v+=mB)mSteps.push({f:'b',v});mSteps.push({t:'common'},{t:'lcm'})}else mSteps.push({t:'end'});
+  $('#mKey').innerHTML=`<span><i style="background:var(--blueS);border-color:var(--blue)"></i>${mA} 的倍數</span>`+(mB?`<span><i style="background:var(--terraS);border-color:var(--terra)"></i>${mB} 的倍數</span><span><i style="background:linear-gradient(135deg,var(--blueS) 50%,var(--terraS) 50%);border-color:var(--mustard)"></i>公倍數</span>`:'');
+  plM.stop();plM.go(0)}
+function placeFrog(fr,v,dx,dy){if(!v){fr.classList.remove('on');return}const c=$('#mGrid').children[v-1],w=c.offsetWidth*.8;
+  fr.style.width=w+'px';fr.style.height=w*.9+'px';const nt=`translate(${c.offsetLeft+c.offsetWidth*dx}px,${c.offsetTop+c.offsetHeight*dy}px)`;
+  if(fr.style.transform!==nt){fr.style.transform=nt;fr.classList.remove('hop');void fr.offsetWidth;fr.classList.add('hop')}fr.classList.add('on')}
+function paintM(){const s=plM.s,cur=mSteps[s],L=mB?lcm(mA,mB):0;let lastA=0,lastB=0;const A=new Set(),B=new Set();
+  mSteps.slice(0,s+1).forEach(x=>{if(x.f==='a'){A.add(x.v);lastA=x.v}if(x.f==='b'){B.add(x.v);lastB=x.v}});
+  const cells=$('#mGrid').children,focus=cur.t==='common'||cur.t==='lcm';
+  for(let n=1;n<=100;n++){const c=cells[n-1],a=A.has(n),b=B.has(n);c.className='cell'+(a&&b?' both':a?' ma':b?' mb':'')+(cur.t==='lcm'&&n===L?' lcm':'')}
+  $('#mGrid').classList.toggle('focus',focus);
+  placeFrog($('#frogA'),focus?0:lastA,-.15,-.45);placeFrog($('#frogB'),focus?0:lastB,.4,.5)}
+const plM=makePlayer('pl-m',{count:()=>mSteps.length,speed:s=>mSteps[s+1]&&mSteps[s+1].t?1600:clamp(7000/mSteps.length,140,520),render(s){
+  paintM();const x=mSteps[s],L=mB?lcm(mA,mB):0;
+  if(x.t==='start')return mB?`藍青蛙每次跳 <b>${mA}</b> 格，橘青蛙每次跳 <b>${mB}</b> 格。<br>按「下一步」開始跳！`:`藍青蛙每次跳 <b>${mA}</b> 格。按「下一步」開始跳！`;
+  if(x.f)return `${x.f==='a'?'藍':'橘'}青蛙跳到 <b>${x.v}</b><br>${x.f==='a'?mA:mB} × ${x.v/(x.f==='a'?mA:mB)} = ${x.v}`;
+  if(x.t==='end')return `踩到的格子都是 <b>${mA}</b> 的倍數<br>一直跳下去，倍數有<span class="ok">無限多個</span>`;
+  const com=[];for(let v=L;v<=100;v+=L)com.push(v);
+  if(x.t==='common')return com.length?`兩隻青蛙都踩到：<span class="hi">${com.join('、')}</span><br>這些是 ${mA} 和 ${mB} 的<span class="ok">公倍數</span>`:`100 以內，兩隻青蛙沒有踩到同一格`;
+  return `最小的公倍數是 <span class="hi">${L}</span> → <span class="ok">最小公倍數</span><br><small>${L>100?'超過 100，百數表放不下。':`公倍數都是 ${L} 的倍數，有無限多個。`}</small>`}});
+const mRO=new ResizeObserver(()=>paintM());mRO.observe($('#hwrap'));
+buildM();
+
+/* 倍數判別 */
+const PL=['個位','十位','百位','千位','萬位'],ds=n=>String(n).split('').reduce((s,d)=>s+ +d,0);
+let rN=clamp(+st.get('rN',2130)||2130,1,99999);
+function setR(n){rN=clamp(Math.round(n)||1,1,99999);st.set('rN',rN);$('#rIn').value=rN;plR.stop();plR.go(0)}
+$('#rMinus').addEventListener('click',()=>setR(rN-1));
+$('#rPlus').addEventListener('click',()=>setR(rN+1));
+$('#rIn').addEventListener('change',e=>setR(+e.target.value));
+$('#rRand').addEventListener('click',()=>setR(ri(100,9999)));
+$('#rIn').value=rN;
+const R_STEPS=['see','one','2','5','10','add','group'];
+const plR=makePlayer('pl-r',{count:()=>R_STEPS.length,speed:()=>2200,render(s){
+  const t=R_STEPS[s],d=String(rN).split(''),o=rN%10,S=ds(rN),len=d.length;
+  const res={2:[0,2,4,6,8].includes(o),5:o===0||o===5,10:o===0,3:S%3===0},shown={2:s>=2,5:s>=3,10:s>=4,3:s>=6};
+  $('#rBadges').innerHTML=[2,5,10,3].map(k=>`<div class="badge4 ${shown[k]?(res[k]?'yes':'no'):''}"><b>${shown[k]?(res[k]?'是':'不是'):'？'}</b>${k} 的倍數</div>`).join('');
+  let html;
+  if(s<5){const hl=s>=1;html=`<div class="digits">${d.map((x,i)=>`<div class="dg ${hl?(i===len-1?'hl':'dim'):''}">${x}<small>${PL[len-1-i]}</small></div>`).join('')}</div>`;
+    if(s>=2){const set=t==='2'?[0,2,4,6,8]:t==='5'?[0,5]:[0];html+=`<div class="okset">${set.map(v=>`<span class="${v===o?'on':''}">${v}</span>`).join('')}</div>`}}
+  else{html=`<div class="digits s">${d.map((x,i)=>`<div class="dg sum">${x}<small>${PL[len-1-i]}</small></div>${i<len-1?'<span class="plus">+</span>':''}`).join('')}<span class="plus">=</span><span class="eqsum">${S}</span></div>`;
+    if(t==='group'){let g='';for(let i=0;i<Math.floor(S/3);i++)g+=`<span style="--d:${i}"><i></i><i></i><i></i></span>`;if(S%3)g+=`<span class="left" style="--d:${Math.floor(S/3)}">${'<i></i>'.repeat(S%3)}</span>`;html+=`<div class="sumdots">${g}</div>`}}
+  $('#rStage').innerHTML=html;
+  if(t==='see')return `要判斷的數是 <b>${rN}</b>`;
+  if(t==='one')return `2、5、10 的倍數，<span class="hi">只要看個位</span>`;
+  if(t==='2')return `個位是 <b>${o}</b>，${res[2]?'<span class="ok">在</span>':'<span class="no">不在</span>'} 0、2、4、6、8 裡<br>→ ${res[2]?'是':'不是'} 2 的倍數`;
+  if(t==='5')return `個位是 <b>${o}</b>，${res[5]?'<span class="ok">是</span>':'<span class="no">不是</span>'} 0 或 5<br>→ ${res[5]?'是':'不是'} 5 的倍數`;
+  if(t==='10')return `個位是 <b>${o}</b>，${res[10]?'<span class="ok">是</span>':'<span class="no">不是</span>'} 0<br>→ ${res[10]?'是':'不是'} 10 的倍數`;
+  if(t==='add')return `3 的倍數，要把<span class="hi">每一位加起來</span>：${d.join(' + ')} = <b>${S}</b>`;
+  return `${S} 個點，每 3 個圈一組，${S%3?`<span class="no">多出 ${S%3} 個</span>`:'<span class="ok">剛好圈完</span>'}<br>→ ${rN} ${res[3]?'是':'不是'} 3 的倍數`}});
+plR.go(0);
+
+/* 最大公因數 */
+let gA=st.get('gA',12),gB=st.get('gB',18),gM=st.get('gM','bag'),gSteps=[];
+if(!['bag','tile','list'].includes(gM))gM='bag';
+const gPre=[[12,18],[8,12],[16,24],[15,20],[9,10],[24,36]];
+$('#gPre').innerHTML=gPre.map(([a,b])=>`<button class="chip" data-a="${a}" data-b="${b}">${a} 和 ${b}</button>`).join('');
+$('#gPre').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;gA=+b.dataset.a;gB=+b.dataset.b;saveG()});
+$$('#v-gcd .stepper button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.g==='a')gA=clamp(gA+ +b.dataset.d,1,100);else gB=clamp(gB+ +b.dataset.d,1,100);saveG()}));
+$('#gA').addEventListener('change',e=>{gA=clamp(Math.round(+e.target.value)||1,1,100);saveG()});
+$('#gB').addEventListener('change',e=>{gB=clamp(Math.round(+e.target.value)||1,1,100);saveG()});
+$('#gMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;gM=b.dataset.m;st.set('gM',gM);buildG()});
+function saveG(){st.set('gA',gA);st.set('gB',gB);buildG()}
+function buildG(){$('#gA').value=gA;$('#gB').value=gB;
+  $$('#gPre .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.a===gA&&+c.dataset.b===gB)));
+  $$('#gMode button').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.m===gM)));
+  if(gM==='list')gSteps=['start','a','b','mark','star'];
+  else gSteps=['start',...factors(Math.min(gA,gB)),'end'];
+  plG.stop();plG.go(0)}
+function gotG(s){const a=gA,b=gB,G=gcd(a,b);let got=[];
+  if(gM==='list'){if(s>=3)got=factors(G)}else got=gSteps.slice(1,s+1).filter(k=>typeof k==='number'&&a%k===0&&b%k===0);
+  const end=gSteps[s]==='end'||gSteps[s]==='star';
+  $('#gGot').innerHTML=got.length?`<span class="lb">公因數</span>`+got.map(k=>`<span class="c ${end&&k===G?'max':''}">${k}</span>`).join(''):''}
+const dots=(n,cls)=>`<i class="${cls}"></i>`.repeat(n);
+function gBag(s){const a=gA,b=gB,t=gSteps[s],G=gcd(a,b),k=t==='end'?G:t;
+  const it=Math.max(.5,Math.min(.95,6/Math.sqrt(Math.max(a,b))))+'rem';
+  const leg=`<div class="legend2"><span><i class="can" style="display:inline-block"></i>糖果 ${a} 顆</span><span><i class="coo" style="display:inline-block"></i>餅乾 ${b} 片</span></div>`;
+  if(t==='start'){$('#gStage').innerHTML=leg+`<div class="pile" style="--it:${it}">${dots(a,'can')}</div><div class="pile" style="--it:${it}">${dots(b,'coo')}</div>`;
+    return `把 <b>${a}</b> 顆糖果和 <b>${b}</b> 片餅乾裝成好幾袋<br>每袋要一樣，而且<span class="ok">全部剛好分完</span>`}
+  const ok=a%k===0&&b%k===0,qa=Math.floor(a/k),qb=Math.floor(b/k),ra=a%k,rb=b%k;
+  const bw=k>8?'4.2rem':k>4?'5.2rem':'7rem';
+  let h=leg+`<div class="bags" style="--bw:${bw};--it:${it}">`+Array.from({length:k},(_,i)=>`<div class="bag ${ok?'':'bad'}" style="--d:${i}">${dots(qa,'can')}${dots(qb,'coo')}</div>`).join('')+'</div>';
+  if(ra||rb)h+=`<div class="leftbox" style="--it:${it}"><b>分不完</b>${dots(ra,'can')}${dots(rb,'coo')}</div>`;
+  $('#gStage').innerHTML=h;
+  if(t==='end')return `最多可以裝 <span class="hi">${G}</span> 袋！<br>${G} 是 ${a} 和 ${b} 的<span class="ok">最大公因數</span>`;
+  if(ok)return `裝 <b>${k}</b> 袋：每袋 ${qa} 顆糖、${qb} 片餅乾，<span class="ok">剛好分完</span><br>${k} 是公因數`;
+  return `裝 <b>${k}</b> 袋：<span class="no">${ra?`糖果多 ${ra} 顆`:''}${ra&&rb?'、':''}${rb?`餅乾多 ${rb} 片`:''}</span><br>不行！`}
+function gTile(s){const a=gA,b=gB,t=gSteps[s],G=gcd(a,b);
+  if(t==='start'){$('#gStage').innerHTML=tileSVG(a,b,0);return `用一樣大的正方形磁磚，鋪滿 <b>${a}</b> × <b>${b}</b> 的地板<br>不能切、不能剩`}
+  const k=t==='end'?G:t,ok=a%k===0&&b%k===0;$('#gStage').innerHTML=tileSVG(a,b,k);
+  if(t==='end')return `能鋪滿的最大磁磚，邊長是 <span class="hi">${G}</span><br>${G} 是 ${a} 和 ${b} 的<span class="ok">最大公因數</span>`;
+  if(ok)return `邊長 <b>${k}</b> 的磁磚：橫 ${a/k} 塊、直 ${b/k} 塊，<span class="ok">剛好鋪滿</span>`;
+  return `邊長 <b>${k}</b> 的磁磚：<span class="no">鋪不滿</span>（虛線是剩下的地方）`}
+function tileSVG(a,b,k){const sw=Math.max(a,b)/120;let s='';
+  if(k){const fw=Math.floor(a/k)*k,fh=Math.floor(b/k)*k;
+    s+=`<defs><pattern id="tp" width="${k}" height="${k}" patternUnits="userSpaceOnUse"><rect x="${sw/2}" y="${sw/2}" width="${k-sw}" height="${k-sw}" rx="${k*.12}" fill="var(--sageS)" stroke="var(--sage)" stroke-width="${sw}"/></pattern></defs><rect width="${fw}" height="${fh}" fill="url(#tp)"/>`;
+    if(fw<a)s+=`<rect x="${fw}" y="0" width="${a-fw}" height="${b}" fill="var(--terraS)" stroke="var(--terra)" stroke-width="${sw}" stroke-dasharray="${sw*3}"/>`;
+    if(fh<b)s+=`<rect x="0" y="${fh}" width="${fw}" height="${b-fh}" fill="var(--terraS)" stroke="var(--terra)" stroke-width="${sw}" stroke-dasharray="${sw*3}"/>`}
+  else s+=`<rect width="${a}" height="${b}" fill="var(--paper)"/>`;
+  s+=`<rect width="${a}" height="${b}" fill="none" stroke="var(--ink)" stroke-width="${sw*1.5}"/>`;
+  return `<svg class="tile" viewBox="${-sw} ${-sw} ${a+sw*2} ${b+sw*2}" aria-label="${a} 乘 ${b} 的長方形">${s}</svg><div class="legend2"><span>長 ${a}</span><span>寬 ${b}</span></div>`}
+function listTable(a,b,valsA,valsB,s,marks,star,starTxt){
+  const all=[...new Set([...valsA,...valsB])].sort((x,y)=>x-y);
+  let h=`<div class="h" style="color:var(--blue)">${a} 的${starTxt==='最大公因數'?'因數':'倍數'}</div><div class="h" style="color:var(--terra)">${b} 的${starTxt==='最大公因數'?'因數':'倍數'}</div>`;
+  let ia=0,ib=0;
+  all.forEach(v=>{const inA=valsA.includes(v),inB=valsB.includes(v),m=s>=3&&inA&&inB,stc=s>=4&&v===star,dim=s>=3&&!m;
+    const cell=(on,cls,d)=>on?`<div class="c ${cls} ${m?'mk':''} ${stc?'star':''} ${dim?'dim':''}" style="--d:${d}" ${stc&&cls==='a'?`data-t="${starTxt}"`:''}>${v}</div>`:'<div class="c"></div>';
+    h+=cell(inA&&s>=1,'a',inA?ia++:0)+cell(inB&&s>=2,'b',inB?ib++:0)});
+  return `<div class="ltwrap"><div class="lt">${h}</div></div>`}
+function ltScroll(id){requestAnimationFrame(()=>{const w=$(id+' .ltwrap');if(!w)return;const t=w.querySelector('.star')||[...w.querySelectorAll('.mk')].pop()||[...w.querySelectorAll('.c.a,.c.b')].pop();if(t)w.scrollLeft+=t.getBoundingClientRect().left-w.getBoundingClientRect().left-w.clientWidth/2})}
+function gList(s){const a=gA,b=gB,G=gcd(a,b),fa=factors(a),fb=factors(b),com=fa.filter(v=>b%v===0);
+  $('#gStage').innerHTML=listTable(a,b,fa,fb,s,com,G,'最大公因數');ltScroll('#gStage');
+  return [`把 <b>${a}</b> 和 <b>${b}</b> 的因數，從小到大列出來`,`${a} 的因數：${fa.join('、')}`,`${b} 的因數：${fb.join('、')}`,`兩排都有的圈起來：<span class="hi">${com.join('、')}</span> → 公因數`,`圈起來的數中最大的是 <span class="hi">${G}</span> → <span class="ok">最大公因數</span>`][s]}
+const plG=makePlayer('pl-g',{count:()=>gSteps.length,speed:()=>2000,render(s){gotG(s);return gM==='bag'?gBag(s):gM==='tile'?gTile(s):gList(s)}});
+buildG();
+
+/* 最小公倍數 */
+let lA=clamp(+st.get('lA',4)||4,2,15),lB=clamp(+st.get('lB',6)||6,2,15),lM=st.get('lM','bus'),lSteps=[];
+if(!['bus','tower','list'].includes(lM))lM='bus';
+const lPre=[[4,6],[2,3],[3,5],[6,8],[4,10],[6,9]];
+$('#lPre').innerHTML=lPre.map(([a,b])=>`<button class="chip" data-a="${a}" data-b="${b}">${a} 和 ${b}</button>`).join('');
+$('#lPre').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;lA=+b.dataset.a;lB=+b.dataset.b;saveL()});
+$$('#v-lcm .stepper button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.l==='a')lA=clamp(lA+ +b.dataset.d,2,15);else lB=clamp(lB+ +b.dataset.d,2,15);saveL()}));
+$('#lA').addEventListener('change',e=>{lA=clamp(Math.round(+e.target.value)||2,2,15);saveL()});
+$('#lB').addEventListener('change',e=>{lB=clamp(Math.round(+e.target.value)||2,2,15);saveL()});
+$('#lMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;lM=b.dataset.m;st.set('lM',lM);buildL()});
+function saveL(){st.set('lA',lA);st.set('lB',lB);buildL()}
+function buildL(){$('#lA').value=lA;$('#lB').value=lB;const L=lcm(lA,lB);
+  $$('#lPre .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.a===lA&&+c.dataset.b===lB)));
+  $$('#lMode button').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.m===lM)));
+  if(lM==='list')lSteps=[0,1,2,3,4];
+  else if(lM==='bus'){const t=new Set([0]);for(let v=lA;v<=L;v+=lA)t.add(v);for(let v=lB;v<=L;v+=lB)t.add(v);lSteps=[...t].sort((x,y)=>x-y)}
+  else{lSteps=[[1,1]];let ca=1,cb=1;while(ca*lA!==cb*lB){if(ca*lA<cb*lB)ca++;else cb++;lSteps.push([ca,cb])}}
+  plL.stop();plL.go(0)}
+const busIcon=(x,y,w,col,hl)=>`<g transform="translate(${x-w/2},${y-w*.55})">${hl?`<rect x="-5" y="-5" width="${w+10}" height="${w*.8+10}" rx="${w*.25}" fill="none" stroke="var(--mustard)" stroke-width="3"/>`:''}<rect width="${w}" height="${w*.62}" rx="${w*.16}" fill="${col}"/><rect x="${w*.12}" y="${w*.12}" width="${w*.3}" height="${w*.2}" rx="2" fill="#fff" opacity=".85"/><rect x="${w*.52}" y="${w*.12}" width="${w*.3}" height="${w*.2}" rx="2" fill="#fff" opacity=".85"/><circle cx="${w*.25}" cy="${w*.66}" r="${w*.11}" fill="#3b3631"/><circle cx="${w*.75}" cy="${w*.66}" r="${w*.11}" fill="#3b3631"/></g>`;
+function lBus(s){const a=lA,b=lB,L=lcm(a,b),t=lSteps[s];
+  $('#lStage').innerHTML=`<div class="fig bus"><svg id="busSvg" aria-label="公車發車時間軸"></svg></div>`;
+  const sv=$('#busSvg'),W=sv.clientWidth||340,H=260,pad=34,R=L+Math.max(2,Math.round(L*.08)),x=v=>pad+(W-pad*2)*v/R,u=(W-pad*2)/R;
+  const ya=70,yb=150,ax=210,bw=Math.max(12,Math.min(30,u*Math.min(a,b)*.85));
+  let g=`<text x="4" y="${ya+5}" font-size="14" style="fill:var(--blue)">甲</text><text x="4" y="${yb+5}" font-size="14" style="fill:var(--terra)">乙</text>`;
+  g+=`<line x1="${pad}" y1="${ya}" x2="${W-6}" y2="${ya}" stroke="var(--blueS)" stroke-width="6" stroke-linecap="round"/><line x1="${pad}" y1="${yb}" x2="${W-6}" y2="${yb}" stroke="var(--terraS)" stroke-width="6" stroke-linecap="round"/>`;
+  g+=`<line x1="${pad}" y1="${ax}" x2="${W-6}" y2="${ax}" stroke="var(--mute)" stroke-width="2"/>`;
+  const lab=u>=14?1:u>=7?2:u>=3.5?5:10;
+  for(let v=0;v<=R;v++){g+=`<line x1="${x(v)}" y1="${ax-4}" x2="${x(v)}" y2="${ax+4}" stroke="var(--line)" stroke-width="1.5"/>`;if(v%lab===0||v===t)g+=`<text x="${x(v)}" y="${ax+22}" text-anchor="middle" font-size="${v===t?16:12}" style="fill:${v===t?'var(--ink)':'var(--mute)'}">${v}</text>`}
+  g+=`<line x1="${x(t)}" y1="30" x2="${x(t)}" y2="${ax}" stroke="var(--mustard)" stroke-width="2.5" stroke-dasharray="5 5"/><text x="${x(t)}" y="22" text-anchor="middle" font-size="15" style="fill:var(--mustard);stroke:var(--paper);stroke-width:4px;paint-order:stroke">第 ${t} 分</text>`;
+  for(let v=0;v<=t;v+=a)g+=busIcon(x(v),ya,bw,'var(--blue)',v===t&&t%b===0&&(t===0||t===L));
+  for(let v=0;v<=t;v+=b)g+=busIcon(x(v),yb,bw,'var(--terra)',v===t&&t%a===0&&(t===0||t===L));
+  g+=`<text x="${W-6}" y="252" text-anchor="end" font-size="12" style="fill:var(--mute)">（分鐘）</text>`;
+  sv.innerHTML=g;
+  if(t===0)return `早上 7:00，甲車和乙車<span class="hi">同時發車</span><br>甲車每 <b>${a}</b> 分鐘一班，乙車每 <b>${b}</b> 分鐘一班`;
+  const da=t%a===0,db=t%b===0;
+  if(da&&db)return `第 <span class="hi">${t}</span> 分鐘：兩班車<span class="ok">又同時發車了！</span><br>${t} 是 ${a} 和 ${b} 的<span class="ok">最小公倍數</span>`;
+  return `第 <b>${t}</b> 分鐘：${da?'<span style="color:var(--blue)">甲車</span>':'<span style="color:var(--terra)">乙車</span>'}發車（${da?`${a} × ${t/a}`:`${b} × ${t/b}`} = ${t}）`}
+function lTower(s){const a=lA,b=lB,L=lcm(a,b),[ca,cb]=lSteps[s],ha=ca*a,hb=cb*b,eq=ha===hb;
+  const u=Math.max(2,Math.min(22,300/L)),H=Math.max(ha,hb)*u;
+  const col=(i,c1,c2)=>i%2?c1:c2;
+  const blocks=(n,h,c1,c2,lbl)=>Array.from({length:n},(_,i)=>`<div class="bk" style="height:${h*u-2}px;background:${col(i,c1,c2)};${i<n-1?'animation:none':''}">${h*u>=18?lbl:''}</div>`).join('');
+  const rulerStep=L<=24?2:L<=60?5:10;let rl='';for(let v=0;v<=Math.max(ha,hb);v+=rulerStep)rl+=`<span style="bottom:${v*u}px">${v}</span>`;
+  $('#lStage').innerHTML=`<div class="towers" style="min-height:${L*u+60}px"><div class="ruler" style="height:${H}px">${rl}</div>${eq?`<div class="eqline" style="bottom:${ha*u+2*Math.max(ca,cb)}px"></div>`:''}
+    <div class="tw"><span class="nm">甲積木<br>每塊 ${a} 公分</span>${blocks(ca,a,'var(--blue)','#5a7c97',a)}<span class="ht" style="bottom:${ha*u+2*ca+6}px;top:auto;color:var(--blue)">${ha}</span></div>
+    <div class="tw"><span class="nm">乙積木<br>每塊 ${b} 公分</span>${blocks(cb,b,'var(--terra)','#b06e50',b)}<span class="ht" style="bottom:${hb*u+2*cb+6}px;top:auto;color:var(--terra)">${hb}</span></div></div>`;
+  if(s===0)return `甲積木每塊 <b>${a}</b> 公分，乙積木每塊 <b>${b}</b> 公分<br>各疊一座塔，什麼時候會<span class="ok">一樣高</span>？`;
+  if(eq)return `兩座塔一樣高了：<span class="hi">${ha}</span> 公分！<br>${ha} 是 ${a} 和 ${b} 的<span class="ok">最小公倍數</span>`;
+  return `甲塔 <b>${ha}</b> 公分、乙塔 <b>${hb}</b> 公分<br>${ha<hb?'甲':'乙'}塔比較矮 → 再疊一塊`}
+function lList(s){const a=lA,b=lB,L=lcm(a,b),top=L*2<=Math.max(a,b)*14?L*2:L,ma=[],mb=[];for(let v=a;v<=top;v+=a)ma.push(v);for(let v=b;v<=top;v+=b)mb.push(v);
+  $('#lStage').innerHTML=listTable(a,b,ma,mb,s,null,L,'最小公倍數');ltScroll('#lStage');
+  const com=ma.filter(v=>v%b===0);
+  return [`把 <b>${a}</b> 和 <b>${b}</b> 的倍數，從小到大列出來`,`${a} 的倍數：${ma.join('、')}……`,`${b} 的倍數：${mb.join('、')}……`,`兩排都有的圈起來：<span class="hi">${com.join('、')}</span>…… → 公倍數`,`圈起來的數中最小的是 <span class="hi">${L}</span> → <span class="ok">最小公倍數</span><br><small>公倍數一直列下去還有很多，所以只找「最小」的</small>`][s]}
+const plL=makePlayer('pl-l',{count:()=>lSteps.length,speed:()=>lM==='list'?2000:1300,render(s){return lM==='bus'?lBus(s):lM==='tower'?lTower(s):lList(s)}});
+const lRO=new ResizeObserver(()=>{if(lM==='bus'&&lSteps.length)lBus(plL.s)});lRO.observe($('#lStage'));
+buildL();
+
+/* 4 質數篩子 */
+let pR=st.get('pR',20)===100?100:20,P,MSG,pStep=0,pPick=0;
+function setupP(){P=pR===20?[2,3]:[2,3,5,7];const cnt=pR===20?8:25;
+  MSG=[`1～${pR} 裡，哪些是質數？用篩子篩篩看！`,'1 只有 1 個因數 → <b>不是質數也不是合數</b>',
+    ...P.map(p=>`圈起 <span class="ok">${p}</span>（質數），劃掉 ${p} 的其他倍數（合數）`),
+    `剩下的都是<span class="ok">質數</span>！1～${pR} 共有 <span class="hi">${cnt}</span> 個`];
+  $$('#pRange .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.r===pR)));}
+function cellState(n){const last=MSG.length-1;
+  if(pStep>=1&&n===1)return['one'];
+  for(let j=0;j<Math.min(pStep-1,P.length);j++){const p=P[j];if(n===p)return[j===pStep-2&&pStep<last?'cur':'prime'];if(n%p===0)return['comp',PC[j]]}
+  if(pStep>=last&&n>1)return['prime'];return['']}
+function renderP(){let h='';for(let n=1;n<=pR;n++){const[s,c]=cellState(n);h+=`<button class="cell ${s} ${n===pPick?'pick':''}" data-n="${n}" ${c?`style="--pcol:${c}"`:''} aria-label="${n}">${n}</button>`}$('#pGrid').innerHTML=h}
+setupP();
+const plP=makePlayer('pl-p',{count:()=>MSG.length,speed:()=>1800,render(s){pStep=s;renderP();return MSG[s]}});
+$('#pRange').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;pR=+b.dataset.r;st.set('pR',pR);if(pPick>pR)pPick=0;setupP();plP.stop();plP.go(0)});
+$('#pGrid').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;pPick=n;const fs=factors(n),pr=fs.filter(a=>a*a<=n).map(a=>[a,n/a]);
+  const mini=pr.map(([a,b2],i)=>{const c=Math.max(4,Math.min(16,150/b2));let r='';for(let y=0;y<a;y++)for(let x=0;x<b2;x++)r+=`<rect x="${x*c}" y="${y*c}" width="${c-1.5}" height="${c-1.5}" rx="1.5"/>`;return `<figure><svg width="${b2*c}" height="${a*c}" viewBox="0 0 ${b2*c} ${a*c}"><g style="fill:${PC[i%6]}">${r}</g></svg><figcaption>${a} × ${b2}</figcaption></figure>`}).join('');
+  const kind=n===1?'不是質數也不是合數':pr.length===1?'<b style="color:var(--sage)">質數</b>':'<b style="color:var(--terra)">合數</b>';
+  $('#pInfo').innerHTML=`<div class="hn" style="font-size:1.4rem"><b style="font-weight:400">${n}</b> 可以排成 ${pr.length} 種長方形 → ${kind}</div><div class="minis">${mini}</div>`;renderP()});
+plP.go(0);
+
+/* 5 練習闖關 */
+const TYPES=[['factor','找因數'],['multiple','判斷倍數'],['gcd','最大公因數'],['lcm','最小公倍數'],['rule','倍數判別'],['life','生活應用'],['prime','質數判斷（六上）']];
+let qLv=st.get('qLv',0)===1?1:0;
+let qOn=st.get('qOn2',['factor','multiple','gcd','lcm','rule','life']).filter(t=>TYPES.some(x=>x[0]===t));if(!qOn.length)qOn=['factor'];
+let qMode=st.get('qMode',0),teams=st.get('teams',[]),turn=0,solo={c:0,t:0,s:0},cur=null,answered=false;
+$('#qTypes').innerHTML=TYPES.map(([k,v])=>`<button class="chip" data-k="${k}">${v}</button>`).join('');
+$('#qMode').innerHTML=[0,2,3,4,5,6].map(n=>`<button class="chip" data-m="${n}">${n?n+' 組比賽':'個人練習'}</button>`).join('');
+$('#qLv').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;qLv=+b.dataset.lv;st.set('qLv',qLv);syncSet();newQ()});
+function syncSet(){$$('#qLv .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.lv===qLv)));$$('#qTypes .chip').forEach(c=>c.setAttribute('aria-pressed',String(qOn.includes(c.dataset.k))));$$('#qMode .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.m===qMode)))}
+$('#qTypes').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(qOn.includes(k)){if(qOn.length>1)qOn=qOn.filter(x=>x!==k)}else qOn.push(k);st.set('qOn2',qOn);syncSet();newQ()});
+$('#qMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;qMode=+b.dataset.m;st.set('qMode',qMode);fitTeams();turn=0;syncSet();renderBoard();renderStat()});
+function fitTeams(){while(teams.length<qMode)teams.push({name:`第 ${teams.length+1} 組`,s:0});st.set('teams',teams)}
+function renderBoard(){
+  const b=$('#board');if(!qMode){b.innerHTML='';b.hidden=true;return}b.hidden=false;
+  b.innerHTML=teams.slice(0,qMode).map((t,i)=>`<div class="team ${i===turn?'turn':''}" style="--tc:${PC[i]}"><div class="tt">${i===turn?'輪到這一組':''}</div><input value="" data-i="${i}" aria-label="組名"><div class="sc">${t.s}</div><div class="pm"><button data-i="${i}" data-d="-1" aria-label="減 1 分">−</button><button data-i="${i}" data-d="1" aria-label="加 1 分">＋</button></div></div>`).join('');
+  $$('#board input').forEach(inp=>{inp.value=teams[+inp.dataset.i].name});
+}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const t=teams[+b.dataset.i];t.s=Math.max(0,t.s+ +b.dataset.d);st.set('teams',teams);renderBoard()});
+$('#board').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;teams[+i].name=e.target.value.slice(0,12);st.set('teams',teams)});
+$('#board').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT'){const i=+e.target.dataset.i;if(i!==turn){turn=i;const ins=$$('#board input');ins.forEach((x,k)=>{x.closest('.team').classList.toggle('turn',k===turn);x.closest('.team').querySelector('.tt').textContent=k===turn?'輪到這一組':''})}}});
+
+function pick4(correct,pool){const s=new Set([correct]);for(const x of shuffle(pool.filter(x=>x!==correct&&x>0)))if(s.size<4)s.add(x);let k=2;while(s.size<4){if(!s.has(correct+k))s.add(correct+k);k++}return shuffle([...s])}
+const smallest=n=>factors(n)[1];
+const GEN={
+  factor(){let n;do n=qLv?ri(40,100):ri(12,40);while(factors(n).length<(qLv?6:4));const fs=factors(n),inner=fs.filter(x=>x>1&&x<n),c=inner[ri(0,inner.length-1)];
+    const non=[];for(let k=2;k<Math.min(n,30);k++)if(n%k)non.push(k);
+    return{viz:{u:'factors',n},type:'找因數',q:`下面哪一個是 <b>${n}</b> 的因數？`,opts:pick4(c,non).map(String),ans:String(c),ex:`${n} ÷ ${c} = ${n/c}，可以整除。${n} 的因數有：${fs.join('、')}。`}},
+  multiple(){const k=qLv?ri(6,15):ri(2,9),q=qLv?ri(5,12):ri(2,9),yes=Math.random()<.5,m=yes?k*q:k*q+ri(1,k-1),r=m%k;
+    return{viz:m<=100?{u:'multiples',a:k,b:0}:null,type:'判斷倍數',q:`<b>${m}</b> 是 <b>${k}</b> 的倍數嗎？`,opts:['是','不是'],ans:yes?'是':'不是',ex:r?`${m} ÷ ${k} = ${Math.floor(m/k)} 餘 ${r}，不能整除，所以不是。`:`${m} ÷ ${k} = ${m/k}，可以整除（${k} × ${m/k} = ${m}），所以是。`}},
+  gcd(){let a,b,g;const M=qLv?96:50;do{a=0;g=qLv?ri(4,12):ri(2,6);let x=ri(1,qLv?8:5),y=ri(1,qLv?8:5);if(x===y||gcd(x,y)!==1)continue;a=g*x;b=g*y}while(!a||a>M||b>M);
+    g=gcd(a,b);const pool=[...factors(a),...factors(b),g*2,a,b].filter(x=>x!==g);
+    return{viz:{u:'gcd',a,b,m:'list'},type:'最大公因數',q:`<b>${a}</b> 和 <b>${b}</b> 的最大公因數是多少？`,opts:pick4(g,pool).map(String),ans:String(g),ex:`${a} 和 ${b} 的公因數有 ${factors(a).filter(x=>b%x===0).join('、')}，最大的是 ${g}。`}},
+  lcm(){let a,b,L;const M=qLv?120:40;do{a=qLv?ri(4,12):ri(2,8);b=qLv?ri(4,15):ri(2,10);L=lcm(a,b)}while(a===b||L>M||L===Math.max(a,b)&&Math.random()<.6);
+    const pool=[a*b,L*2,Math.max(a,b),L+a,L-b,L+b,gcd(a,b)*2];
+    const ma=[];for(let k=a;k<=L;k+=a)ma.push(k);
+    return{viz:{u:'lcm',a,b,m:'list'},type:'最小公倍數',q:`<b>${a}</b> 和 <b>${b}</b> 的最小公倍數是多少？`,opts:pick4(L,pool).map(String),ans:String(L),ex:`${a} 的倍數：${ma.join('、')}…，第一個也是 ${b} 的倍數的是 ${L}。`}},
+  rule(){const k=[2,3,5,10][ri(0,3)],mk=()=>qLv?ri(100,9999):ri(20,999),isM=n=>n%k===0;let c;do c=mk();while(!isM(c));const d=[];while(d.length<3){const n=mk();if(!isM(n)&&!d.includes(n))d.push(n)}
+    const all=[c,...d];const ex=k===3?`看各位數字加起來：${all.map(n=>`${n} → ${String(n).split('').join('+')}=${ds(n)}`).join('；')}。只有 ${c} 的和是 3 的倍數。`:`${k===2?'2 的倍數，個位是 0、2、4、6、8':k===5?'5 的倍數，個位是 0 或 5':'10 的倍數，個位是 0'}。${c} 的個位是 ${c%10}。`;
+    return{viz:{u:'rules',n:c},type:'倍數判別',q:`下面哪一個是 <b>${k}</b> 的倍數？`,opts:shuffle(all).map(String),ans:String(c),ex}},
+  life(){const t=ri(0,3);let a,b,ans,q,ex,unit,pool;
+    if(t<2){let g;do{g=qLv?ri(3,12):ri(2,6);const x=ri(2,qLv?7:5),y=ri(2,qLv?7:5);a=0;if(x===y||gcd(x,y)!==1)continue;a=g*x;b=g*y}while(!a);
+      ans=gcd(a,b);const com=factors(a).filter(v=>b%v===0);unit=t===0?'位':'公分';
+      q=t===0?`老師有 ${a} 枝鉛筆和 ${b} 塊橡皮擦，要平分給小朋友，兩種都要剛好分完。最多可以分給幾位小朋友？`:`一張長 ${a} 公分、寬 ${b} 公分的長方形色紙，要剪成大小一樣的正方形，而且不能有剩。正方形的邊長最大是幾公分？`;
+      ex=`「平分、剛好分完、最多」→ 找<b>最大公因數</b>。${a} 和 ${b} 的公因數有 ${com.join('、')}，最大的是 ${ans}。`;pool=[...com,a,b,ans*2,a/ans,b/ans]}
+    else{do{a=qLv?ri(4,12):ri(2,8);b=qLv?ri(4,15):ri(2,10);ans=lcm(a,b)}while(a===b||ans>(qLv?90:40)||ans===Math.max(a,b)&&Math.random()<.6);
+      unit=t===2?'分鐘':'天';const ma=[];for(let k=a;k<=ans;k+=a)ma.push(k);
+      q=t===2?`甲公車每 ${a} 分鐘發一班，乙公車每 ${b} 分鐘發一班。早上 7 點兩班車同時發車，最少再過幾分鐘又會同時發車？`:`小明每 ${a} 天去一次圖書館，小華每 ${b} 天去一次。今天兩人在圖書館遇到，最少再過幾天又會一起去？`;
+      ex=`「同時、又一起、最少」→ 找<b>最小公倍數</b>。${a} 的倍數：${ma.join('、')}，第一個也是 ${b} 的倍數的是 ${ans}。`;pool=[a*b,a+b,ans*2,Math.max(a,b),gcd(a,b)]}
+    return{viz:t<2?{u:'gcd',a,b,m:t===0?'bag':'tile'}:{u:'lcm',a,b,m:t===2?'bus':'tower'},type:'生活應用',q,opts:pick4(ans,pool).map(v=>`${v} ${unit}`),ans:`${ans} ${unit}`,ex}},
+  prime(){const pr=[];for(let n=qLv?11:2;n<(qLv?100:20);n++)if(isPrime(n))pr.push(n);const c=pr[ri(0,pr.length-1)];
+    const tricky=qLv?[21,27,33,39,49,51,57,63,69,77,81,87,91,93,99,15,35,45,55,65,85,95]:[4,6,8,9,10,12,14,15,16,18];
+    const o=pick4(c,shuffle(tricky).slice(0,3));const comps=o.filter(x=>x!==c);
+    return{viz:{u:'primes',n:c},type:'質數判斷',q:`下面哪一個是<b>質數</b>？`,opts:o.map(String),ans:String(c),ex:`${c} 只有 1 和 ${c} 兩個因數。其他的：${comps.map(x=>`${x} = ${smallest(x)} × ${x/smallest(x)}`).join('；')}。`}}
+};
+const PID={factors:'pl-f',multiples:'pl-m',rules:'pl-r',gcd:'pl-g',lcm:'pl-l',primes:'pl-p'};
+function showViz(v){
+  if(v.u==='factors')setF(v.n);
+  else if(v.u==='multiples'){mA=v.a;mB=v.b||0;buildM()}
+  else if(v.u==='gcd'){gA=v.a;gB=v.b;gM=v.m||'list';buildG()}
+  else if(v.u==='lcm'){lA=clamp(v.a,2,15);lB=clamp(v.b,2,15);lM=v.m||'list';buildL()}
+  else if(v.u==='rules'){rN=v.n;$('#rIn').value=rN;plR.stop();plR.go(0)}
+  else if(v.u==='primes'){pR=v.n>20?100:20;setupP();plP.stop();plP.go(0)}
+  location.hash=v.u;$('#backQ').hidden=false;requestAnimationFrame(()=>{const c=$('#v-'+v.u+' .stagecard');if(c)c.scrollIntoView({block:'start'})});
+  setTimeout(()=>{const P=players[PID[v.u]];if(P&&P.t===null)P.play()},700)}
+$('#qFb').addEventListener('click',e=>{if(e.target.id==='qViz'&&cur&&cur.viz)showViz(cur.viz)});
+$('#backQ').addEventListener('click',()=>{Object.values(players).forEach(P=>P.stop());location.hash='quiz'});
+addEventListener('hashchange',()=>{if(location.hash==='#quiz')$('#backQ').hidden=true});
+const PRAISE=['答對了！','太厲害了！','完全正確！','好棒！'];
+function newQ(){const t=qOn[ri(0,qOn.length-1)];cur=GEN[t]();answered=false;
+  $('#qType').textContent=cur.type+(qMode?`・${teams[turn].name} 作答`:'');$('#qText').innerHTML=cur.q;$('#qText').classList.toggle('long',cur.q.length>40);
+  $('#qOpts').innerHTML=cur.opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join('');
+  $('#qFb').className='fb';$('#qFb').innerHTML='';$('#qNext').textContent='跳過這題'}
+$('#qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||answered)return;answered=true;const ok=b.dataset.o===cur.ans;
+  $$('#qOpts .opt').forEach(x=>{x.disabled=true;if(x.dataset.o===cur.ans)x.classList.add('ok')});if(!ok)b.classList.add('no');
+  const fb=$('#qFb');fb.className='fb '+(ok?'good':'bad');
+  fb.innerHTML=`<div class="msg">${ok?PRAISE[ri(0,PRAISE.length-1)]:'再想想看～'}</div><p style="margin:.4em 0 0">${ok?'':`正確答案是 <b>${cur.ans}</b>。`}${cur.ex}</p>${cur.viz?'<button class="btn" id="qViz" style="margin-top:10px">看圖解</button>':''}`;
+  if(qMode){if(ok){teams[turn].s++;st.set('teams',teams)}renderBoard()}else{solo.t++;if(ok){solo.c++;solo.s++}else solo.s=0}
+  renderStat();$('#qNext').textContent=qMode?'下一組・下一題':'下一題'});
+$('#qNext').addEventListener('click',()=>{if(qMode&&answered){turn=(turn+1)%qMode;renderBoard()}newQ();renderStat()});
+let resetArm=0;
+$('#qReset').addEventListener('click',()=>{const b=$('#qReset');if(!resetArm){resetArm=1;b.textContent='再按一次確認歸零';setTimeout(()=>{resetArm=0;b.textContent='分數歸零'},3000);return}
+  resetArm=0;b.textContent='分數歸零';teams.forEach(t=>t.s=0);st.set('teams',teams);solo={c:0,t:0,s:0};turn=0;renderBoard();renderStat();newQ()});
+function renderStat(){$('#qStat').innerHTML=qMode?`<span>目前輪到 <b>${(teams[turn]||{}).name||''}</b></span>`:`<span>答對 <b>${solo.c}</b> / ${solo.t} 題</span><span>連續答對 <b>${solo.s}</b> 題</span>`}
+fitTeams();syncSet();renderBoard();newQ();renderStat();
+}
+</script>
+</body>
+</html>

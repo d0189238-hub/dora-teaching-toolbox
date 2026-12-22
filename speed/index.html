@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>速率互動教室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 活潑但清楚的國小數學課，像體育課的田徑場
+   IDEA: 學校操場的紅土跑道與計時看板
+   PICTURE: 三條跑道的賽跑，拖動時間就看到每位選手跑多遠
+   COLOUR and TYPE: 跑道紅 #d9482b、草地綠 #2f8f4e 做底帶、白線、看板黃 #ffd23f；Noto Sans TC + Barlow Condensed 數字
+   LAYOUT: 標題 → 跑道（大）→ 計算機 → 換算 → 練習，各自一條滿版色帶 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121412);--ink:light-dark(#1b1d1b,#f1f1ec);--mute:light-dark(#5b605b,#a9ada7);
+--track:#c93e22;--grass:light-dark(#24753e,#1f5e34);--sign:#ffd23f;--card:light-dark(#f4f3ee,#1d211d);--line:light-dark(#dedcd3,#343a34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "LXGW WenKai TC","BiauKai","DFKai-SB","標楷體","Kaiti TC",serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 8px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:68ch}
+.num{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero{background:var(--grass);color:#fff}
+.hero p{color:#f2faf4}
+.formula{display:inline-flex;flex-wrap:wrap;gap:8px 14px;background:var(--sign);color:#1b1d1b;padding:10px 18px;border-radius:12px;font-weight:700;font-size:20px;margin-top:6px}
+/* track */
+.stadium{background:var(--track);border-radius:18px;padding:14px 14px 8px;margin-top:22px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);overflow:hidden}
+.lane{position:relative;height:64px;border-bottom:3px solid rgba(255,255,255,.85)}
+.lane:first-child{border-top:3px solid rgba(255,255,255,.85)}
+.finish{position:absolute;top:-3px;bottom:-3px;right:56px;width:10px;background:repeating-linear-gradient(#fff 0 8px,#1b1d1b 8px 16px);z-index:1}
+.runner{position:absolute;top:50%;left:0;width:44px;height:44px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:none;z-index:2}
+.ruler{display:flex;justify-content:space-between;color:#fff;font-size:13px;padding:4px 56px 0 0}
+.scoreboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
+.who{background:var(--card);color:var(--ink);border-radius:14px;padding:14px;border-left:8px solid var(--c)}
+.who b{font-size:18px}
+.who label{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:15px;color:var(--mute)}
+.who .big{font-size:30px;line-height:1}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.controls input[type=range]{flex:1 1 220px}
+.clock{background:#1b1d1b;color:var(--sign);padding:6px 14px;border-radius:10px;font-size:28px}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--track);outline-offset:2px}
+.hero :focus-visible,.stadium :focus-visible{outline-color:var(--sign)}
+select,input[type=number],input[type=text]{min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=number]{width:116px}
+input[type=range]{accent-color:var(--track);min-height:44px}
+.note{font-size:14px;color:var(--mute)}
+/* sections */
+.alt-band{background:var(--card)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.panel{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.tabs button[aria-pressed=true]{background:var(--track);border-color:var(--track);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.row>span:first-child{width:4.5em;font-weight:700}
+.answer{background:var(--sign);color:#1b1d1b;border-radius:16px;padding:18px}
+.answer .big{font-size:clamp(36px,6vw,56px);line-height:1}
+.steps{margin:10px 0 0;padding-left:1.3em}
+.steps li{margin:4px 0}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n{text-align:right}
+tr.hit td{background:color-mix(in srgb,var(--sign) 30%,transparent)}
+.map{display:grid;grid-template-columns:auto auto auto;gap:6px 10px;align-items:center;justify-content:start;font-weight:700;margin-top:12px}
+.map .arr{color:var(--track);font-size:14px}
+.q{font-size:20px;font-weight:700;margin:6px 0 12px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;display:none}
+.fb.ok{display:block;background:color-mix(in srgb,var(--grass) 22%,transparent)}
+.fb.no{display:block;background:color-mix(in srgb,var(--track) 20%,transparent)}
+.score{font-size:22px}
+.nw{display:inline-block;white-space:nowrap}
+[data-page][hidden]{display:none}
+.tabbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:2px solid var(--line)}
+.tabs-row{display:flex;gap:8px;padding:10px max(5vw,16px);max-width:1180px;margin:0 auto;overflow-x:auto}
+.tabs-row a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;white-space:nowrap}
+.tabs-row a[aria-current=page]{background:var(--track);border-color:var(--track);color:#fff}
+.tabs-row a.easy{border-style:dashed;margin-left:auto}
+.tabs-row a:focus-visible{outline:3px solid var(--track);outline-offset:2px}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.finish{right:36px}.ruler{padding-right:36px}.lane{height:54px}.runner{width:38px;height:38px;margin-top:-19px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="tabbar" aria-label="分頁"><div class="tabs-row"><a href="#race" data-go="race">百米賽跑</a><a href="#calc" data-go="calc">計算機</a><a href="#convert" data-go="convert">單位換算</a><a href="#practice" data-go="practice">練習</a><a class="easy" href="../speed-basics/">速率小教室（從基礎學）</a></div></nav>
+
+<section id="race" data-page class="band hero">
+<div class="wrap">
+<h1>速率：誰跑得比較快？</h1>
+<p>同樣跑 100 公尺，花的時間越少就越快。調整每位選手的速率，拖動時間軸或按「開跑」，看看每一秒大家跑了多遠。</p>
+<div class="formula"><span>速率 ＝ 距離 ÷ 時間</span><span>距離 ＝ 速率 × 時間</span><span>時間 ＝ 距離 ÷ 速率</span></div>
+
+<div class="stadium" aria-label="100 公尺跑道">
+  <div id="lanes"></div>
+  <div class="ruler"><span>0 m</span><span>25 m</span><span>50 m</span><span>75 m</span><span>100 m</span></div>
+</div>
+
+<div class="controls">
+  <span class="clock num" id="clock">0.0 秒</span>
+  <button id="play">開跑</button>
+  <button class="alt" id="reset" style="color:#fff;border-color:#fff">歸零</button>
+  <input type="range" id="t" min="0" max="20" step="0.1" value="0" aria-label="時間（秒）">
+</div>
+<div class="scoreboard" id="board"></div>
+</div>
+</section>
+
+<section id="calc" data-page class="band">
+<div class="wrap">
+<h2>速率計算機</h2>
+<p>選擇要求的是哪一個，輸入另外兩個數，下方會列出算式和每一步。</p>
+<div class="grid2">
+  <div class="panel">
+    <div class="tabs" role="group" aria-label="要求什麼">
+      <button data-find="v" aria-pressed="true">求速率</button>
+      <button data-find="d" aria-pressed="false">求距離</button>
+      <button data-find="t" aria-pressed="false">求時間</button>
+    </div>
+    <div class="row" id="rowD"><span>距離</span><input type="number" id="cD" value="1200" min="0" step="any"><select id="uD"><option value="1">公尺</option><option value="1000">公里</option></select></div>
+    <div class="row" id="rowT"><span>時間</span><input type="number" id="cT" value="20" min="0" step="any"><select id="uT"><option value="1">秒</option><option value="60" selected>分</option><option value="3600">小時</option></select></div>
+    <div class="row" id="rowV" hidden><span>速率</span><select id="uVt"><option value="1">秒速</option><option value="60" selected>分速</option><option value="3600">時速</option></select><input type="number" id="cV" value="60" min="0" step="any"><select id="uVd"><option value="1">公尺</option><option value="1000">公里</option></select></div>
+    <div class="row" id="rowOut"><span>答案單位</span><select id="oA"></select><select id="oB"></select></div>
+  </div>
+  <div class="answer" aria-live="polite">
+    <div id="cLabel" style="font-weight:700">速率是</div>
+    <div class="big num" id="cOut">—</div>
+    <ol class="steps" id="cSteps"></ol>
+  </div>
+</div>
+</div>
+</section>
+
+<section id="convert" data-page class="band alt-band">
+<div class="wrap">
+<h2>秒速、分速、時速換算</h2>
+<p>先把時間單位對齊（1 分 = 60 秒，1 小時 = 60 分），再把距離單位對齊（1 公里 = 1000 公尺）。</p>
+<div class="grid2">
+  <div class="panel">
+    <div class="row"><select id="kT"><option value="1">秒速</option><option value="60">分速</option><option value="3600" selected>時速</option></select><input type="number" id="kV" value="36" step="any" min="0"><select id="kD"><option value="1">公尺</option><option value="1000" selected>公里</option></select></div>
+    <div class="map" aria-label="換算方向">
+      <span>秒速</span><span class="arr">× 60 →<br>← ÷ 60</span><span>分速</span>
+      <span>分速</span><span class="arr">× 60 →<br>← ÷ 60</span><span>時速</span>
+      <span>公里</span><span class="arr">× 1000 →<br>← ÷ 1000</span><span>公尺</span>
+    </div>
+    <p class="note" style="margin-top:12px">小提醒：時間單位變大（秒→分→時），同樣的速率走的距離就變多，數字要「乘」。</p>
+  </div>
+  <div class="panel">
+    <table><tbody id="kTable"></tbody></table>
+  </div>
+</div>
+</div>
+</section>
+
+<section id="practice" data-page class="band">
+<div class="wrap">
+<h2>練習時間</h2>
+<p>題目每次隨機產生，答完可以看詳解。答案可填小數。</p>
+<div class="grid2">
+  <div class="panel">
+    <div class="tabs" role="group" aria-label="題型">
+      <button data-kind="mix" aria-pressed="true">綜合</button>
+      <button data-kind="v" aria-pressed="false">求速率</button>
+      <button data-kind="d" aria-pressed="false">求距離</button>
+      <button data-kind="t" aria-pressed="false">求時間</button>
+      <button data-kind="u" aria-pressed="false">單位換算</button>
+    </div>
+    <div class="q" id="pQ"></div>
+    <form class="row" id="pForm"><input type="text" inputmode="decimal" id="pA" aria-label="你的答案" style="width:140px"><span id="pU"></span><button type="submit">對答案</button><button type="button" class="alt" id="pNext">下一題</button></form>
+    <div class="fb" id="pFb" aria-live="polite"></div>
+  </div>
+  <div class="panel">
+    <div class="score">答對 <span class="num" id="sOk">0</span> 題／共 <span class="num" id="sAll">0</span> 題</div>
+    <p class="note" style="margin-top:8px">小技巧：先看問的是哪一個量，再寫出對應的公式；換算題先換時間、再換距離。</p>
+    <button class="alt" id="sReset">分數歸零</button>
+  </div>
+</div>
+</div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=x=>{if(!isFinite(x))return'—';const r=Math.round(x*1000)/1000;return r.toLocaleString('zh-TW',{maximumFractionDigits:3})};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nb=t=>esc(t).replace(/(\d[\d.,]*\s*(?:公里|公尺|分鐘|小時|秒|分)|(?:多少|幾)(?:公里|公尺|分鐘|小時|秒))/g,'<span class="nw">$1</span>');
+
+/* ---------- 跑道 ---------- */
+const R=[{n:'小明',k:'甲',c:'#2b6fd9',v:4},{n:'小華',k:'乙',c:'#1d1b1b',v:5},{n:'小美',k:'丙',c:'#8a3fd1',v:6.25}];
+const L=100;
+$('#lanes').innerHTML=R.map((r,i)=>`<div class="lane"><div class="finish"></div><div class="runner" id="rn${i}" style="background:${r.c}">${r.k}</div></div>`).join('');
+$('#board').innerHTML=R.map((r,i)=>`<div class="who" style="--c:${r.c}"><b>${r.k}・${r.n}</b>
+<label>秒速 <input type="number" id="rv${i}" value="${r.v}" min="0.5" max="12" step="0.25"> 公尺</label>
+<div>已跑 <span class="big num" id="rd${i}">0</span> 公尺</div>
+<div class="note" id="rf${i}"></div></div>`).join('');
+const tIn=$('#t');let playing=false,last=0,tNow=0;
+function maxT(){return Math.ceil(Math.max(...R.map(r=>L/r.v)))}
+function drawRace(){
+  const t=+tIn.value;$('#clock').textContent=t.toFixed(1)+' 秒';
+  R.forEach((r,i)=>{
+    const d=Math.min(L,r.v*t),el=$('#rn'+i),lane=el.parentElement;
+    const w=lane.clientWidth-(innerWidth<=700?36:56)-el.offsetWidth/2-5;
+    el.style.left=(d/L*w)+'px';
+    $('#rd'+i).textContent=fmt(d);
+    const ft=L/r.v;
+    $('#rf'+i).textContent=d>=L?`抵達！用了 ${fmt(ft)} 秒（100 ÷ ${fmt(r.v)}）`:`${fmt(r.v)} × ${t.toFixed(1)} = ${fmt(r.v*t)} 公尺`;
+  });
+}
+function setMax(){tIn.max=maxT();if(+tIn.value>+tIn.max)tIn.value=tIn.max;drawRace()}
+R.forEach((r,i)=>$('#rv'+i).addEventListener('input',e=>{const v=+e.target.value;if(v>0){r.v=v;setMax()}}));
+tIn.addEventListener('input',()=>{tNow=+tIn.value;playing=false;$('#play').textContent='開跑';drawRace()});
+function tick(now){if(!playing)return;const dt=(now-last)/1000;last=now;
+  let t=tNow+dt*2;if(t>=+tIn.max){t=+tIn.max;playing=false;$('#play').textContent='再跑一次'}
+  tNow=t;tIn.value=t;drawRace();if(playing)requestAnimationFrame(tick)}
+$('#play').addEventListener('click',()=>{if(playing){playing=false;$('#play').textContent='繼續';return}
+  if(tNow>=+tIn.max){tNow=0;tIn.value=0}else tNow=+tIn.value;playing=true;$('#play').textContent='暫停';last=performance.now();requestAnimationFrame(tick)});
+$('#reset').addEventListener('click',()=>{playing=false;tNow=0;tIn.value=0;$('#play').textContent='開跑';drawRace()});
+new ResizeObserver(drawRace).observe($('#lanes'));
+setMax();
+
+/* ---------- 計算機 ---------- */
+const TN={1:'秒',60:'分',3600:'小時'},VN={1:'秒速',60:'分速',3600:'時速'},DN={1:'公尺',1000:'公里'};
+let find='v';
+function fillOut(){
+  const a=$('#oA'),b=$('#oB');
+  if(find==='v'){a.innerHTML='<option value="1">秒速</option><option value="60" selected>分速</option><option value="3600">時速</option>';b.innerHTML='<option value="1">公尺</option><option value="1000">公里</option>';b.hidden=false}
+  else if(find==='d'){a.innerHTML='<option value="1">公尺</option><option value="1000">公里</option>';b.hidden=true}
+  else{a.innerHTML='<option value="1">秒</option><option value="60" selected>分</option><option value="3600">小時</option>';b.hidden=true}
+}
+function calc(){
+  const D=+$('#cD').value*+$('#uD').value, T=+$('#cT').value*+$('#uT').value;
+  const vt=+$('#uVt').value,vd=+$('#uVd').value,V=+$('#cV').value*vd/vt; // 公尺/秒
+  const st=[];let out,label;
+  const dTxt=`${fmt(+$('#cD').value)} ${DN[$('#uD').value]}`,tTxt=`${fmt(+$('#cT').value)} ${TN[$('#uT').value]}`,vTxt=`${VN[vt]} ${fmt(+$('#cV').value)} ${DN[vd]}`;
+  if(find==='v'){
+    const ot=+$('#oA').value,od=+$('#oB').value;
+    const dU=D/od,tU=T/ot;label='速率是';
+    st.push(`公式：速率 ＝ 距離 ÷ 時間`);
+    if(+$('#uD').value!==od)st.push(`距離換成${DN[od]}：${dTxt} ＝ ${fmt(dU)} ${DN[od]}`);
+    if(+$('#uT').value!==ot)st.push(`時間換成${TN[ot]}：${tTxt} ＝ ${fmt(tU)} ${TN[ot]}`);
+    st.push(`${fmt(dU)} ÷ ${fmt(tU)} ＝ ${fmt(dU/tU)}`);
+    out=T>0?`${VN[ot]} ${fmt(dU/tU)} ${DN[od]}`:'時間不能是 0';
+  }else if(find==='d'){
+    const od=+$('#oA').value,tS=+$('#cT').value*+$('#uT').value/vt;label='距離是';
+    st.push('公式：距離 ＝ 速率 × 時間');
+    if(+$('#uT').value!==vt)st.push(`${VN[vt]}要配「${TN[vt]}」：${tTxt} ＝ ${fmt(tS)} ${TN[vt]}`);
+    const d1=+$('#cV').value*tS;st.push(`${fmt(+$('#cV').value)} × ${fmt(tS)} ＝ ${fmt(d1)} ${DN[vd]}`);
+    const d2=d1*vd/od;if(vd!==od)st.push(`換成${DN[od]}：${fmt(d1)} ${DN[vd]} ＝ ${fmt(d2)} ${DN[od]}`);
+    out=`${fmt(d2)} ${DN[od]}`;
+  }else{
+    const ot=+$('#oA').value,dS=+$('#cD').value*+$('#uD').value/vd;label='時間是';
+    st.push('公式：時間 ＝ 距離 ÷ 速率');
+    if(+$('#uD').value!==vd)st.push(`距離換成${DN[vd]}（配合速率）：${dTxt} ＝ ${fmt(dS)} ${DN[vd]}`);
+    const t1=dS/+$('#cV').value;st.push(`${fmt(dS)} ÷ ${fmt(+$('#cV').value)} ＝ ${fmt(t1)} ${TN[vt]}`);
+    const t2=t1*vt/ot;if(vt!==ot)st.push(`換成${TN[ot]}：${fmt(t1)} ${TN[vt]} ＝ ${fmt(t2)} ${TN[ot]}`);
+    out=+$('#cV').value>0?`${fmt(t2)} ${TN[ot]}`:'速率不能是 0';
+    if(+$('#cV').value>0&&ot===60&&t2%1){const m=Math.floor(t2),s=Math.round((t2-m)*60);st.push(`也就是 ${m} 分 ${s} 秒`)}
+  }
+  $('#cLabel').textContent=label;$('#cOut').textContent=out;
+  $('#cSteps').innerHTML=st.map(s=>`<li>${nb(s)}</li>`).join('');
+}
+document.querySelectorAll('[data-find]').forEach(b=>b.addEventListener('click',()=>{
+  find=b.dataset.find;document.querySelectorAll('[data-find]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#rowD').hidden=find==='d';$('#rowT').hidden=find==='t';$('#rowV').hidden=find==='v';fillOut();calc()}));
+['#cD','#uD','#cT','#uT','#cV','#uVt','#uVd','#oA','#oB'].forEach(s=>$(s).addEventListener('input',calc));
+fillOut();calc();
+
+/* ---------- 換算表 ---------- */
+function conv(){
+  const t=+$('#kT').value,d=+$('#kD').value,v=+$('#kV').value,mps=v*d/t;
+  const rows=[];for(const tt of [1,60,3600])for(const dd of [1,1000])rows.push({tt,dd,x:mps*tt/dd});
+  $('#kTable').innerHTML=rows.map(r=>`<tr class="${r.tt===t&&r.dd===d?'hit':''}"><td>${VN[r.tt]}</td><td class="n num" style="font-size:22px">${fmt(r.x)}</td><td>${DN[r.dd]}</td></tr>`).join('');
+}
+['#kT','#kD','#kV'].forEach(s=>$(s).addEventListener('input',conv));conv();
+
+/* ---------- 練習 ---------- */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+const people=['小明','阿哲','小芳','媽媽','爸爸','哥哥'],how=['騎腳踏車','走路','跑步','開車','搭公車'];
+let kind='mix',cur=null,ok=0,all=0,done=false;
+const G={
+ v(){const p=pick(people),h=pick(how),t=rnd(2,15),v=pick([50,60,75,80,120,150,200,250]),d=v*t;
+   return{q:`${p}${h} ${d} 公尺，花了 ${t} 分鐘。平均分速是多少公尺？`,a:v,u:'公尺',e:`速率 ＝ 距離 ÷ 時間 ＝ ${d} ÷ ${t} ＝ ${v}，分速 ${v} 公尺。`}},
+ d(){const p=pick(people),v=pick([36,40,45,48,54,60,72,80]),t=pick([2,3,4,5,1.5,2.5]),d=v*t;
+   return{q:`${p}開車的時速是 ${v} 公里，${t} 小時可以行駛多少公里？`,a:d,u:'公里',e:`距離 ＝ 速率 × 時間 ＝ ${v} × ${t} ＝ ${fmt(d)} 公里。`}},
+ t(){const p=pick(people),v=pick([60,70,75,80,90,100]),t=rnd(3,20),d=v*t;
+   return{q:`${p}走路的分速是 ${v} 公尺，從家走到學校 ${d} 公尺，要走幾分鐘？`,a:t,u:'分鐘',e:`時間 ＝ 距離 ÷ 速率 ＝ ${d} ÷ ${v} ＝ ${t} 分鐘。`}},
+ u(){const c=rnd(0,2);
+   if(c===0){const k=pick([6,12,18,24,36,48,54,60,72]),a=k*1000/60;return{q:`時速 ${k} 公里 ＝ 分速多少公尺？`,a,u:'公尺',e:`${k} 公里 ＝ ${k*1000} 公尺；一小時 60 分，${k*1000} ÷ 60 ＝ ${fmt(a)}，分速 ${fmt(a)} 公尺。`}}
+   if(c===1){const m=pick([5,10,15,20,25,30]),a=m*3.6;return{q:`秒速 ${m} 公尺 ＝ 時速多少公里？`,a,u:'公里',e:`${m} × 3600 ＝ ${m*3600} 公尺；${m*3600} ÷ 1000 ＝ ${fmt(a)}，時速 ${fmt(a)} 公里。`}}
+   const m=pick([60,120,180,240,300,600]),a=m/60;return{q:`分速 ${m} 公尺 ＝ 秒速多少公尺？`,a,u:'公尺',e:`一分鐘 60 秒，${m} ÷ 60 ＝ ${fmt(a)}，秒速 ${fmt(a)} 公尺。`}}
+};
+function next(){cur=G[kind==='mix'?pick(['v','d','t','u']):kind]();done=false;
+  $('#pQ').innerHTML=nb(cur.q);$('#pU').textContent=cur.u;$('#pA').value='';$('#pFb').className='fb';$('#pFb').textContent=''}
+$('#pForm').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('#pA').value);if(isNaN(v)){$('#pFb').className='fb no';$('#pFb').textContent='請先輸入數字喔。';return}
+  const right=Math.abs(v-cur.a)<1e-6*Math.max(1,cur.a)+0.0005;
+  if(!done){all++;if(right)ok++;done=true;$('#sOk').textContent=ok;$('#sAll').textContent=all}
+  $('#pFb').className='fb '+(right?'ok':'no');$('#pFb').innerHTML=nb((right?'答對了！':`再想想，正確答案是 ${fmt(cur.a)} ${cur.u}。`)+' '+cur.e)});
+$('#pNext').addEventListener('click',next);
+$('#sReset').addEventListener('click',()=>{ok=all=0;$('#sOk').textContent=0;$('#sAll').textContent=0});
+document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;document.querySelectorAll('[data-kind]').forEach(x=>x.setAttribute('aria-pressed',x===b));next()}));
+next();
+
+/* ---------- 分頁 ---------- */
+const PG=[...document.querySelectorAll('[data-page]')].map(x=>x.id);
+function showPage(id){
+  if(!PG.includes(id))id=PG[0];
+  document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.id!==id);
+  document.querySelectorAll('[data-go]').forEach(a=>a.dataset.go===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(id!=='race'&&playing){playing=false;$('#play').textContent='繼續'}
+  window.scrollTo(0,0);drawRace();
+}
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showPage(a.dataset.go);try{history.replaceState(null,'','#'+a.dataset.go)}catch(_){}}));
+addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
+showPage(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

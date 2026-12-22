@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比與比值果汁教室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a teacher's own worksheet: plain, calm, made by hand
+   IDEA a 方格筆記本 page with 紅筆 marks and 螢光筆 highlights
+   PICTURE the juice cups and pitcher drawn on grid paper, results written large in 楷書
+   COLOUR white grid paper, pencil ink, juice orange, water blue, red pen, highlighter yellow; night = chalkboard green
+   TYPE LXGW WenKai TC (楷書) for headings and numbers + Noto Sans TC for text
+   LAYOUT index tabs on top, one page per unit; laptop two columns, phone one column */
+:root{color-scheme:light;--bg:#ffffff;--grid:#e3edf5;--ink:#22252a;--mut:#5d636b;--or:#ff8a1f;--ord:#c45500;--wa:#5ab4ff;--wad:#1d68b3;--pan:#ffffff;--line:#c9ccd1;--hl:#fff07a;--ok:#1d7a45;--no:#d1352b}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d2a24;--grid:#273830;--ink:#eef1ea;--mut:#b3c0b8;--ord:#ffb067;--wad:#8fcbff;--pan:#22322a;--line:#4a5c52;--hl:#6b6420;--ok:#7ed9a1;--no:#ff8b80}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d2a24;--grid:#273830;--ink:#eef1ea;--mut:#b3c0b8;--ord:#ffb067;--wad:#8fcbff;--pan:#22322a;--line:#4a5c52;--hl:#6b6420;--ok:#7ed9a1;--no:#ff8b80}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3,.big,.math,.res,.pr,.wr,.dg,.ratio{font-family:"LXGW WenKai TC","Noto Sans TC",serif}
+h1,h2,.big{font-weight:700;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,6vw,48px)}
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:10px;display:inline;background:linear-gradient(transparent 58%,var(--hl) 58%,var(--hl) 92%,transparent 92%);padding:0 4px}
+h2+.lead,h2+.kbar{margin-top:14px}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1120px;margin:0 auto}
+header{padding-top:28px;padding-bottom:0;border-bottom:2px solid var(--ink);background:var(--bg)}
+header p{margin:6px 0 18px;color:var(--mut)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-bottom:-2px}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 14px;font-weight:700;font-size:15px;border:2px solid var(--line);border-bottom-color:var(--ink);border-radius:6px 6px 0 0;background:var(--grid)}
+nav a:hover{background:var(--bg)}
+nav a[aria-current=page]{background:var(--bg);border-color:var(--ink);border-bottom-color:var(--bg)}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
+.set{flex:none;padding-top:6px}
+.ib{height:44px;padding:0 10px 0 14px;display:inline-flex;align-items:center;gap:4px;font-size:15px}
+.ib svg{width:18px;height:18px}
+.setpanel{margin:0 0 16px;background:var(--pan);border:1.5px solid var(--ink);border-radius:6px;padding:4px 14px;display:grid;grid-template-columns:minmax(0,1fr);column-gap:28px}
+.setpanel[hidden]{display:none!important}
+@media(min-width:620px){.setpanel{grid-template-columns:repeat(2,minmax(0,1fr))}.sr{border-bottom:0;border-top:1px dashed var(--line)}.sr:nth-child(-n+2){border-top:0}}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-weight:700;font-size:15px}
+.sr:last-child{border-bottom:0}
+.sr small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.sw{flex:none;width:52px;height:30px;border-radius:99px;border:1.5px solid var(--ink);background:var(--grid);position:relative;cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--ink);transition:left .15s}
+.sw[aria-pressed=true]{background:var(--hl)}
+.sw[aria-pressed=true]::after{left:25px;background:#22252a}
+.navb{min-height:40px;padding:0 12px;border:1.5px solid var(--ink);border-radius:4px;background:var(--pan);color:var(--ink);font:700 14px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
+.navb:hover{background:var(--grid)}
+@media(max-width:480px){h1{font-size:30px}header p{font-size:15px}}
+body.all .nx{display:none}
+body.all section+section{border-top:2px dashed var(--line)}
+.lead{color:var(--mut);margin:14px 0 18px;max-width:62ch}
+.lab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.stage,.panel,.card,.dc,.pal,.qbox{background:var(--pan);border:1.5px solid var(--ink);border-radius:4px;box-shadow:4px 4px 0 var(--grid)}
+.stage{padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center}
+.cups{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;min-height:52px}
+.row b{width:100%;font-size:15px;color:var(--mut);font-weight:700}
+.cup{width:34px;height:42px;flex:none}
+.cup.s{width:22px;height:28px}
+.j{color:var(--or)}.w{color:var(--wa)}
+.pit{width:150px;height:180px;display:block}
+.panel{padding:18px;display:flex;flex-direction:column;gap:14px}
+.ratio{font-size:clamp(52px,9vw,72px);text-align:center;line-height:1;font-weight:700}
+.ratio .a{color:var(--ord)}.ratio .b{color:var(--wad)}
+.terms{display:flex;justify-content:center;gap:28px;font-size:14px;color:var(--mut);margin-top:-6px}
+.val{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:10px 4px;text-align:center;font-size:20px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px;font-size:.9em}
+.fr i{font-style:normal;padding:0 4px}
+.fr i:first-child{border-bottom:2px solid currentColor}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.st{display:flex;flex-direction:column;gap:6px}
+.st label{font-size:15px;font-weight:700}
+.sp{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--pan)}
+.sp button{flex:none;width:46px;height:46px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
+.sp button:first-child{border-right:1.5px solid var(--ink)}.sp button:last-child{border-left:1.5px solid var(--ink)}
+.sp button:hover{background:var(--grid)}
+.sp output{flex:1;text-align:center;font-size:22px;font-weight:700}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--wad);outline-offset:2px}
+.taste{text-align:center;font-weight:700;color:var(--mut);margin:0}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.card{padding:16px}
+.card h3,.dc h3{margin:0 0 8px;font-size:21px}
+.math{font-size:clamp(20px,3.4vw,27px);text-align:center;margin:20px 0 6px;line-height:1.6}
+.math em{font-style:normal;color:var(--no);border-bottom:2px solid var(--no)}
+.kbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.chip{min-height:44px;min-width:56px;border-radius:4px;border:1.5px solid var(--ink);background:var(--pan);color:var(--ink);font:700 16px "Noto Sans TC",sans-serif;cursor:pointer;padding:0 14px}
+.chip:hover{background:var(--grid)}
+.chip[aria-pressed=true]{background:var(--hl);color:var(--ink)}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+.inp{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.inp input{flex:1 1 0;width:auto;max-width:7.5em;min-width:3.2em;font:20px "Noto Sans TC",sans-serif;padding:8px 10px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);text-align:center}
+.inp span{font-size:28px;font-weight:700}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1.5px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--bg);font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+.go.sec{background:var(--pan);color:var(--ink)}
+.go.sec:hover{background:var(--grid)}
+ol.steps{margin:0;padding-left:1.4em}
+ol.steps li{margin-bottom:8px}
+.res{font-size:clamp(34px,6vw,46px);color:var(--no);font-weight:700}
+.err{color:var(--no);font-weight:700}
+.quiz{max-width:760px}
+.qbox{padding:20px;position:relative}
+.qtag{display:inline-block;border:1.5px solid var(--ink);padding:0 8px;font-size:14px;font-weight:700}
+.qtext{font-size:21px;margin:12px 0 16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fb{margin-top:16px;padding:12px 4px 0;border-top:1px dashed var(--line);display:none}
+.fb.show{display:block}
+.fb strong.ok{color:var(--ok)}.fb strong.no{color:var(--no)}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px}
+.score{font-weight:700;color:var(--mut)}
+.pal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:18px}
+.pc{text-align:center}
+.pc h3{margin:0 0 8px;font-size:19px}
+.blob{width:min(150px,100%);aspect-ratio:1;margin:0 auto 10px;border-radius:46% 54% 52% 48%/55% 45% 55% 45%;border:1.5px solid var(--ink)}
+@media(prefers-reduced-motion:no-preference){.blob{transition:background .35s}}
+.drops{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:16px;margin-bottom:4px}
+.drops i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:1px solid #0004}
+.pr{font-size:28px;font-weight:700}
+.msg{padding:10px 4px;border-top:1px dashed var(--line);font-weight:700}
+.msg.ok{color:var(--ok)}
+.stack{display:flex;flex-direction:column-reverse;align-items:center;min-height:200px;justify-content:flex-start;padding-top:10px}
+.ccard{display:flex;flex-direction:column;justify-content:flex-end}
+.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:560px;margin-bottom:16px}
+.pgrid .chip{min-width:0;padding:0 4px}
+.val .vl{display:block;font-size:15px;color:var(--mut)}
+.pbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px;max-width:560px}
+.pbar .chip{min-width:0}
+.sgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+html.w860 .lab,html.w860 .tool,html.w860 .eq,html.w860 .defs{grid-template-columns:minmax(0,1fr)}
+html.w600 .stage{grid-template-columns:minmax(0,1fr) 96px;padding:14px}
+html.w600 .pit{width:96px;height:116px}
+html.w600 .cup{width:26px;height:32px}
+html.w600 .terms{gap:14px}
+html.w600 .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.w600 .stack{min-height:0}
+html.w600 .setpanel{grid-template-columns:minmax(0,1fr)}
+html.w600 .sr{border-top:0;border-bottom:1px dashed var(--line)}
+html.w600 .sr:last-child{border-bottom:0}
+html.w480 h1{font-size:26px}
+html.w480 .sub2{display:none}
+html.w480 table{font-size:15px}
+html.w480 th,html.w480 td{padding:8px 4px}
+html.w480 td.n strong{font-size:17px}
+html.w480 .dc{padding:16px 14px}
+html.w480 header p{font-size:14px}
+html.w480 .dg{font-size:20px;gap:6px}
+html.w480 .ratio{font-size:52px}
+.prev{display:block;font-size:18px;color:var(--ink);min-height:0;margin-bottom:4px}
+.prev:empty{display:none}
+.tq summary{cursor:pointer;font-weight:700}
+.tq{margin-bottom:14px}
+.tqf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:18px;margin:6px 0}
+.tqf input{width:5em;font:18px "Noto Sans TC",sans-serif;text-align:center;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);padding:4px}
+.tqf select{font:16px "Noto Sans TC",sans-serif;min-height:40px;border:1.5px solid var(--ink);border-radius:4px;background:var(--pan);color:var(--ink);padding:0 8px}
+.pm{max-width:360px;margin-bottom:12px}
+.pm button[aria-pressed=true]{background:var(--or);color:#22252a}
+.gtitle{font:700 26px "LXGW WenKai TC","Noto Sans TC",serif;margin:4px 0 2px}
+.gmap{position:relative;display:grid;gap:16px;padding:8px 0 24px;max-width:520px}
+.gmap::before{content:"";position:absolute;left:50%;top:36px;bottom:40px;border-left:4px dashed var(--line);transform:translateX(-50%)}
+.st2{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:min(82%,360px);padding:8px 16px 8px 8px;border:2px solid var(--ink);border-radius:999px;background:var(--pan);cursor:pointer;font:inherit;color:var(--ink);text-align:left;box-shadow:4px 4px 0 var(--grid)}
+.st2:nth-child(even){justify-self:end;flex-direction:row-reverse;text-align:right;padding:8px 8px 8px 16px}
+.st2:hover{background:var(--grid)}
+.st2[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.st2 svg{width:56px;height:56px;flex:none}
+.st2 b{display:block;font:700 19px/1.3 "LXGW WenKai TC","Noto Sans TC",serif}
+.st2 small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
+.stars{color:#e8a600;letter-spacing:2px;font-size:17px}
+.ghead{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.ghead b{font:700 19px "LXGW WenKai TC","Noto Sans TC",serif}
+.gcups{display:flex;gap:3px;margin-left:auto}
+.gcups svg{width:24px;height:30px}
+.gcups .wr{color:#c5c9ce}.gcups .pd{color:transparent}
+.gres{text-align:center;padding:24px 18px;max-width:520px}
+.gres svg.fr2{width:96px;height:96px}
+.gres h3{font:700 30px "LXGW WenKai TC","Noto Sans TC",serif;margin:6px 0}
+.bigstars{font-size:52px;color:#e8a600;letter-spacing:8px;line-height:1.1}
+.bigstars span{display:inline-block}
+.gres .acts{justify-content:center}
+@media(prefers-reduced-motion:no-preference){.bigstars span{animation:pop .45s ease-out both}.st2:not([disabled]):last-of-type{animation:none}}
+.dwide{grid-column:1/-1}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:6px 0}
+.two p{margin:0 0 4px}
+.ex2{font-size:17px;line-height:1.8}
+.tm,.ix{display:inline-grid;grid-template-columns:auto auto auto;gap:4px 14px;align-items:center;justify-items:center;font:700 26px/1.3 "LXGW WenKai TC","Noto Sans TC",serif;margin:4px 0 10px}
+.tm .ar,.ix .ar{font:700 14px "Noto Sans TC",sans-serif;color:var(--no);white-space:nowrap}
+.ix .qm{border:2px solid var(--no);border-radius:4px;padding:0 6px;color:var(--no)}
+.cur{max-width:760px;margin:0 auto 12px;text-align:left;color:var(--ink)}
+.cur summary{cursor:pointer;font-weight:700;text-align:center}
+.cur ul{padding-left:1.3em;line-height:1.7}
+.cpa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0 0 16px;max-width:640px}
+.cpa li{border:1.5px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px;line-height:1.4;background:var(--pan)}
+.cpa b{display:block;font-size:14px;color:var(--ord)}
+html.lr .cpa{margin-top:0}
+.gbox .cup.s{width:20px;height:25px}
+.rlist{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--line);display:grid;gap:8px;font-size:17px}
+.rlist li{display:flex;flex-wrap:wrap;column-gap:8px;align-items:center}
+.rlist b{min-width:4.5em;color:var(--mut);font-size:15px}
+.rlist .nw{white-space:nowrap}
+.rlist em{font-style:normal;color:var(--no);font-weight:700}
+@media(max-width:600px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.stack{min-height:0}}
+.plate{width:190px;height:16px;border-radius:50%;background:var(--pan);border:1.5px solid var(--ink);margin-top:-4px}
+.cake{width:150px;height:22px;border-radius:50%/60%;background:#e9a04a;border:1.5px solid #7a4510;margin-bottom:-9px}
+.butter{width:30px;height:14px;background:#ffe27a;border:1.5px solid #7a6410;border-radius:3px;margin-bottom:-6px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+thead th{border-bottom:1.5px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.n strong{color:var(--no);font-size:19px}
+.defs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dc{padding:18px 20px;display:flex;flex-direction:column}
+.dc h3{font-size:26px}
+.dc p{margin:0 0 6px}
+.dg{display:flex;align-items:flex-start;justify-content:center;gap:12px;flex-wrap:wrap;font-size:clamp(26px,4.4vw,32px);line-height:1.2;margin:10px 0;flex:1;font-weight:700}
+.t{display:flex;flex-direction:column;align-items:center}
+.t small,.dfr small{font:700 14px "Noto Sans TC",sans-serif;color:var(--mut);margin-top:2px}
+.ta{color:var(--ord)}.tb{color:var(--wad)}.tv{color:var(--ok)}
+.dfr{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px}
+.dfr .ln{grid-column:1;border-top:3px solid currentColor;margin:4px 0}
+.hug{display:flex;flex-direction:column;align-items:center}
+.hug .lab2{font:700 16px "Noto Sans TC",sans-serif;color:var(--no)}
+.hug .brk{align-self:stretch;height:14px;border:2.5px solid var(--no);border-bottom:0;border-radius:6px 6px 0 0;margin:2px 10px 4px}
+.ex{border-top:1px dashed var(--line);padding:10px 0 0;font-size:16px;margin-top:auto}
+.wr{display:flex;align-items:center;gap:10px;font-size:22px;margin:4px 0}
+.wr b{font:700 14px "Noto Sans TC",sans-serif;width:28px;height:28px;display:inline-grid;place-items:center;border-radius:50%;border:2px solid currentColor}
+.wr b.bad{color:var(--no)}.wr b.good{color:var(--ok)}
+.bm{display:grid;gap:0;margin:8px 0 4px}
+.bm .seg{height:48px;border:1.5px solid var(--ink);margin-left:-1.5px}
+.bm .sg{background:var(--or)}.bm .wt{background:var(--wa)}
+.bm .lb{text-align:center;font-weight:700;font-size:15px;padding:0 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm .top{border:2.5px solid currentColor;border-bottom:0;border-radius:6px 6px 0 0;margin:0 3px 4px;height:12px}
+.bm .bot{border:2.5px solid var(--ink);border-top:0;border-radius:0 0 6px 6px;margin:4px 3px 0;height:12px}
+.bm .all{text-align:center;font-weight:700;padding-top:2px}
+.rl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;font-size:18px;margin-top:12px}
+.rl dt{font-weight:700;white-space:nowrap}
+.rl dd{margin:0}
+.jugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.jugs svg{width:58px;height:70px}
+[hidden]{display:none!important}
+.key{display:none;margin:14px 0 18px;padding:12px 16px;background:var(--hl);color:var(--ink);border:2px solid var(--ink);border-radius:4px;font:700 clamp(20px,3.4vw,26px)/1.45 "LXGW WenKai TC","Noto Sans TC",serif}
+.key .kread{display:block;margin-top:8px;min-height:38px;font-size:15px}
+.key small{display:block;font:700 14px "Noto Sans TC",sans-serif;margin-bottom:2px}
+html.lr .key{display:block}
+html.lr .lead{display:none}
+.fs{display:inline-flex;align-items:center;gap:4px}
+.fs .navb{min-height:36px;padding:0 10px}
+.fs output{min-width:3.2em;text-align:center;font:700 14px "Noto Sans TC",sans-serif}
+.qtools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#qhint{margin:12px 0 0;padding:10px 12px;border:2px dashed var(--hl);border-radius:4px;background:var(--pan)}
+#qhint:empty{display:none}
+#qhint h4{margin:0 0 6px;font-size:15px}
+.segbar{display:flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;margin:4px 0 12px;max-width:520px}
+.segbar button{flex:1;min-height:44px;border:0;border-left:1.5px solid var(--ink);background:var(--pan);color:var(--ink);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.segbar button:first-child{border-left:0}
+.segbar button[aria-pressed=true]{background:var(--hl);color:var(--ink)}
+.gs{list-style:decimal}
+.gs li{margin-bottom:12px;font-size:18px;line-height:1.8}
+.gs .ga{display:inline-block;min-width:2em;text-align:center;border-bottom:2px solid var(--ok);color:var(--ok);padding:0 4px}
+.gin{width:5.5em;font:20px "Noto Sans TC",sans-serif;text-align:center;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);padding:2px 4px;margin:0 4px}
+.gs .chip{margin:6px 6px 0 0}
+.gok{margin-left:6px;min-height:40px}
+.gtag{display:inline-block;margin:0 0 8px;border:1.5px solid var(--ink);padding:0 8px;font-size:14px;font-weight:700}
+.gmsg{color:var(--no);font-weight:700;min-height:1.5em;margin:4px 0 0}
+.qbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:4px 0 14px}
+.qsel{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.qsel select{font:700 16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 34px 0 12px;border:1.5px solid var(--ink);border-radius:4px;color:var(--ink);background:var(--pan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='%235d636b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;-webkit-appearance:none;appearance:none}
+.viz{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.viz h4{margin:0 0 8px;font-size:16px}
+.vcap{margin:8px 0 0;font-weight:700}
+.grp{display:flex;flex-wrap:wrap;gap:8px}
+.gbox{border:2px dashed var(--no);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.gbox span{display:flex;flex-wrap:wrap;gap:3px;max-width:120px}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid #0005;flex:none}
+.dot.o{background:var(--or)}.dot.b{background:var(--wa)}
+.vb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
+.vb>b{font-size:15px;white-space:nowrap}
+.vrow{position:relative;display:flex;height:30px}
+.vrow>i{flex:none;height:100%;border:1.5px solid var(--ink);margin-left:-1.5px}
+.vrow>i.o{background:var(--or)}.vrow>i.b{background:var(--wa)}
+.vmark{position:relative;height:30px}
+.vmark span{position:absolute;top:0;left:0;text-align:center;font:700 13px "Noto Sans TC",sans-serif;color:var(--no);white-space:nowrap;border:3px solid var(--no);border-bottom:0;border-radius:0 0 0 0;height:8px;line-height:1;padding-top:10px;box-sizing:content-box}
+.kx{display:inline-grid;grid-template-columns:auto auto auto auto;gap:2px 12px;align-items:center;justify-items:center;font:700 26px/1.3 "LXGW WenKai TC","Noto Sans TC",serif}
+.kx .h{font:700 13px "Noto Sans TC",sans-serif;color:var(--mut)}
+.kx .ar{font:700 14px "Noto Sans TC",sans-serif;color:var(--no)}
+.kx .qm{border:2px solid var(--no);border-radius:4px;padding:0 6px;color:var(--no)}
+.map{position:relative;height:160px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--pan)}
+.map .blk{position:absolute;border:1.5px solid var(--line);border-radius:3px;background:var(--grid)}
+.map .park{background:#bfe5b5;border-color:#7fb873}
+.map .river{position:absolute;left:0;right:0;bottom:0;height:26px;background:#bfe0fb;border-top:1.5px solid #7fb4e0}
+.pin{position:absolute;top:34px;transform:translateX(-50%);text-align:center;font:700 14px "Noto Sans TC",sans-serif;white-space:nowrap;z-index:2}
+.pin i{display:block;width:18px;height:18px;margin:0 auto 4px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--no);border:2px solid var(--ink)}
+.dash{position:absolute;top:44px;border-top:3px dashed var(--ink);z-index:1}
+.rl2{display:flex;position:relative;height:14px;border-bottom:2px solid var(--ink);border-right:2px solid var(--ink);margin:10px 0 26px}
+.rl2 i{flex:1;border-left:2px solid var(--ink);position:relative}
+.rl2 i b,.rl2>b{position:absolute;top:16px;font:700 13px "Noto Sans TC",sans-serif;transform:translateX(-50%)}
+.rl2 i b{left:0}.rl2>b{right:0;transform:translateX(50%)}
+.nx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:28px;max-width:560px;margin-left:auto}
+.nx a{text-decoration:none;text-align:center;padding:6px 10px;line-height:1.3}
+.nx .pv{grid-column:1}.nx .nt{grid-column:2}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr));gap:20px}
+.notes p{margin:0}
+header.band{padding-bottom:0}
+footer{padding:20px max(5vw,16px);color:var(--mut);font-size:14px;text-align:center}
+@media(max-width:860px){.lab,.tool,.eq,.defs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr) 96px;padding:14px}.pit{width:96px;height:116px}.cup{width:26px;height:32px}.terms{gap:14px}}
+@media(prefers-reduced-motion:no-preference){.liq{transition:fill .35s}}
+.pit{transform-origin:50% 92%}
+.burst{position:relative}
+.stamp{position:absolute;right:8px;top:-46px;width:64px;height:64px;border:3px solid var(--no);border-radius:50%;color:var(--no);font:700 40px/58px "LXGW WenKai TC",serif;text-align:center;transform:rotate(-12deg);pointer-events:none;background:var(--pan)}
+@media(prefers-reduced-motion:no-preference){
+.stamp{animation:stamp .35s ease-out both}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2);opacity:0}}
+.pop{animation:pop .4s ease-out both}
+@keyframes pop{from{transform:translateY(-18px);opacity:0}}
+.slosh{animation:slosh .6s ease}
+@keyframes slosh{25%{transform:rotate(-5deg)}60%{transform:rotate(3deg)}}
+.grow{animation:grow .4s ease-out both;transform-origin:left center}
+@keyframes grow{from{transform:scaleX(0)}}
+.drop{animation:drop .45s ease-out both}
+@keyframes drop{from{transform:translateY(-50px);opacity:0}}
+.cele{animation:cele .5s ease}
+@keyframes cele{40%{transform:scale(1.08)}}
+.flip{animation:flip .5s ease}
+@keyframes flip{50%{transform:rotateX(90deg)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cup" viewBox="0 0 40 50">
+    <path d="M7 15 L33 15 L30.5 46 L9.5 46 Z" fill="currentColor"/>
+    <path d="M7 15 L33 15 L32 22 L8 22 Z" fill="#fff" opacity=".25"/>
+    <path d="M3 4 L37 4 L32.5 48 L7.5 48 Z" fill="none" stroke="var(--mut)" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M9 9 L11 40" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+  </symbol>
+  <symbol id="jug" viewBox="0 0 150 180">
+    <ellipse cx="72" cy="172" rx="56" ry="6" fill="var(--line)"/>
+    <path d="M118 52 C150 52 150 118 116 120" fill="none" stroke="var(--mut)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M26 58 L118 58 L112 160 Q111 168 102 168 L42 168 Q33 168 32 160 Z" class="liq"/>
+    <path d="M26 58 L118 58 L117 72 L27 72 Z" fill="#fff" opacity=".22"/>
+    <path d="M18 14 L124 14 L112 160 Q111 170 100 170 L44 170 Q33 170 32 160 L22 34 L8 22 Z" fill="none" stroke="var(--mut)" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M34 30 L42 150" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  </symbol>
+</svg>
+
+<header class="band">
+  <div class="in">
+    <div class="htop">
+      <div><h1>比與比值<span style="display:inline-block">果汁教室</span></h1><p>六年級數學<span class="sub2">｜用調果汁來想一想</span></p></div>
+      <div class="set">
+        <button id="setbtn" class="navb ib" aria-expanded="false" aria-controls="setpanel">設定<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+    </div>
+    <div id="setpanel" class="setpanel" hidden>
+          <div class="sr"><span>學習教室模式<small>字放大、數字變簡單、加上重點卡</small></span><button id="lrbtn" class="sw" aria-pressed="false" aria-label="學習教室模式"></button></div>
+          <div class="sr"><span>字的大小</span><span class="fs" role="group" aria-label="字的大小"><button id="fsm" class="navb" aria-label="字變小">A－</button><output id="fsv">100%</output><button id="fsp" class="navb" aria-label="字變大">A＋</button></span></div>
+          <div class="sr"><span>黑板模式</span><button id="boardbtn" class="sw" aria-pressed="false" aria-label="黑板模式"></button></div>
+          <div class="sr"><span>顯示比例尺單元<small>課綱屬於下一個單元（S-6-2）</small></span><button id="scalebtn" class="sw" aria-pressed="false" aria-label="顯示比例尺單元"></button></div>
+          <div class="sr"><span>進階題型<small>按比分配、圖形的比</small></span><button id="advbtn" class="sw" aria-pressed="false" aria-label="進階題型"></button></div>
+          <div class="sr"><span>全部單元排成一頁</span><button id="allbtn" class="sw" aria-pressed="false" aria-label="全部展開"></button></div>
+        </div>
+    <nav>
+      <a href="#lab">調果汁</a><a href="#same">相等的比</a><a href="#part">部分與全部</a><a href="#paint">調色</a><a href="#recipe">鬆餅食譜</a><a href="#defs">名詞整理</a><a href="#simp">最簡整數比</a><a href="#scale">比例尺</a><a href="#quiz">練習題</a><a href="#mist">常見錯誤</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band" id="lab">
+  <div class="in">
+    <h2>一、調一杯果汁</h2>
+    <p class="key"><small>重點</small>比值 = 前面的數 ÷ 後面的數。</p>
+    <p class="lead">濃縮果汁和水要怎麼配？按 ＋、－ 改變杯數，觀察比、比值和果汁顏色的變化。果汁和水都用「杯」計算，這是同類量的比。</p>
+    <ol class="cpa"><li><b>① 動手玩</b>加減杯子，看果汁顏色</li><li><b>② 看圖</b>看長條比長短</li><li><b>③ 寫算式</b>寫出比和比值</li></ol>
+    <div class="lab">
+      <div class="stage">
+        <div class="cups">
+          <div class="row" id="rowJ"></div>
+          <div class="row" id="rowW"></div>
+        </div>
+        <svg class="pit" id="pit" aria-label="調好的果汁"><use href="#jug"/></svg>
+      </div>
+      <div class="panel">
+        <div class="ratio big" aria-live="polite"><span class="a" id="ra">2</span> : <span class="b" id="rb">3</span></div>
+        <div class="terms" id="terms"></div>
+        <div class="val" id="rv"></div>
+        <p class="taste" id="taste"></p>
+        <button class="go sec" id="swap"></button>
+        <div class="ctl">
+          <div class="st"><label id="lj">濃縮果汁（杯）</label>
+            <div class="sp" role="group" aria-labelledby="lj"><button id="jm" aria-label="果汁少一杯">−</button><output id="jv">2</output><button id="jp" aria-label="果汁多一杯">+</button></div></div>
+          <div class="st"><label id="lw">水（杯）</label>
+            <div class="sp" role="group" aria-labelledby="lw"><button id="wm" aria-label="水少一杯">−</button><output id="wv">3</output><button id="wp" aria-label="水多一杯">+</button></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px"><h3>比值的意思：前項是後項的幾倍？</h3><div id="vbar"></div></div>
+  </div>
+</section>
+
+<section class="band alt" id="same">
+  <div class="in">
+    <h2>二、相等的比</h2>
+    <p class="key"><small>重點</small>兩個數一起乘（或除）同一個數，比值不會變。</p>
+    <p class="lead">果汁和水<strong>同時</strong>變成幾倍，味道不會變，比值也一樣。比值相等的比，叫做相等的比。</p>
+    <ol class="cpa"><li><b>① 動手玩</b>選倍數，看幾壺果汁</li><li><b>② 看圖</b>看兩種倍數的圖</li><li><b>③ 寫算式</b>寫出相等的比</li></ol>
+    <div class="kbar" role="group" aria-label="變成幾倍"><strong>前項、後項同乘以</strong><span id="kb"></span></div>
+    <div class="eq">
+      <div class="card"><h3>原來的比</h3><div class="row" id="o1"></div><div class="row" id="o2"></div><div class="jugs" id="m1"></div><p class="hint">1 壺果汁</p></div>
+      <div class="card"><h3 id="kt">變成 2 倍</h3><div class="row" id="n1"></div><div class="row" id="n2"></div><div class="jugs" id="m2"></div><p class="hint" id="m2t"></p></div>
+    </div>
+    <div class="card" style="margin-top:20px"><ul class="rlist" id="eqm" style="margin:0;padding:0;border:0"></ul>
+    <p class="hint">反過來，前項、後項同除以相同的數（0 除外），也會得到相等的比。比的前項、後項同乘或同除以 0 以外的數，比值不變。</p></div>
+    <div class="card" style="margin-top:20px"><h3>相等的比裡的兩種倍數</h3><div id="twom"></div></div>
+  </div>
+</section>
+
+<section class="band" id="part">
+  <div class="in">
+    <h2>三、部分與全部</h2>
+    <p class="key"><small>重點</small>全部 = 部分 + 部分。糖水 = 糖 + 水。</p>
+    <p class="lead">糖和水是部分，糖水是全部。調整格數、輸入糖水的重量，比較下面三種比。</p>
+    <ol class="cpa"><li><b>① 動手玩</b>調整糖和水的格數</li><li><b>② 看圖</b>看線段圖</li><li><b>③ 寫算式</b>用兩種方法算</li></ol>
+    <div class="lab">
+      <div class="card">
+        <div class="bm" id="bm"></div>
+        <dl class="rl" id="prl"></dl>
+      </div>
+      <div class="panel">
+        <div class="ctl">
+          <div class="st"><label id="lps">糖（格）</label>
+            <div class="sp" role="group" aria-labelledby="lps"><button id="psm" aria-label="糖少一格">−</button><output id="psv">2</output><button id="psp" aria-label="糖多一格">+</button></div></div>
+          <div class="st"><label id="lpw">水（格）</label>
+            <div class="sp" role="group" aria-labelledby="lpw"><button id="pwm" aria-label="水少一格">−</button><output id="pwv">3</output><button id="pwp" aria-label="水多一格">+</button></div></div>
+        </div>
+        <div class="st"><label for="ptot">糖水共幾克？</label>
+          <div class="inp"><input id="ptot" value="60" inputmode="decimal"><span style="font-size:18px">克</span></div></div>
+        <div class="val" id="pcalc" style="text-align:left;font-size:17px" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="paint">
+  <div class="in">
+    <h2>四、調色</h2>
+    <p class="key"><small>重點</small>顏色一樣，就是比值一樣。請用和老師<u>不一樣</u>的匙數調調看。</p>
+    <p class="lead">老師先調好一個顏色。請你用不一樣的匙數，調出同樣的顏色。（提示：找相等的比）</p>
+    <ol class="cpa"><li><b>① 動手玩</b>加顏料，調出顏色</li><li><b>② 看圖</b>比較顏料滴和顏色</li><li><b>③ 寫算式</b>寫出相等的比</li></ol>
+    <div class="pbar" role="group" aria-label="選擇顏料"><span id="pk" style="display:contents"></span><button class="chip" id="pnew">換一個目標</button><button class="chip" id="phide" aria-pressed="false">藏起匙數</button></div>
+    <div class="lab">
+      <div class="pal">
+        <div class="pc"><h3>目標顏色</h3><div class="blob" id="tb"></div><div class="drops" id="td1"></div><div class="drops" id="td2"></div><div class="pr" id="tr"></div></div>
+        <div class="pc"><h3>你的顏色</h3><div class="blob" id="yb"></div><div class="drops" id="yd1"></div><div class="drops" id="yd2"></div><div class="pr" id="yr"></div></div>
+      </div>
+      <div class="panel">
+        <div class="ctl">
+          <div class="st"><label id="lp1">紅色（匙）</label>
+            <div class="sp" role="group" aria-labelledby="lp1"><button id="p1m" aria-label="少一匙">−</button><output id="p1v">1</output><button id="p1p" aria-label="多一匙">+</button></div></div>
+          <div class="st"><label id="lp2">白色（匙）</label>
+            <div class="sp" role="group" aria-labelledby="lp2"><button id="p2m" aria-label="少一匙">−</button><output id="p2v">1</output><button id="p2p" aria-label="多一匙">+</button></div></div>
+        </div>
+        <div class="val" id="pv"></div>
+        <div class="msg" id="pmsg" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="recipe">
+  <div class="in">
+    <h2>五、鬆餅食譜</h2>
+    <p class="key"><small>重點</small>人數變成幾倍，每樣材料也變成幾倍。</p>
+    <p class="lead">下面是 4 人份的鬆餅材料（份量是示範用的）。人數改變時，每樣材料都要乘以同一個倍數。</p>
+    <ol class="cpa"><li><b>① 動手玩</b>選人數，看鬆餅疊高</li><li><b>② 看圖</b>看材料表</li><li><b>③ 寫算式</b>寫出倍數和比</li></ol>
+    <p style="font-weight:700;margin:0 0 8px">要做幾人份？</p><div class="pgrid" id="rk" role="group" aria-label="選擇人數"></div>
+    <div class="tool">
+      <div class="card ccard"><div class="stack" id="cakes" aria-label="鬆餅"></div><p class="hint" id="ccap" style="text-align:center"></p></div>
+      <div class="card">
+        <div class="scroll"><table><thead><tr><th>材料</th><th class="n">4 人份</th><th class="n" id="rh">6 人份</th></tr></thead><tbody id="rt"></tbody></table></div>
+        <ul class="rlist" id="rm"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="defs">
+  <div class="in">
+    <h2>六、名詞整理</h2>
+    <p class="key"><small>重點</small>「比」就是把兩個數放在一起比較，寫成 2 : 3。</p>
+    <p class="lead">把前面玩過、看過的整理成名詞。下面都用同一個例子：6 杯果汁加 9 杯水。</p>
+    <div class="defs">
+      <div class="dc">
+        <h3>比</h3>
+        <p>兩個數量用「:」連起來，就是比。讀作「前項比後項」。</p>
+        <div class="dg"><span class="t"><span class="ta">前項</span></span><span>:</span><span class="t"><span class="tb">後項</span><small>不能是 0</small></span></div>
+        <div class="ex">例：6 杯果汁和 9 杯水，記作 <strong>6 : 9</strong>，讀作「6 比 9」。6 是前項，9 是後項。</div>
+      </div>
+      <div class="dc">
+        <h3>比值</h3>
+        <p>前項除以後項得到的商，就是比值。</p>
+        <div class="dg"><span class="t"><span class="ta">前項</span><small>（被除數）</small></span><span>÷</span><span class="t"><span class="tb">後項</span><small>（除數）</small></span><span>=</span><span class="t"><span class="tv">比值</span><small>（商）</small></span></div>
+        <div class="ex">例：6 : 9 的比值是 6 ÷ 9 = <span class="fr"><i>6</i><i>9</i></span> = <span class="fr"><i>2</i><i>3</i></span>。<br>也可以讓後項變成 1：6 : 9 = <span class="fr"><i>2</i><i>3</i></span> : 1，比值就是 <span class="fr"><i>2</i><i>3</i></span>。</div>
+      </div>
+      <div class="dc">
+        <h3>比值寫成分數</h3>
+        <p>前項當分子、後項當分母，比值可以寫成分數，記得約成最簡分數。</p>
+        <div class="dg"><span class="tv" style="align-self:center">比值 =</span><span class="dfr"><span class="ta">前項</span><small>← 分子</small><span class="ln tv"></span><span></span><span class="tb">後項</span><small>← 分母</small></span></div>
+        <div class="ex">例：6 : 9 的比值 = <span class="fr"><i>6</i><i>9</i></span> = <span class="fr"><i>2</i><i>3</i></span>。比值可以是整數、最簡分數、帶分數或小數，例如 3 : 4 的比值是 0.75，5 : 2 的比值是 2<span class="fr"><i>1</i><i>2</i></span>。</div>
+      </div>
+      <div class="dc">
+        <h3>最簡整數比</h3>
+        <p>前項、後項都是整數，而且<strong>互質</strong>（最大公因數是 1），就是最簡整數比，也叫最簡單整數比。</p>
+        <div class="dg"><span class="hug"><span class="lab2">互質</span><span class="brk"></span><span><span class="ta">前項</span> : <span class="tb">後項</span></span></span><span style="align-self:flex-end">→ 最簡整數比</span></div>
+        <div class="ex">例：6 和 9 的最大公因數是 3，6 : 9 不是最簡整數比。同除以 3 → <strong>2 : 3</strong>，2 和 3 互質，就是最簡整數比。</div>
+      </div>
+      <div class="dc dwide">
+        <h3>同類量的比、異類量的比</h3>
+        <div class="two">
+          <div><p><b>同類量</b>：兩個數量的單位一樣。</p><p class="ex2">6 杯果汁 : 9 杯水 = 6 : 9<br>比值 <span class="fr"><i>2</i><i>3</i></span>：果汁是水的 <span class="fr"><i>2</i><i>3</i></span> 倍。</p></div>
+          <div><p><b>異類量</b>：兩個數量的單位不一樣。</p><p class="ex2">6 張點券 : 3 枝冰棒 = 6 : 3<br>比值 2：每 1 枝冰棒要 2 張點券。</p></div>
+        </div>
+        <div class="ex">異類量的比值，可以想成「每 1 個後項，對應幾個前項」，例如每枝筆幾元。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="simp">
+  <div class="in">
+    <h2>七、化成最簡整數比</h2>
+    <p class="key"><small>重點</small>用同一個數去除前、後兩個數，除到不能再除。（也叫最簡單整數比）</p>
+    <p class="lead">輸入兩個數，可以是整數、小數或分數，看看化簡的步驟。有些課本叫「最簡單整數比」，意思一樣。</p>
+    <ol class="cpa"><li><b>① 動手玩</b>把杯子平分成幾組</li><li><b>② 看圖</b>看分組圖</li><li><b>③ 寫算式</b>一步一步化簡</li></ol>
+    <div class="card" id="sgroup" style="margin-bottom:20px"><h3>① 動手分組</h3><p style="margin:0 0 6px">把 <b id="sgq"></b> 平分成幾組，每一組的果汁和水都要一樣多。最多可以分成幾組？</p>
+      <div id="sgcups"></div>
+      <div class="kbar"><strong>平分成</strong><span id="sgk" style="display:flex;flex-wrap:wrap;gap:8px"></span><button class="chip" id="sgnew">換一組</button></div>
+      <p class="msg" id="sgmsg" aria-live="polite"></p></div>
+    <div class="tool">
+      <div class="card">
+        <h3>自己輸入兩個數</h3>
+        <div class="inp"><input id="sa" value="1.2" inputmode="decimal" aria-label="前項"><span>:</span><input id="sb" value="0.8" inputmode="decimal" aria-label="後項"></div>
+        <p class="hint"><span id="sprev" class="prev"></span>分數請打成 3/4 的樣子。試試：18 : 24、1.2 : 0.8、<span class="fr"><i>1</i><i>2</i></span> : <span class="fr"><i>2</i><i>3</i></span></p>
+        <div class="acts"><button class="go" id="sgo">化簡</button></div>
+      </div>
+      <div class="card" aria-live="polite"><div id="sviz"></div><h3 style="margin-top:14px">③ 寫算式</h3><ol class="steps" id="ssteps"></ol><div class="res" id="sres"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="scale">
+  <div class="in">
+    <h2>八、比例尺</h2>
+    <p class="key"><small>重點</small>地圖上 1 公分，代表實際的好多公分。</p>
+    <p class="lead">地圖上的距離和實際距離的比，叫做比例尺。比例尺 1 : 1000 表示地圖上 1 公分，實際是 1000 公分。</p>
+    <p style="font-weight:700;margin:0 0 8px">比例尺</p><div class="pgrid sgrid" id="mk" role="group" aria-label="選擇比例尺"></div>
+    <div class="lab">
+      <div class="card">
+        <div class="map" id="map"></div>
+        <div id="ruler"></div>
+        <p class="hint" id="mapcap" style="margin-top:0"></p>
+      </div>
+      <div class="panel">
+        <div class="st"><label id="lmc">地圖上學校到公園的距離（公分）</label>
+          <div class="sp" role="group" aria-labelledby="lmc"><button id="mcm" aria-label="少 1 公分">−</button><output id="mcv">4</output><button id="mcp" aria-label="多 1 公分">+</button></div></div>
+        <div id="mkx" style="text-align:center"></div>
+        <div class="val" id="mcalc" style="text-align:left;font-size:17px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="quiz">
+  <div class="in quiz">
+    <h2>九、練習題</h2>
+    <p class="key"><small>重點</small>不會的時候，先按「唸題目」或「給我提示」。比值可以寫成 3/4。</p>
+    <p class="lead">每次的數字都不一樣。比值可以寫分數（3/4）、帶分數（1又1/2）或小數。</p>
+    <div class="segbar pm" id="pm" role="group" aria-label="練習或闖關"><button data-g="0" aria-pressed="true">練習</button><button data-g="1" aria-pressed="false">果汁闖關</button></div>
+    <div id="gwrap" hidden><p class="gtitle">果汁闖關地圖</p><p class="hint" style="margin-top:0">每一站 5 題。答對 3 題就過關，全部答對拿 3 顆星！</p><div class="gmap" id="gmap"></div></div>
+    <div class="card gres" id="gres" hidden></div>
+    <div class="segbar" id="lv" role="group" aria-label="作答方式"><button data-l="0" aria-pressed="false">看例題</button><button data-l="1" aria-pressed="false">分步作答</button><button data-l="2" aria-pressed="true">自己作答</button></div>
+    <div class="qbar"><label class="qsel" for="qsel" id="catlab">題型<select id="qsel"></select></label><label class="qsel">數字簡單一點<button class="sw" id="ez" aria-pressed="false" aria-label="數字簡單一點"></button></label></div>
+    <details class="card tq" id="tq"><summary>老師出題</summary>
+      <p class="hint" style="margin-top:6px">輸入課本或自己想的數字，出一題給全班一起算。</p>
+      <div class="qsel" style="margin:10px 0"><label for="tqt">題型</label><select id="tqt"><option value="0">求比值</option><option value="1">化成最簡整數比</option><option value="2">找未知數</option><option value="3">按比分配（部分與全部）</option></select></div>
+      <div id="tqf"></div>
+      <p class="err" id="tqe"></p>
+      <button class="go" id="tqgo">出這一題</button>
+    </details>
+    <div class="qbox">
+      <div class="ghead" id="ghead" hidden><button class="chip" id="gback">← 地圖</button><b id="gname"></b><span class="gcups" id="gcups"></span></div>
+      <div class="qhead"><span class="qtag" id="qtag"></span><span class="score" id="score">答對 0 / 0 題</span></div>
+      <div class="qtext" id="qtext"></div>
+      <div class="qtools"><button class="chip" id="qread">唸題目</button><button class="chip" id="qhintb">給我提示</button></div>
+      <div id="qans"></div>
+      <div id="qhint" aria-live="polite"></div>
+      <div class="acts"><button class="go" id="qchk">對答案</button><button class="go sec" id="qnext">下一題</button></div>
+      <div class="fb" id="qfb" aria-live="polite"></div>
+    </div>
+    <div id="wrongs" style="margin-top:20px"></div>
+    <div id="stats" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<section class="band alt" id="mist">
+  <div class="in">
+    <h2>十、常見錯誤</h2>
+    <p class="key"><small>重點</small>寫完以後，檢查有沒有犯這 4 個錯。</p>
+    <p class="lead">寫完題目，檢查一下有沒有犯這些錯。</p>
+    <div class="notes">
+      <div class="card"><h3>前後項寫反</h3><p>3 杯果汁、5 杯水，「水和果汁的比」是多少？</p><p class="wr"><b class="bad">錯</b>3 : 5</p><p class="wr"><b class="good">對</b>5 : 3</p><p class="hint">題目先說到的是前項。</p></div>
+      <div class="card"><h3>比和比值搞混</h3><p>2 : 3 的比值是多少？</p><p class="wr"><b class="bad">錯</b>2 : 3</p><p class="wr"><b class="good">對</b><span class="fr"><i>2</i><i>3</i></span></p><p class="hint">比值是一個數，不會有「:」。</p></div>
+      <div class="card"><h3>沒有化到最簡</h3><p>把 12 : 18 化成最簡整數比。</p><p class="wr"><b class="bad">錯</b>6 : 9</p><p class="wr"><b class="good">對</b>2 : 3</p><p class="hint">用最大公因數 6 去除，一次化到兩項互質。</p></div>
+      <div class="card"><h3>部分和全部搞混</h3><p>糖 2 克、水 18 克，「糖和糖水的比」是多少？</p><p class="wr"><b class="bad">錯</b>2 : 18</p><p class="wr"><b class="good">對</b>2 : 20 = 1 : 10</p><p class="hint">糖水是全部，等於糖 + 水。</p></div>
+    </div>
+  </div>
+</section>
+<footer>
+  <details class="cur"><summary>課綱對照（老師參考）</summary>
+    <ul>
+      <li><b>學習表現 n-III-9</b>：理解比例關係的意義，並能據以觀察、表述、計算與解題。</li>
+      <li><b>學習內容 N-6-6</b> 比與比值，網頁對應如下：
+        <ul>
+          <li>同類量與異類量的比值意義：一、調一杯果汁；六、名詞整理；練習題「異類量的比」</li>
+          <li>相等的比的兩種倍數關係：二、相等的比；練習題「相等的比」「找未知數」「前後項的倍數」</li>
+          <li>比的應用問題：三、部分與全部；四、調色；五、鬆餅食譜；練習題、果汁闖關</li>
+        </ul></li>
+      <li><b>比例尺</b>屬於 S-6-2（放大、縮小與比例尺單元），預設關閉，可在設定打開。</li>
+      <li>速度（N-6-7）、百分率與基準量（N-6-8）屬於其他單元，這裡沒有放入。</li>
+    </ul>
+  </details>
+  比與比值果汁教室 · 國小六年級數學
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NB=/ : /g;
+const fixNode=n=>{if(n.nodeType===3){if(n.nodeValue.includes(' : '))n.nodeValue=n.nodeValue.replace(NB,'\u00a0:\u00a0')}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.nodeName)){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())if(t.nodeValue.includes(' : '))t.nodeValue=t.nodeValue.replace(NB,'\u00a0:\u00a0')}};
+fixNode(document.body);
+const nbObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fixNode(m.target);else m.addedNodes.forEach(fixNode)}});
+nbObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const red=(n,d)=>{const g=gcd(n,d)||1;return [n/g,d/g]};
+const term=d=>{while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1};
+const fr=(n,d)=>{[n,d]=red(n,d);return d===1?`${n}`:`<span class="fr"><i>${n}</i><i>${d}</i></span>`};
+const dec=(n,d)=>+(n/d).toFixed(4)+'';
+const mixed=(n,d)=>{[n,d]=red(n,d);return `${Math.floor(n/d)}<span class="fr"><i>${n%d}</i><i>${d}</i></span>`};
+const valHTML=(a,b)=>{const [n,d]=red(a,b);let s=`${a} ÷ ${b} = ${fr(a,b)}`;if(d!==1&&n>d)s+=` = ${mixed(n,d)}`;if(d!==1&&term(d))s+=` = ${dec(n,d)}`;return s};
+const frs=(n,d)=>`<span class="fr"><i>${n}</i><i>${d}</i></span>`,fracify=t=>t.replace(/(\d+)\/(\d+)/g,(m,a,b)=>frs(a,b));
+const valBars=(a,b,la,lb)=>{const M=Math.max(a,b),u=100/M;const row=(n,c)=>Array.from({length:n},()=>`<i class="${c}" style="width:${u}%"></i>`).join('');
+  return `<div class="vb"><b class="ta">${la} ${a}</b><div class="vrow">${row(a,'o')}</div><b class="tb">${lb} ${b}</b><div class="vrow">${row(b,'b')}</div><span></span><div class="vmark"><span style="width:calc(${b*u}% - 6px)">${lb}的長度 = 1 倍</span></div></div><p class="vcap">${la}是${lb}的 ${fr(a,b)} 倍，所以比值 = ${fr(a,b)}</p>`};
+const groupViz=(x,y,la='前項',lb='後項')=>{const g=gcd(x,y),a=x/g,b=y/g,show=Math.min(g,12),cap=n=>Math.min(n,24);
+  const dots=(n,c)=>Array.from({length:cap(n)},()=>`<i class="dot ${c}"></i>`).join('')+(n>24?'…':'');
+  const box=`<div class="gbox"><span>${dots(a,'o')}</span><span>${dots(b,'b')}</span></div>`;
+  return `<h4>分組圖：${la} ${x} 個、${lb} ${y} 個，平分成 ${g} 組</h4><div class="grp">${box.repeat(show)}${g>show?`<b style="align-self:center">…共 ${g} 組</b>`:''}</div><p class="vcap">每一組都是 ${a} 個 : ${b} 個 → 最簡整數比 ${a} : ${b}</p>`};
+const cmpBars=(rows,cap)=>{const M=Math.max(...rows.map(r=>r.v));return `<div class="vb">${rows.map(r=>`<b>${r.l}</b><div class="vrow"><i class="o" style="width:${r.v/M*72}%"></i><span class="cv" style="align-self:center;margin-left:8px;font-weight:700;white-space:nowrap">${r.t}</span></div>`).join('')}</div><p class="vcap">${cap}</p>`};
+const barViz=(s,w,la,lb,T,unit)=>{const N=s+w,row=Array.from({length:N},(_,i)=>`<i class="${i<s?'o':'b'}" style="width:${100/N}%"></i>`).join('');return `<h4>線段圖：${la} ${s} 份、${lb} ${w} 份</h4><div class="vrow">${row}</div><p class="vcap">全部 ${N} 份 = ${T} ${unit} → 1 份 = ${+(T/N).toFixed(2)} ${unit}</p>`};
+const rectViz=(L,W)=>{const sc=150/Math.max(L,W);return `<h4>長方形</h4><div style="display:flex;align-items:center;gap:10px"><div style="width:${L*sc}px;height:${W*sc}px;border:2px solid var(--ink);background:var(--hl)"></div><span class="nw">寬 ${W} 公分</span></div><p class="vcap" style="margin-top:4px">長 ${L} 公分</p>`};
+const ixv=(a,b,c,d,m,dir)=>`<h4>同一個比裡的倍數</h4><div class="ix"><span>${a}</span><span class="ar">${dir?'←':'→'} ×${m}</span><span>${b}</span><span class="${dir?'qm':''}">${c}</span><span class="ar">${dir?'←':'→'} ×${m}</span><span class="${dir?'':'qm'}">${d}</span></div>`;
+const kx=(a,b,A,B,lab,unk,la='',lb='')=>`<div class="kx">${la||lb?`<span></span><span class="h">${la}</span><span></span><span class="h">${lb}</span>`:''}<span></span><span>${a}</span><span>:</span><span>${b}</span><span></span><span class="ar">↓ ${lab}</span><span></span><span class="ar">↓ ${lab}</span><span>=</span><span class="${unk==='A'?'qm':''}">${A}</span><span>:</span><span class="${unk==='B'?'qm':''}">${B}</span></div>`;
+const sugarViz=(s,w,T,k,A)=>{const N=s+w,row=Array.from({length:N},(_,i)=>`<i class="${i<s?'o':'b'}" style="width:${100/N}%"></i>`).join('');
+  return `<h4>線段圖：糖 ${s} 格、水 ${w} 格，全部 ${N} 格</h4><div class="vrow">${row}</div><p class="vcap">全部 ${N} 格 = ${T} 克 → 1 格 = ${T} ÷ ${N} = ${k} 克 → 糖 ${s} 格 = ${A} 克</p>`};
+const cupRow=(n,c,small,from=n,gap=70)=>Array.from({length:n},(_,i)=>`<svg class="cup ${c}${small?' s':''}${i>=from?' pop':''}" ${i>=from?`style="animation-delay:${Math.min(i-from,25)*gap}ms"`:''} aria-hidden="true"><use href="#cup"/></svg>`).join('');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const again=(el,c)=>{el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c)};
+const burst=el=>{el.classList.add('burst');el.querySelector('.stamp')?.remove();const s=document.createElement('span');s.className='stamp';s.textContent='✓';s.setAttribute('aria-hidden','true');el.append(s)};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgbMix=(c1,c2,t)=>{const a=hx(c1),b=hx(c2);return `rgb(${a.map((v,i)=>Math.round(v*t+b[i]*(1-t))).join(',')})`};
+const hsl=c=>{let [r,g,b]=hx(c).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s2=0;if(d){s2=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,s2,l]};
+const hueMix=(c1,c2,t)=>{const a=hsl(c1),b=hsl(c2);return `hsl(${Math.round(a[0]*t+b[0]*(1-t))},${Math.round((a[1]*t+b[1]*(1-t))*68)}%,${Math.round((a[2]*t+b[2]*(1-t))*100)}%)`};
+const mix=(a,b)=>rgbMix('#ff8a1f','#fff6c8',.25+.75*a/(a+b));
+const paint=(svg,a,b)=>{svg.style.setProperty('--fill',mix(a,b));svg.querySelectorAll('use').forEach(u=>u.style.fill=mix(a,b))};
+const sty=document.createElement('style');sty.textContent='.liq{fill:var(--fill,#ff8a1f)}';document.head.append(sty);
+
+/* lab */
+const S={j:2,w:3,k:2};
+const tasteOf=v=>v>=1?'味道：很濃':v>=.5?'味道：剛好':v>=.25?'味道：有點淡':'味道：太淡了';
+function lab(){
+  $('jv').textContent=S.j;$('wv').textContent=S.w;
+  const sw=S.sw,p=sw?S.w:S.j,q=sw?S.j:S.w;
+  $('ra').textContent=p;$('rb').textContent=q;$('ra').className=sw?'b':'a';$('rb').className=sw?'a':'b';
+  $('terms').innerHTML=sw?'<span>前項＝水杯數</span><span>後項＝果汁杯數</span>':'<span>前項＝果汁杯數</span><span>後項＝水杯數</span>';
+  $('swap').textContent=sw?'換回 果汁 : 水':'把前後項交換';
+  $('rowJ').innerHTML='<b>濃縮果汁</b>'+cupRow(S.j,'j',0,S.pj??0);
+  $('rowW').innerHTML='<b>水</b>'+cupRow(S.w,'w',0,S.pw??0);
+  if(S.pj!=null&&(S.pj!==S.j||S.pw!==S.w))again($('pit'),'slosh');
+  if(S.psw!=null&&S.psw!==sw)again($('ra').parentNode,'flip');
+  S.pj=S.j;S.pw=S.w;S.psw=sw;
+  $('rv').innerHTML=`<span class="vl">${sw?'水 : 果汁':'果汁 : 水'} 的比值</span><span class="nw">${valHTML(p,q)}</span>`+(sw?`<br><small>前後項交換後，比值變成 ${fr(S.j,S.w)} 的倒數。寫比的時候，要注意誰在前、誰在後。</small>`:'');
+  $('taste').textContent=tasteOf(S.j/S.w);
+  $('vbar').innerHTML=valBars(p,q,sw?'水':'果汁',sw?'果汁':'水');
+  paint($('pit'),S.j,S.w);
+  same();
+}
+const step=(k,d)=>()=>{S[k]=Math.min(10,Math.max(1,S[k]+d));lab()};
+$('swap').onclick=()=>{S.sw=!S.sw;lab()};
+$('jm').onclick=step('j',-1);$('jp').onclick=step('j',1);$('wm').onclick=step('w',-1);$('wp').onclick=step('w',1);
+
+/* equal ratios */
+$('kb').innerHTML=[2,3,4,5].map(k=>`<button class="chip" data-k="${k}">× ${k}</button>`).join('');
+$('kb').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.k=+b.dataset.k;same()};
+function same(){
+  const [a,b]=red(S.j,S.w),k=S.k,A=a*k,B=b*k;
+  document.querySelectorAll('#kb .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.k===k));
+  $('o1').innerHTML=cupRow(a,'j',1);$('o2').innerHTML=cupRow(b,'w',1);
+  const an=S.pk!==k||S.pa!==a||S.pb!==b;S.pk=k;S.pa=a;S.pb=b;
+  $('n1').innerHTML=cupRow(A,'j',1,an?0:A,45);$('n2').innerHTML=cupRow(B,'w',1,an?0:B,45);
+  $('kt').textContent=`變成 ${k} 倍`;
+  const jug=(n,anim)=>Array.from({length:n},(_,i)=>`<svg class="${anim?'pop':''}" style="animation-delay:${i*120}ms" aria-hidden="true"><use href="#jug"/></svg>`).join('');
+  $('m1').innerHTML=jug(1,0);$('m2').innerHTML=jug(k,an);
+  $('m1').querySelectorAll('svg').forEach(v=>paint(v,a,b));$('m2').querySelectorAll('svg').forEach(v=>paint(v,A,B));
+  $('m2t').textContent=`${k} 壺：量變多了，味道沒變`;
+  $('eqm').innerHTML=`<li><b>原來</b><span class="nw">${a} : ${b}</span><span class="nw">比值 ${fr(a,b)}</span></li><li><b>× ${k}</b><span class="nw">${A} : ${B}</span><span class="nw">比值 <span class="fr"><i>${A}</i><i>${B}</i></span> = ${fr(A,B)}</span></li><li>比值一樣，所以 <span class="nw"><em>${a} : ${b} = ${A} : ${B}</em></span>，是相等的比。</li>`;
+  $('twom').innerHTML=`<div class="tm"><span>${a}</span><span class="ar">← ×${fr(a,b)}</span><span>${b}</span><span class="ar">↓ ×${k}</span><span></span><span class="ar">↓ ×${k}</span><span>${A}</span><span class="ar">← ×${fr(a,b)}</span><span>${B}</span></div><ul class="rlist" style="border:0;padding:0"><li><b>上下看</b><span>兩個比之間：前項、後項都乘以 ${k}。</span></li><li><b>左右看</b><span>同一個比裡：前項是後項的 ${fr(a,b)} 倍，就是比值。兩個比的比值一樣。</span></li></ul>`;
+}
+
+/* part and whole */
+const PW={s:2,w:3};
+const f2=x=>+x.toFixed(2);
+function part(){
+  const {s,w}=PW,N=s+w,bm=$('bm');
+  $('psv').textContent=s;$('pwv').textContent=w;
+  if(PW.key!==s+'/'+w){PW.key=s+'/'+w;
+  bm.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
+  bm.innerHTML=`<div class="lb ta" style="grid-column:span ${s}">糖 ${s} 格</div><div class="lb tb" style="grid-column:span ${w}">水 ${w} 格</div>`+
+    `<div class="top ta" style="grid-column:span ${s}"></div><div class="top tb" style="grid-column:span ${w}"></div>`+
+    Array.from({length:N},(_,i)=>`<div class="seg grow ${i<s?'sg':'wt'}" style="animation-delay:${i*60}ms"></div>`).join('')+
+    `<div class="bot" style="grid-column:1/-1"></div><div class="all" style="grid-column:1/-1">糖水（全部）${N} 格</div>`;}
+  $('prl').innerHTML=`<dt>糖 : 水</dt><dd>${s} : ${w}　比值 ${fr(s,w)}</dd><dt>糖 : 糖水</dt><dd>${s} : ${N}　比值 ${fr(s,N)}</dd><dt>水 : 糖水</dt><dd>${w} : ${N}　比值 ${fr(w,N)}</dd>`;
+  const T=parseFloat($('ptot').value),c=$('pcalc');
+  if(!(T>0)){c.innerHTML='<span class="err">請輸入大於 0 的克數。</span>';return}
+  const k=f2(T/N);
+  const S2=f2(s*T/N),W2=f2(w*T/N);
+  c.innerHTML=`<ul class="rlist" style="margin:0;padding:0;border:0"><li style="font-weight:700">方法一：算一格</li><li><span class="nw">一格 = ${T} ÷ ${N} = ${k} 克</span></li><li><span class="nw">糖 = ${s} × ${k} = <em>${S2} 克</em></span></li><li><span class="nw">水 = ${w} × ${k} = ${W2} 克</span></li><li style="font-weight:700;margin-top:8px">方法二：相等的比</li><li><span class="nw">糖 : 糖水 = ${s} : ${N} = □ : ${T}</span></li><li><span class="nw">${T} ÷ ${N} = ${k}，</span><span class="nw">前後項都乘以 ${k}</span></li><li><span class="nw">□ = ${s} × ${k} = <em>${S2} 克</em></span></li>${Number.isInteger(T/N)?'':'<li class="hint">除不盡時，答案四捨五入到小數第二位。</li>'}</ul>`;
+}
+const pwstep=(k,d,max)=>()=>{PW[k]=Math.min(max,Math.max(1,PW[k]+d));part()};
+$('psm').onclick=pwstep('s',-1,6);$('psp').onclick=pwstep('s',1,6);$('pwm').onclick=pwstep('w',-1,12);$('pwp').onclick=pwstep('w',1,12);
+$('ptot').addEventListener('input',part);
+
+/* paint */
+const PS=[{n:'紅＋白（粉紅色）',a:'紅色',b:'白色',ca:'#e0262f',cb:'#ffffff',sp:'srgb'},{n:'藍＋黃（綠色）',a:'藍色',b:'黃色',ca:'#1d5fd8',cb:'#ffd21f',sp:'oklch'}];
+const P={s:1,a:1,b:1,ta:4,tb:6};
+const pcol=(a,b)=>{const p=PS[P.s],t=a/(a+b);return p.sp==='srgb'?rgbMix(p.ca,p.cb,t):hueMix(p.ca,p.cb,t)};
+const drops=(n,c)=>Array.from({length:n},()=>`<i style="background:${c}"></i>`).join('');
+$('pk').innerHTML=PS.map((p,i)=>`<button class="chip" data-s="${i}">${p.n.replace(/（.*）/,'')}</button>`).join('');
+$('pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.s=+b.dataset.s;paintUI()};
+function newTarget(){let s,t,k;do{[s,t]=cop();k=R(2,3)}while(s*k>10||t*k>10||(s*k===P.ta&&t*k===P.tb));P.ta=s*k;P.tb=t*k;P.a=1;P.b=1;paintUI()}
+$('pnew').onclick=newTarget;
+$('phide').onclick=()=>{P.hide=!P.hide;$('phide').setAttribute('aria-pressed',P.hide);paintUI()};
+function paintUI(){
+  const p=PS[P.s];
+  document.querySelectorAll('#pk .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.s===P.s));
+  $('lp1').textContent=p.a+'（匙）';$('lp2').textContent=p.b+'（匙）';
+  $('p1v').textContent=P.a;$('p2v').textContent=P.b;
+  $('tb').style.background=pcol(P.ta,P.tb);$('yb').style.background=pcol(P.a,P.b);
+  $('td1').innerHTML=P.hide?'':drops(P.ta,p.ca);$('td2').innerHTML=P.hide?'':drops(P.tb,p.cb);
+  $('yd1').innerHTML=drops(P.a,p.ca);$('yd2').innerHTML=drops(P.b,p.cb);
+  $('tr').textContent=P.hide?'？ : ？':`${P.ta} : ${P.tb}`;$('yr').textContent=`${P.a} : ${P.b}`;
+  $('pv').innerHTML=`你的比值 = ${valHTML(P.a,P.b)}`;
+  const m=$('pmsg'),d=P.a*P.tb-P.ta*P.b;
+  const same=P.a===P.ta&&P.b===P.tb,win=d===0&&!same;
+  if(win&&!P.hit){P.hit=1;again($('yb'),'cele');again($('tb'),'cele');burst($('yb').parentNode)}
+  if(!win){P.hit=0;$('yb').parentNode.querySelector('.stamp')?.remove()}
+  if(same){m.className='msg';m.textContent=P.hide?'顏色對了，可是匙數和老師的一樣。換一組相等的比試試。':`這組和老師用的匙數一樣。找一個和 ${P.ta} : ${P.tb} 相等的比。`}
+  else if(d===0){m.className='msg ok';m.innerHTML=P.a===P.ta?'':`顏色一樣。${P.a} : ${P.b} = ${P.ta} : ${P.tb}，比值都是 ${fr(P.a,P.b)}。`+(gcd(P.a,P.b)===1?`而且 ${P.a} : ${P.b} 已經是最簡整數比。`:'想一想：能不能用更少的匙數？')}
+  else{m.className='msg';m.textContent=d>0?`${p.a}放太多了，顏色比老師的深。`:`${p.a}放太少了，顏色比老師的淺。`}
+}
+const pstep=(k,d)=>()=>{P[k]=Math.min(10,Math.max(1,P[k]+d));paintUI()};
+$('p1m').onclick=pstep('a',-1);$('p1p').onclick=pstep('a',1);$('p2m').onclick=pstep('b',-1);$('p2p').onclick=pstep('b',1);
+
+/* recipe */
+const ING=[['鬆餅粉',200,'g'],['牛奶',160,'mL'],['蛋',2,'顆'],['糖',20,'g']];
+let ppl=6;
+$('rk').innerHTML=[2,4,6,8,10,12].map(n=>`<button class="chip" data-n="${n}">${n} 人</button>`).join('');
+$('rk').onclick=e=>{const b=e.target.closest('button');if(!b)return;ppl=+b.dataset.n;recipe()};
+function recipe(){
+  document.querySelectorAll('#rk .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.n===ppl));
+  $('rh').textContent=`${ppl} 人份`;
+  $('rt').innerHTML=ING.map(([n,q,u])=>`<tr><td>${n}</td><td class="n">${q} ${u}</td><td class="n"><strong>${q*ppl/4}</strong> ${u}</td></tr>`).join('');
+  const from=recipe.prev??0;
+  $('cakes').innerHTML='<div class="plate"></div>'+Array.from({length:ppl},(_,i)=>i>=from?`<div class="cake drop" style="animation-delay:${(i-from)*90}ms"></div>`:'<div class="cake"></div>').join('')+`<div class="butter drop" style="animation-delay:${Math.max(0,ppl-from)*90}ms"></div>`;
+  recipe.prev=ppl;
+  const [f1,m1]=[200*ppl/4,160*ppl/4],[x,y]=red(200,160);
+  const mul=ppl===4?'1（不變）':fr(ppl,4);
+  $('ccap').textContent=`${ppl} 人份，${ppl} 片鬆餅`;
+  $('rm').innerHTML=`<li><b>人數</b><span class="nw">4 人 → ${ppl} 人，乘以 <em>${mul}</em></span></li><li style="margin-top:4px;font-weight:700">鬆餅粉 : 牛奶 的比</li><li><b>4 人份</b><span class="nw">200 : 160 = <em>${x} : ${y}</em></span></li><li><b>${ppl} 人份</b><span class="nw">${f1} : ${m1} = <em>${x} : ${y}</em></span></li><li>比沒有變，味道一樣。</li>`;
+}
+
+/* scale */
+const MS={sc:1000,c:4};
+const fmtM=cm=>{const m=cm/100;return m>=1000?`${m} 公尺 = ${m/1000} 公里`:`${m} 公尺`};
+$('mk').innerHTML=[100,500,1000,5000,10000].map(v=>`<button class="chip" data-v="${v}">1 : ${v}</button>`).join('');
+$('mk').onclick=e=>{const b=e.target.closest('button');if(!b)return;MS.sc=+b.dataset.v;scale()};
+$('map').innerHTML='<div class="blk" style="left:14%;top:96px;width:16%;height:22px"></div><div class="blk park" style="left:56%;top:94px;width:22%;height:26px"></div><div class="blk" style="left:84%;top:8px;width:12%;height:18px"></div><div class="blk" style="left:34%;top:6px;width:14%;height:16px"></div><div class="river"></div><div class="dash" id="mdash"></div><div class="pin" id="pa"><i></i>學校</div><div class="pin" id="pb"><i></i>公園</div>';
+function scale(){
+  const {sc,c}=MS,L=5,W=c*9;
+  document.querySelectorAll('#mk .chip').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===sc));
+  $('mcv').textContent=c;
+  $('pa').style.left=L+'%';$('pb').style.left=(L+W)+'%';
+  $('mdash').style.left=L+'%';$('mdash').style.width=W+'%';
+  $('ruler').innerHTML=`<div class="rl2" style="margin-left:${L}%;width:${W}%">${Array.from({length:c},(_,i)=>`<i><b>${i}</b></i>`).join('')}<b>${c}</b></div>`;
+  $('mapcap').textContent=`尺上每 1 格是地圖上的 1 公分，代表實際的 ${fmtM(sc)}。`;
+  $('mkx').innerHTML=kx(1,sc,c,c*sc,`×${c}`,'B','地圖上','實際（公分）');
+  $('mcalc').innerHTML=`<ul class="rlist" style="margin:0;padding:0;border:0"><li><b>比例尺</b><span class="nw">1 : ${sc}</span></li><li><span class="nw">地圖上 1 公分</span><span class="nw">→ 實際 ${sc} 公分</span></li><li><span class="nw">地圖上 ${c} 公分</span><span class="nw">→ 實際 ${c} × ${sc}</span><span class="nw">= <em>${c*sc} 公分</em></span></li><li><span class="nw">${c*sc} 公分</span><span class="nw">= ${fmtM(c*sc)}</span></li></ul>`;
+}
+const mstep=d=>()=>{MS.c=Math.min(10,Math.max(1,MS.c+d));scale()};
+$('mcm').onclick=mstep(-1);$('mcp').onclick=mstep(1);
+
+/* simplest ratio */
+function parse(s){
+  s=String(s).trim().replace(/／/g,'/').replace(/．/g,'.');
+  let m=s.match(/^(\d+)\s*(?:又|\s)\s*(\d+)\/(\d+)$/);if(m){const d=+m[3];return d?{n:+m[1]*d+ +m[2],d,f:1,k:0}:null}
+  m=s.match(/^(\d+)\/(\d+)$/);if(m){const d=+m[2];return d?{n:+m[1],d,f:1,k:0}:null}
+  m=s.match(/^(\d+)(?:\.(\d+))?$/);if(m){const k=(m[2]||'').length;return {n:+(m[1]+(m[2]||'')),d:10**k,f:0,k}}
+  return null;
+}
+function simpSteps(p,q){
+  const st=[];let x,y;
+  const show=v=>v.f?frs(v.n,v.d):(v.k?(v.n/v.d).toFixed(v.k):`${v.n}`);
+  if(p.f||q.f){
+    const L=lcm(p.d,q.d);x=p.n*(L/p.d);y=q.n*(L/q.d);
+    st.push(`有分數，分母 ${p.d} 和 ${q.d} 的最小公倍數是 ${L}，前後項同乘以 ${L}<br><span class="nw">→ ${show(p)} : ${show(q)} = ${x} : ${y}</span>`);
+  }else if(p.k||q.k){
+    const K=Math.max(p.k,q.k),M=10**K;x=p.n*(M/p.d);y=q.n*(M/q.d);
+    st.push(`有小數，前後項同乘以 ${M} 變成整數<br><span class="nw">→ ${show(p)} : ${show(q)} = ${x} : ${y}</span>`);
+  }else{x=p.n;y=q.n;st.push(`兩項都是整數 → ${x} : ${y}`)}
+  const g=gcd(x,y);
+  if(g>1)st.push(`${x} 和 ${y} 的最大公因數是 ${g}，前後項同除以 ${g}<br><span class="nw">→ ${x/g} : ${y/g}</span>`);
+  else st.push(`${x} 和 ${y} 的最大公因數是 1，已經是最簡整數比`);
+  return {st,x:x/g,y:y/g,X:x,Y:y};
+}
+function simp(){
+  const p=parse($('sa').value),q=parse($('sb').value),ol=$('ssteps'),res=$('sres');
+  if(!p||!q){$('sviz').innerHTML='';ol.innerHTML='';res.innerHTML='<span class="err" style="font-size:17px">請輸入正的整數、小數或分數（例如 3/4）。</span>';return}
+  if(p.n===0||q.n===0){$('sviz').innerHTML='';ol.innerHTML='';res.innerHTML='<span class="err" style="font-size:17px">前項、後項都要大於 0 喔。</span>';return}
+  const r=simpSteps(p,q);
+  ol.innerHTML=r.st.map(t=>`<li>${t}</li>`).join('');
+  res.textContent=`${r.x} : ${r.y}`;
+  $('sviz').innerHTML='<h3>② 看圖</h3>'+(r.X+r.Y<=400?groupViz(r.X,r.Y):'<p class="hint">數字太大，就不畫分組圖了。</p>');
+}
+$('sgo').onclick=simp;
+const SGP=[[12,8],[6,9],[10,15],[8,12],[12,18],[9,6],[4,10]];let sgi=0,sgk=0;
+function sgroup(){const [x,y]=SGP[sgi],g=gcd(x,y);$('sgq').textContent=`${x} 杯果汁和 ${y} 杯水`;
+  $('sgk').innerHTML=[2,3,4,5,6].map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k===sgk}">${k} 組</button>`).join('');
+  const m=$('sgmsg');
+  if(!sgk||x%sgk||y%sgk){$('sgcups').innerHTML=`<div class="row">${cupRow(x,'j',1)}</div><div class="row">${cupRow(y,'w',1)}</div>`;
+    m.className='msg';m.textContent=!sgk?'選一個組數試試看。':`${x} 杯果汁和 ${y} 杯水沒辦法平分成 ${sgk} 組，換一個組數。`;return}
+  $('sgcups').innerHTML=`<div class="grp">${Array.from({length:sgk},()=>`<div class="gbox"><span>${cupRow(x/sgk,'j',1)}</span><span>${cupRow(y/sgk,'w',1)}</span></div>`).join('')}</div>`;
+  if(sgk===g){m.className='msg ok';m.innerHTML=`平分成 ${g} 組，每組 ${x/g} 杯果汁、${y/g} 杯水。這是最多能平分的組數，所以 <span class="nw">${x} : ${y} = ${x/g} : ${y/g}</span>，${x/g} : ${y/g} 就是最簡整數比。下面的圖和算式，就是這一組的結果。`;$('sa').value=x;$('sb').value=y;sprev?.();simp()}
+  else{m.className='msg';m.innerHTML=`平分成 ${sgk} 組，每組 ${x/sgk} 杯果汁、${y/sgk} 杯水，<span class="nw">${x} : ${y} = ${x/sgk} : ${y/sgk}</span>。還可以分成更多組嗎？`}}
+$('sgk').onclick=e=>{const b=e.target.closest('button');if(!b)return;sgk=+b.dataset.k;sgroup()};
+$('sgnew').onclick=()=>{sgi=(sgi+1)%SGP.length;sgk=0;sgroup()};
+const prevTxt=v=>{v=v.trim().replace(/／/g,'/');const m=v.match(/^(\d+)\s*(?:又|\s)\s*(\d+)\/(\d+)$/);if(m)return m[1]+frs(m[2],m[3]);return /^\d+\/\d+$/.test(v)?fracify(v):''};
+const sprev=()=>{const a=prevTxt($('sa').value),b=prevTxt($('sb').value);$('sprev').innerHTML=a||b?`你打的是 ${a||$('sa').value.trim().replace(/[<>&]/g,'')} : ${b||$('sb').value.trim().replace(/[<>&]/g,'')}`:''};
+['sa','sb'].forEach(i=>$(i).addEventListener('input',sprev));sprev();
+['sa','sb'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')simp()}));
+
+/* quiz */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const cop=()=>{let s,t;do{s=R(1,EZ?5:9);t=R(1,EZ?5:9)}while(s===t||gcd(s,t)!==1);return [s,t]};
+let EZ=false,SCALE=true,LV=2,ADV=false;
+const LEVELS=[{n:'橘子站',c:'#ff8a1f',t:[0,19],d:'求比值、異類量的比'},{n:'檸檬站',c:'#f3d21c',t:[1],d:'化成最簡整數比'},{n:'葡萄站',c:'#8e5bd6',t:[2,3,20],d:'相等的比、兩種倍數'},{n:'西瓜站',c:'#e84a5f',t:[11,4],d:'部分與全部'},{n:'奇異果站',c:'#7bb83a',t:[12,13],d:'單位不同的比、分數的比'},{n:'藍莓站',c:'#4a6fd6',t:[14,18,15],d:'已知比值、分數的比值、比較濃淡'},{n:'果汁大師',c:'#ff5e8a',t:[0,1,2,3,4,5,6,11,12,13,14,15,18,19,20],d:'全部混在一起'}];
+const GAME={on:false,lv:null,i:0,res:[],end:false};let GBEST=[];try{GBEST=JSON.parse(localStorage.getItem('ratio-game')||'[]')}catch(_){}
+const fruit=(c,cls='')=>`<svg class="${cls}" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="34" r="21" fill="${c}" stroke="#22252a" stroke-width="2"/><ellipse cx="22" cy="27" rx="5" ry="6" fill="#fff" opacity=".45"/><path d="M31 13c3-6 9-8 14-6-2 6-8 9-14 6z" fill="#5aa845" stroke="#22252a" stroke-width="1.5"/><path d="M30 14v-6" stroke="#22252a" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+function gUI(){const on=GAME.on,play=on&&GAME.lv!=null&&!GAME.end;
+  document.querySelectorAll('#pm button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.g===1)===on));
+  $('gwrap').hidden=!(on&&GAME.lv==null);$('gres').hidden=!(on&&GAME.end);$('ghead').hidden=!play;
+  document.querySelector('.qbox').hidden=on&&!play;$('lv').hidden=on&&!play;$('catlab').hidden=on;$('tq').hidden=on;$('score').hidden=play;
+  if(on&&GAME.lv==null)renderMap();if(play)renderGHead()}
+function renderMap(){$('gmap').innerHTML=LEVELS.map((L,i)=>{const lock=i>0&&!(GBEST[i-1]>0),st=GBEST[i]||0;return `<button class="st2" data-lv="${i}"${lock?' disabled':''}>${fruit(lock?'#c5c9ce':L.c)}<span><b>第 ${i+1} 站　${L.n}</b><small>${lock?'先通過上一站':L.d}</small><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></span></button>`}).join('')}
+function renderGHead(){const L=LEVELS[GAME.lv];$('gname').textContent=`${L.n}　第 ${Math.min(GAME.i+1,5)} / 5 題`;
+  $('gcups').innerHTML=Array.from({length:5},(_,i)=>`<svg class="${GAME.res[i]===true?'j':GAME.res[i]===false?'wr':'pd'}" aria-hidden="true"><use href="#cup"/></svg>`).join('')}
+function gStart(i){GAME.lv=i;GAME.i=0;GAME.res=[];GAME.end=false;if(LV===0){LV=1;document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===1))}gUI();newQ();document.querySelector('.qbox').scrollIntoView({block:'start'})}
+function gEnd(){const L=LEVELS[GAME.lv],ok=GAME.res.filter(Boolean).length,st=ok>=5?3:ok===4?2:ok===3?1:0;GBEST[GAME.lv]=Math.max(GBEST[GAME.lv]||0,st);try{localStorage.setItem('ratio-game',JSON.stringify(GBEST))}catch(_){}
+  GAME.end=true;const next=st>0&&GAME.lv<LEVELS.length-1;
+  $('gres').innerHTML=`${fruit(L.c,'fr2')}<h3>${st?`${L.n}過關！`:'差一點點！'}</h3><div class="bigstars">${[0,1,2].map(i=>`<span style="animation-delay:${i*180}ms">${i<st?'★':'☆'}</span>`).join('')}</div><p style="font-size:18px;margin:8px 0 4px">答對 ${ok} / 5 題</p><p class="hint" style="margin:0 0 14px">${st===3?'5 題全對，拿到 3 顆星！':st?'全部答對可以拿到 3 顆星，要再挑戰一次嗎？':'答對 3 題就能過關，再試一次！'}</p><div class="acts">${next?`<button class="go" data-a="next">下一站：${LEVELS[GAME.lv+1].n} →</button>`:''}<button class="go sec" data-a="again">再玩一次</button><button class="go sec" data-a="map">回地圖</button></div>`;
+  gUI();$('gres').scrollIntoView({block:'start'})}
+const fa=st=>st.k==='val'?fr(st.a[0],st.a[1]):st.k==='ch'?st.o[st.a]:st.a;
+const fillA=st=>st.p.replace('［］',`<b class="ga">${fa(st)}</b>`);
+function renderG(){const q=Q.cur;
+  if(LV===0){$('qans').innerHTML=`<p class="gtag">老師示範</p><ol class="steps gs">${q.g.map(st=>`<li>${fillA(st)}</li>`).join('')}</ol>${q.viz?`<div class="viz">${q.viz}</div>`:''}<div class="acts"><button class="go" id="gtry">換我試試</button></div>`;return}
+  const done=q.g.slice(0,q.gi).map(st=>`<li>${fillA(st)} ✓</li>`).join('');let cur='';
+  if(q.gi<q.g.length){const st=q.g[q.gi];cur=st.k==='ch'?`<li>${st.p.replace('［］','')}<br>${st.o.map((o,i)=>`<button class="chip" data-g="${i}">${o}</button>`).join('')}</li>`:`<li>${st.p.replace('［］','<input id="gin" class="gin" inputmode="decimal" autocomplete="off" aria-label="填答案">')}<button class="chip gok" id="gok">確定</button></li>`}
+  let pre='';if(q.viz){const d=document.createElement('div');d.innerHTML=q.viz;d.querySelectorAll('.vcap,h4').forEach(e=>e.remove());d.querySelectorAll('.qm,.cv').forEach(e=>e.textContent='？');d.querySelectorAll('.ar').forEach(e=>e.textContent=e.textContent.replace(/×.*/,'×？'));pre=d.innerHTML}
+  $('qans').innerHTML=`${pre?`<div class="viz" style="margin:0 0 12px;padding:0 0 12px;border:0;border-bottom:1px dashed var(--line)"><p class="gtag">先看圖</p>${pre}</div>`:''}<ol class="steps gs">${done}${cur}</ol><p class="gmsg" id="gmsg" aria-live="polite"></p>`;
+  $('gin')?.focus({preventScroll:true})}
+function gCheck(pick){const q=Q.cur;if(Q.done||q.gi>=q.g.length)return;const st=q.g[q.gi];let ok;
+  if(st.k==='ch'){if(pick==null)return;ok=+pick===st.a}
+  else{const v=$('gin').value.trim();if(!v){$('gin').focus();return}if(st.k==='val'){const p=parse(v);ok=!!p&&p.n*st.a[1]===st.a[0]*p.d}else ok=Math.abs(+v-st.a)<1e-9}
+  if(ok){q.gi++;q.tries=0;renderG();if(q.gi===q.g.length)gFinish();return}
+  q.miss=true;q.tries++;again($('qans'),'shake');
+  $('gmsg').textContent=q.tries>=2?`答案是 ${st.k==='val'?red(st.a[0],st.a[1]).join('/'):st.k==='ch'?st.o[st.a]:st.a}，填進去再按確定。`:'再想想看，看看上面的題目。'}
+function gFinish(){const q=Q.cur;Q.done=true;Q.n++;if(!q.miss){Q.ok++;Q.s1=(Q.s1||0)+1}else{Q.s1=0;Q.wrong.push(q);renderWrong()}record(q,!q.miss);
+  $('score').textContent=`答對 ${Q.ok} / ${Q.n} 題`;$('qfb').className='fb show';again($('qfb'),'pop');
+  $('qfb').innerHTML=`<strong class="ok">${q.miss?'完成了，有幾步再練習一下。':'✓ 每一步都一次答對'}</strong>${q.viz?`<div class="viz">${q.viz}</div>`:''}${Q.s1>=3?'<p style="margin:12px 0 6px;font-weight:700">連續 3 題都一次答對，可以試試自己作答。</p><button class="chip" data-lv="2">試試自己作答</button>':''}`}
+function setLV(l){LV=l;document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===l));Q.s1=0;Q.w2=0;newQ()}
+function renderWrong(){const w=Q.wrong,el=$('wrongs');if(!w.length){el.innerHTML='';return}
+  el.innerHTML=`<details class="card"><summary style="cursor:pointer;font-weight:700">答錯的題目（${w.length} 題）</summary><ol style="padding-left:1.3em">${w.map(q=>`<li style="margin-top:12px"><b>${fracify(q.text)}</b><ol class="steps" style="margin-top:6px">${q.why.map(t=>`<li>${t}</li>`).join('')}</ol></li>`).join('')}</ol><button class="chip" id="wclr">清除錯題</button></details>`;
+  $('wclr').onclick=()=>{Q.wrong=[];saveScore();renderWrong()}}
+const Q={n:0,ok:0,cur:null,done:false,cat:0,h:0,wrong:[],stat:{}};
+try{const d=JSON.parse(localStorage.getItem('ratio-score')||'null');if(d){Q.ok=d.ok|0;Q.n=d.n|0;Q.wrong=Array.isArray(d.wrong)?d.wrong:[];Q.stat=d.stat||{}}}catch(_){}
+function saveScore(){try{localStorage.setItem('ratio-score',JSON.stringify({ok:Q.ok,n:Q.n,wrong:Q.wrong.slice(-30).map(q=>({text:q.text,why:q.why,tag:q.tag})),stat:Q.stat}))}catch(_){}}
+function record(q,ok){if(GAME.on&&GAME.lv!=null&&!GAME.end){GAME.res[GAME.i]=ok;renderGHead()}const s=Q.stat[q.tag]||(Q.stat[q.tag]=[0,0]);s[1]++;if(ok)s[0]++;saveScore();renderStats()}
+function renderStats(){const el=$('stats'),ks=Object.keys(Q.stat);$('score').textContent=`答對 ${Q.ok} / ${Q.n} 題`;if(!ks.length){el.innerHTML='';return}
+  el.innerHTML=`<details class="card"><summary style="cursor:pointer;font-weight:700">成績紀錄：答對 ${Q.ok} / ${Q.n} 題</summary><div class="scroll"><table style="margin-top:10px"><thead><tr><th>題型</th><th class="n">答對</th><th class="n">做過</th><th class="n">答對率</th></tr></thead><tbody>${ks.map(k=>{const [o,n]=Q.stat[k];return `<tr><td>${k}</td><td class="n">${o}</td><td class="n">${n}</td><td class="n">${Math.round(o/n*100)}%</td></tr>`}).join('')}</tbody></table></div><p class="hint">成績記在這台裝置的這個瀏覽器裡，換裝置就看不到。</p><button class="chip" id="sclr">清除全部紀錄</button></details>`;
+  $('sclr').onclick=()=>{Q.ok=0;Q.n=0;Q.wrong=[];Q.stat={};saveScore();renderStats();renderWrong()}}
+const CATS=[['全部',null],['求比值',[0]],['異類量的比',[19]],['最簡整數比',[1]],['單位不同的比',[12]],['分數的比',[13]],['分數的比值',[18]],['相等的比',[2]],['找未知數',[3]],['前後項的倍數',[20]],['已知比值',[14]],['糖水題',[11]],['比較濃淡',[15]],['生活應用',[4,5,6,7,8,9,10]],['按比分配（進階）',[16],1],['圖形的比（進階）',[17],1]];
+function buildCats(){if(CATS[Q.cat][2]&&!ADV)Q.cat=0;$('qsel').innerHTML=CATS.map((c,i)=>c[2]&&!ADV?'':`<option value="${i}">${c[0]}</option>`).join('');$('qsel').value=Q.cat}
+buildCats();
+$('qsel').onchange=()=>{Q.cat=+$('qsel').value;newQ()};
+const names=['小美','阿哲','小安','宇恩','欣妤'];
+const inp=(id,lab)=>`<input id="${id}" inputmode="decimal" aria-label="${lab}" autocomplete="off">`;
+function newQ(){
+  const ALLT=[0,1,2,3,4,5,6,7,8,9,10,11,11,12,13,14,15,18,19,19,20,...(ADV?[16,17]:[])],pool=GAME.on&&GAME.lv!=null?LEVELS[GAME.lv].t:(CATS[Q.cat][1]||ALLT);let t;do{t=pool[R(0,pool.length-1)]}while(t===10&&!SCALE&&pool.length>1);let q;
+  if(t===0){const a=R(1,EZ?6:12);let b=R(2,EZ?6:12);if(b===a)b++;
+    q={tag:'求比值',text:`${a} : ${b} 的比值是多少？`,type:'val',ans:[a,b],why:['比值 = 前項 ÷ 後項',valHTML(a,b)],viz:valBars(a,b,'前項','後項'),g:[{p:'比值 = 前項 ÷ 後項。前項是［］',a:a},{p:'後項是［］',a:b},{p:`${a} ÷ ${b} = ［］（可以寫分數）`,a:[a,b],k:'val'}]};}
+  else if(t===1){const [s,t2]=cop(),k=R(2,EZ?3:6),d=!EZ&&Math.random()<.35;
+    const A=d?(s*k/10):s*k,B=d?(t2*k/10):t2*k;
+    q={tag:'最簡整數比',text:`把 ${A} : ${B} 化成最簡整數比。`,type:'rat',ans:[s,t2],why:simpSteps(parse(String(A)),parse(String(B))).st,viz:groupViz(s*k,t2*k),g:[...(d?[{p:`有小數，兩項都乘以 10。${A} × 10 = ［］`,a:s*k},{p:`${B} × 10 = ［］`,a:t2*k}]:[]),{p:`${s*k} 和 ${t2*k} 的最大公因數是［］`,a:k},{p:`前項 ${s*k} ÷ ${k} = ［］`,a:s},{p:`後項 ${t2*k} ÷ ${k} = ［］`,a:t2}]};}
+  else if(t===2){const [s,t2]=cop(),k=R(2,EZ?3:5),eq=Math.random()<.5,B=t2*k+(eq?0:R(1,2));
+    q={tag:'相等的比',text:`${s} : ${t2} 和 ${s*k} : ${B} 是相等的比嗎？`,type:'ch',opts:['是','不是'],ans:eq?0:1,why:[`${s} : ${t2} 的比值 = ${valHTML(s,t2)}`,`${s*k} : ${B} 的比值 = ${valHTML(s*k,B)}`,eq?'比值相同 → 是相等的比':'比值不同 → 不是相等的比'],viz:cmpBars([{l:`${s} : ${t2}`,v:s/t2,t:fr(s,t2)},{l:`${s*k} : ${B}`,v:s*k/B,t:fr(s*k,B)}],eq?'兩條一樣長 → 比值相等':'兩條不一樣長 → 比值不相等'),g:[{p:`${s} : ${t2} 的比值 = ［］`,a:[s,t2],k:'val'},{p:`${s*k} : ${B} 的比值 = ［］`,a:[s*k,B],k:'val'},{p:'兩個比值一樣嗎？［］',k:'ch',o:['一樣，是相等的比','不一樣，不是相等的比'],a:eq?0:1}]};}
+  else if(t===3){const [s,t2]=cop(),k=R(2,EZ?4:8),left=Math.random()<.5;
+    q=left?{tag:'找未知數',text:`${s} : ${t2} = □ : ${t2*k}，□ 是多少？`,type:'num',ans:s*k,why:[`看後項 ${t2} 變成 ${t2*k} → 乘以 ${k}`,`前項也要乘以 ${k}`,`□ = ${s} × ${k} = ${s*k}`],viz:kx(s,t2,s*k,t2*k,`×${k}`,'A'),g:[{p:`後項 ${t2} 變成 ${t2*k}，乘以［］`,a:k},{p:`前項也乘以 ${k}：${s} × ${k} = ［］`,a:s*k}]}
+      :{tag:'找未知數',text:`${s} : ${t2} = ${s*k} : □，□ 是多少？`,type:'num',ans:t2*k,why:[`看前項 ${s} 變成 ${s*k} → 乘以 ${k}`,`後項也要乘以 ${k}`,`□ = ${t2} × ${k} = ${t2*k}`],viz:kx(s,t2,s*k,t2*k,`×${k}`,'B'),g:[{p:`前項 ${s} 變成 ${s*k}，乘以［］`,a:k},{p:`後項也乘以 ${k}：${t2} × ${k} = ［］`,a:t2*k}]};}
+  else if(t===5){const [s,t2]=cop(),k=R(2,4),who=names[R(0,4)];
+    q={tag:'調色',text:`${who}用 ${s} 匙紅色和 ${t2} 匙白色調出粉紅色。如果紅色用 ${s*k} 匙，白色要用幾匙，顏色才會一樣？`,type:'num',ans:t2*k,why:[`紅色 : 白色 = ${s} : ${t2} = ${s*k} : □`,`紅色 ${s} 變成 ${s*k} → 乘以 ${k}`,`白色也乘以 ${k} → □ = ${t2} × ${k} = ${t2*k} 匙`],viz:kx(s,t2,s*k,t2*k,`×${k}`,'B','紅色','白色'),g:[{p:`紅色 ${s} 匙變成 ${s*k} 匙，乘以［］`,a:k},{p:`白色也乘以 ${k}：${t2} × ${k} = ［］匙`,a:t2*k}]};}
+  else if(t===6){const per=EZ?R(1,5)*10:R(3,8)*5,p=EZ?2:[2,4][R(0,1)];let n=R(3,EZ?6:10);if(n===p)n++;
+    q={tag:'食譜',text:`做 ${p} 人份的布丁要用牛奶 ${per*p} mL。做 ${n} 人份要用多少 mL？`,type:'num',ans:per*n,why:[`人數 ${p} 人變成 ${n} 人 → 乘以 ${fr(n,p)}`,`牛奶也乘以 ${fr(n,p)} → ${per*p} × ${fr(n,p)} = ${per*n} mL`,`另一種算法：1 人份 = ${per*p} ÷ ${p} = ${per} mL，${per} × ${n} = ${per*n} mL`],viz:kx(p,per*p,n,per*n,`×${fr(n,p)}`,'B','人數','牛奶 mL'),g:[{p:`先算 1 人份：${per*p} ÷ ${p} = ［］mL`,a:per},{p:`${n} 人份：${per} × ${n} = ［］mL`,a:per*n}]};}
+  else if(t===7){const b=EZ?R(5,10):R(10,16),g=EZ?R(5,10):R(10,16),ask=R(0,1);
+    q=ask?{tag:'班級人數',text:`六年甲班有男生 ${b} 人、女生 ${g} 人。女生人數和全班人數的比值是多少？`,type:'val',ans:[g,b+g],why:[`全班 = ${b} + ${g} = ${b+g} 人`,`女生 : 全班 = ${g} : ${b+g}`,`比值 = ${valHTML(g,b+g)}`],viz:valBars(g,b+g,'女生','全班'),g:[{p:`全班人數：${b} + ${g} = ［］`,a:b+g},{p:`女生 : 全班 = ${g} : ${b+g}，比值 = ［］`,a:[g,b+g],k:'val'}]}
+      :{tag:'班級人數',text:`六年甲班有男生 ${b} 人、女生 ${g} 人。男生和女生人數的最簡整數比是多少？`,type:'rat',ans:red(b,g),why:[`男生 : 女生 = ${b} : ${g}`,...simpSteps(parse(String(b)),parse(String(g))).st.slice(1)],viz:groupViz(b,g,'男生','女生'),g:[{p:`${b} 和 ${g} 的最大公因數是［］`,a:gcd(b,g)},{p:`${b} ÷ ${gcd(b,g)} = ［］`,a:b/gcd(b,g)},{p:`${g} ÷ ${gcd(b,g)} = ［］`,a:g/gcd(b,g)}]};}
+  else if(t===8){let a,pa,b,pb;do{a=R(2,EZ?3:5);pa=(EZ?R(2,6)*5:R(8,16))*a;b=R(EZ?2:3,EZ?4:8);pb=(EZ?R(2,6)*5:R(8,16))*b}while(pa*b===pb*a);
+    q={tag:'比價',text:`甲店：${a} 枝筆 ${pa} 元。乙店：${b} 枝筆 ${pb} 元。哪一家每枝筆比較便宜？`,type:'ch',opts:['甲店','乙店'],ans:pa/a<pb/b?0:1,why:['每枝的價錢 = 價錢 ÷ 枝數（「價錢 : 枝數」的比值）',`甲店 ${pa} ÷ ${a} = ${pa/a} 元`,`乙店 ${pb} ÷ ${b} = ${pb/b} 元`,`${pa/a<pb/b?'甲店':'乙店'}每枝比較便宜`],viz:cmpBars([{l:'甲店',v:pa/a,t:pa/a+' 元'},{l:'乙店',v:pb/b,t:pb/b+' 元'}],'每枝的價錢，條比較短的比較便宜'),g:[{p:`甲店每枝：${pa} ÷ ${a} = ［］元`,a:pa/a},{p:`乙店每枝：${pb} ÷ ${b} = ［］元`,a:pb/b},{p:'哪一家每枝比較便宜？［］',k:'ch',o:['甲店','乙店'],a:pa/a<pb/b?0:1}]};}
+  else if(t===9){let x,y,u,v;do{y=EZ?10:R(8,20);x=R(3,y-2);v=EZ?10:R(8,20);u=R(3,v-2)}while(x*v===u*y);
+    const A=names[R(0,4)];let B=names[R(0,4)];if(B===A)B='小凱';
+    q={tag:'投籃',text:`${A}投籃 ${y} 次進 ${x} 球；${B}投籃 ${v} 次進 ${u} 球。誰的命中率（進球數 : 投籃次數 的比值）比較高？`,type:'ch',opts:[A,B],ans:x/y>u/v?0:1,why:['命中率 = 進球數 ÷ 投籃次數',`${A} ${x} ÷ ${y} = ${fr(x,y)} ≈ ${(x/y).toFixed(2)}`,`${B} ${u} ÷ ${v} = ${fr(u,v)} ≈ ${(u/v).toFixed(2)}`,`${x/y>u/v?A:B}的命中率比較高`],viz:cmpBars([{l:A,v:x/y,t:fr(x,y)},{l:B,v:u/v,t:fr(u,v)}],'命中率，條比較長的比較準'),g:[{p:`${A}的命中率：${x} ÷ ${y} = ［］`,a:[x,y],k:'val'},{p:`${B}的命中率：${u} ÷ ${v} = ［］`,a:[u,v],k:'val'},{p:'誰的命中率比較高？［］',k:'ch',o:[A,B],a:x/y>u/v?0:1}]};}
+  else if(t===10){const sc=EZ?[100,1000][R(0,1)]:[100,500,1000,2000][R(0,3)],c=R(2,EZ?5:9),m=sc*c/100;
+    q={tag:'比例尺',text:`地圖的比例尺是 1 : ${sc}。地圖上 ${c} 公分，實際距離是多少公尺？`,type:'num',ans:m,why:[`比例尺 1 : ${sc} → 實際距離是地圖上的 ${sc} 倍`,`${c} × ${sc} = ${c*sc} 公分`,`${c*sc} 公分 = ${m} 公尺`],viz:kx(1,sc,c,c*sc,`×${c}`,'B','地圖上','實際（公分）'),g:[{p:`地圖上 1 公分 = 實際［］公分`,a:sc},{p:`地圖上 ${c} 公分：${c} × ${sc} = ［］公分`,a:c*sc},{p:`${c*sc} 公分 = ［］公尺`,a:m}]};}
+  else if(t===11){const f=x=>+x.toFixed(2),k=EZ?R(1,4):[0.5,1.5,2,2.5,3,3.5,4][R(0,6)],v2=Math.random()<.5;
+    let s,w;do{s=R(1,EZ?3:5);w=R(EZ?2:4,EZ?9:30)}while(gcd(s,w)!==1);const all=s+w,T=f(all*k),A=f(s*k);
+    const tail=[`${s} : ${all} = □ : ${T}`,`後項 ${all} 變成 ${T} → ${T} ÷ ${all} = ${k}，乘以 ${k}`,`前項也乘以 ${k} → □ = ${s} × ${k} = ${A} 克`];
+    q=v2?{tag:'糖水（部分與全部）',text:`一杯糖水共 ${T} 克，糖和水的比是 ${s} : ${w}。糖有多少克？`,type:'num',ans:A,why:[`糖水是全部 = 糖 + 水 → 糖 : 糖水 = ${s} : (${s} + ${w}) = ${s} : ${all}`,...tail],viz:sugarViz(s,w,T,k,A),g:[{p:`糖水是全部，共幾份？糖 ${s} + 水 ${w} = ［］`,a:all},{p:`1 份是幾克？${T} ÷ ${all} = ［］`,a:k},{p:`糖 ${s} 份：${s} × ${k} = ［］克`,a:A}]}
+      :{tag:'糖水（部分與全部）',text:`糖水共 ${T} 克，已知糖和全部糖水的比是 ${s} : ${all}。糖有多少克？`,type:'num',ans:A,why:[`糖 : 糖水 = ${s} : ${all}`,...tail],viz:sugarViz(s,w,T,k,A),g:[{p:`糖水全部是［］份`,a:all},{p:`1 份是幾克？${T} ÷ ${all} = ［］`,a:k},{p:`糖 ${s} 份：${s} × ${k} = ［］克`,a:A}]};}
+  else if(t===12){const U=EZ?[['公分','公尺',100]]:[['公分','公尺',100],['公克','公斤',1000],['分鐘','小時',60],['毫升','公升',1000]];const [su,bu,f]=U[R(0,U.length-1)];const B=R(1,EZ?2:3),tot=B*f,ds=[2,3,4,5,6,8,10].filter(d=>tot%d===0),t2=ds[R(0,ds.length-1)];let s;do{s=R(1,t2+3)}while(gcd(s,t2)!==1||s===t2);const A=s*tot/t2,g=gcd(A,tot);
+    q={tag:'單位不同的比',text:`把 ${A} ${su} : ${B} ${bu} 化成最簡整數比。`,type:'rat',ans:[s,t2],why:[`單位要先一樣：${B} ${bu} = ${tot} ${su}`,`${A} ${su} : ${tot} ${su} → ${A} : ${tot}`,`${A} 和 ${tot} 的最大公因數是 ${g}，同除以 ${g}<br><span class="nw">→ ${s} : ${t2}</span>`],g:[{p:`先換成一樣的單位：${B} ${bu} = ［］${su}`,a:tot},{p:`${A} 和 ${tot} 的最大公因數是［］`,a:g},{p:`${A} ÷ ${g} = ［］`,a:s},{p:`${tot} ÷ ${g} = ［］`,a:t2}]};}
+  else if(t===13){let n1,d1,n2,d2,X,Y,g,L;do{d1=R(2,EZ?6:8);d2=EZ?d1:R(2,8);n1=R(1,d1+1);n2=R(1,d2+1);L=lcm(d1,d2);X=n1*L/d1;Y=n2*L/d2;g=gcd(X,Y)}while(gcd(n1,d1)!==1||gcd(n2,d2)!==1||X===Y||X/g>20||Y/g>20);
+    q={tag:'分數的比',text:`把 ${n1}/${d1} : ${n2}/${d2} 化成最簡整數比。`,type:'rat',ans:[X/g,Y/g],why:simpSteps(parse(`${n1}/${d1}`),parse(`${n2}/${d2}`)).st,g:[...(d1===d2?[{p:`分母都是 ${d1}，前後項都乘以 ${d1}，變成 ${n1} : ［］`,a:n2}]:[{p:`分母 ${d1} 和 ${d2} 的最小公倍數是［］`,a:L},{p:`${frs(n1,d1)} × ${L} = ［］`,a:X},{p:`${frs(n2,d2)} × ${L} = ［］`,a:Y}]),...(g>1?[{p:`${X} 和 ${Y} 的最大公因數是［］`,a:g},{p:`${X} ÷ ${g} = ［］`,a:X/g},{p:`${Y} ÷ ${g} = ［］`,a:Y/g}]:(d1===d2?[]:[{p:`${X} 和 ${Y} 互質，最簡整數比是 ${X} : ［］`,a:Y}]))]};}
+  else if(t===19){const C=[['張點券','枝冰棒','點券','冰棒','可以換'],['元','枝筆','錢','筆','可以買'],['個 1 元硬幣','張貼紙','硬幣','貼紙','可以換']][R(0,2)],u=R(2,EZ?5:9),n=R(2,EZ?4:6),A=u*n,B=n,v=R(0,2),m1=`每 1 ${C[1]}要 ${u} ${C[0]}`,m2=`每 1 ${C[0]}${C[4]} ${u} ${C[1]}`,sw=Math.random()<.5,opts=sw?[m2,m1]:[m1,m2],ai=sw?1:0;
+    if(v===0)q={tag:'異類量的比',text:`${A} ${C[0]}${C[4]} ${B} ${C[1]}。${C[2]}和${C[3]}的比是 ${A} : ${B}，比值是多少？`,type:'val',ans:[A,B],why:['比值 = 前項 ÷ 後項',`${A} ÷ ${B} = ${u}`,`比值 ${u} 表示${m1}`],g:[{p:`${A} ÷ ${B} = ［］`,a:u},{p:`比值 ${u} 表示什麼？［］`,k:'ch',o:opts,a:ai}]};
+    else if(v===1)q={tag:'異類量的比',text:`${A} ${C[0]}${C[4]} ${B} ${C[1]}，${C[2]} : ${C[3]} = ${A} : ${B}。比值 ${u} 表示什麼？`,type:'ch',opts,ans:ai,why:[`比值 = ${A} ÷ ${B} = ${u}`,`後項是${C[3]}，比值就是「每 1 ${C[1]}」對應的${C[2]}`,`所以比值 ${u} 表示${m1}`],g:[{p:`${A} ÷ ${B} = ［］`,a:u},{p:`後項是${C[3]}，所以比值表示［］`,k:'ch',o:opts,a:ai}]};
+    else{const same=[`男生 ${R(10,16)} 人 : 女生 ${R(10,16)} 人`,`果汁 ${R(2,6)} 杯 : 水 ${R(3,9)} 杯`,`紅色 ${R(1,5)} 匙 : 白色 ${R(2,8)} 匙`][R(0,2)],diff=[`${A} 元 : ${B} 枝筆`,`${A} 張點券 : ${B} 枝冰棒`,`${A} 公尺 : ${B} 秒`][R(0,2)],o2=sw?[same,diff]:[diff,same],a2=sw?1:0;
+      q={tag:'異類量的比',text:'下面哪一個是異類量的比（兩個數量的單位不一樣）？',type:'ch',opts:o2,ans:a2,why:['看兩個數量的單位',`「${diff}」單位不一樣，是異類量的比`,`「${same}」單位一樣，是同類量的比`],g:[{p:'看單位，單位不一樣的是哪一個？［］',k:'ch',o:o2,a:a2}]}}}
+  else if(t===20){const a=R(2,EZ?4:6),m=R(2,EZ?3:5),c=EZ?R(2,9):R(5,13),rev=Math.random()<.5;
+    q=rev?{tag:'前後項的倍數',text:`${a*m} : ${a} = □ : ${c}，□ 是多少？`,type:'num',ans:c*m,why:[`看同一個比裡：前項 ${a*m} 是後項 ${a} 的 ${m} 倍`,`另一個比也一樣，前項是後項的 ${m} 倍`,`□ = ${c} × ${m} = ${c*m}`],viz:ixv(a*m,a,c*m,c,m,1),g:[{p:`${a*m} 是 ${a} 的［］倍`,a:m},{p:`所以 □ = ${c} × ${m} = ［］`,a:c*m}]}
+      :{tag:'前後項的倍數',text:`${a} : ${a*m} = ${c} : □，□ 是多少？`,type:'num',ans:c*m,why:[`看同一個比裡：後項 ${a*m} 是前項 ${a} 的 ${m} 倍`,`另一個比也一樣，後項是前項的 ${m} 倍`,`□ = ${c} × ${m} = ${c*m}`],viz:ixv(a,a*m,c,c*m,m,0),g:[{p:`${a*m} 是 ${a} 的［］倍`,a:m},{p:`所以 □ = ${c} × ${m} = ［］`,a:c*m}]};}
+  else if(t===18){let n1,d1,n2,d2;do{d1=R(2,EZ?6:8);d2=EZ?d1:R(2,8);n1=R(1,d1+1);n2=R(1,d2+1)}while(gcd(n1,d1)!==1||gcd(n2,d2)!==1||n1*d2===n2*d1||Math.max(...red(n1*d2,d1*n2))>30);
+    const [p1,q1]=red(n1*d2,d1*n2),same=d1===d2;
+    q={tag:'分數的比值',text:`${n1}/${d1} : ${n2}/${d2} 的比值是多少？`,type:'val',ans:[n1*d2,d1*n2],why:['比值 = 前項 ÷ 後項',`${frs(n1,d1)} ÷ ${frs(n2,d2)} = ${frs(n1,d1)} × ${frs(d2,n2)}（除以一個分數，等於乘以它的倒數）`,`= ${frs(n1*d2,d1*n2)}${p1!==n1*d2?` = ${fr(p1,q1)}`:''}`,...(same?[`分母一樣時，也可以直接用分子相除：${n1} ÷ ${n2} = ${fr(n1,n2)}`]:[`也可以先化成最簡整數比 ${p1} : ${q1}，比值 = ${fr(p1,q1)}`])],viz:cmpBars([{l:'前項',v:n1/d1,t:frs(n1,d1)},{l:'後項',v:n2/d2,t:frs(n2,d2)}],`前項的長度是後項的 ${fr(p1,q1)} 倍，所以比值 = ${fr(p1,q1)}`),g:[{p:`比值 = 前項 ÷ 後項。除以 ${frs(n2,d2)} 等於乘以它的倒數，倒數是［］`,a:[d2,n2],k:'val'},{p:`${frs(n1,d1)} × ${frs(d2,n2)} = ［］（可以約分）`,a:[n1*d2,d1*n2],k:'val'}]};}
+  else if(t===14){const [s,t2]=cop(),k=R(2,EZ?4:6),left=Math.random()<.5;
+    q=left?{tag:'已知比值',text:`□ : ${t2*k} 的比值是 ${s}/${t2}，□ 是多少？`,type:'num',ans:s*k,why:[`比值是 ${frs(s,t2)}，表示 前項 : 後項 = ${s} : ${t2}`,`後項 ${t2} 變成 ${t2*k} → 乘以 ${k}`,`□ = ${s} × ${k} = ${s*k}`],viz:kx(s,t2,s*k,t2*k,`×${k}`,'A','前項','後項'),g:[{p:`比值 ${frs(s,t2)}，後項 ${t2} 變成 ${t2*k}，乘以［］`,a:k},{p:`前項也乘以 ${k}：${s} × ${k} = ［］`,a:s*k}]}
+      :{tag:'已知比值',text:`${s*k} : □ 的比值是 ${s}/${t2}，□ 是多少？`,type:'num',ans:t2*k,why:[`比值是 ${frs(s,t2)}，表示 前項 : 後項 = ${s} : ${t2}`,`前項 ${s} 變成 ${s*k} → 乘以 ${k}`,`□ = ${t2} × ${k} = ${t2*k}`],viz:kx(s,t2,s*k,t2*k,`×${k}`,'B','前項','後項'),g:[{p:`比值 ${frs(s,t2)}，前項 ${s} 變成 ${s*k}，乘以［］`,a:k},{p:`後項也乘以 ${k}：${t2} × ${k} = ［］`,a:t2*k}]};}
+  else if(t===15){let a,b,c,d;do{b=R(3,9);d=EZ?b:R(3,9);a=R(1,b-1);c=R(1,d-1)}while(a*d===b*c);const sw=a/b>c/d;
+    q={tag:'比較濃淡',text:`甲杯用 ${a} 匙糖配 ${b} 杯水，乙杯用 ${c} 匙糖配 ${d} 杯水。哪一杯比較甜？`,type:'ch',opts:['甲杯','乙杯'],ans:sw?0:1,why:['看「糖 : 水」的比值，比值越大越甜',`甲杯 ${a} ÷ ${b} = ${fr(a,b)} ≈ ${(a/b).toFixed(2)}`,`乙杯 ${c} ÷ ${d} = ${fr(c,d)} ≈ ${(c/d).toFixed(2)}`,`${sw?'甲杯':'乙杯'}的比值比較大，比較甜`],viz:cmpBars([{l:'甲杯',v:a/b,t:fr(a,b)},{l:'乙杯',v:c/d,t:fr(c,d)}],'條比較長的比較甜'),g:[{p:'甲杯 糖 : 水 的比值 = ［］',a:[a,b],k:'val'},{p:'乙杯 糖 : 水 的比值 = ［］',a:[c,d],k:'val'},{p:'比值大的比較甜，哪一杯比較甜？［］',k:'ch',o:['甲杯','乙杯'],a:sw?0:1}]};}
+  else if(t===16){const [s,t2]=cop(),k=EZ?R(2,10):R(2,20)*(R(0,1)?5:1),T=(s+t2)*k,who=[['哥哥','弟弟'],['姊姊','妹妹'],['小美','阿哲']][R(0,2)],first=Math.random()<.5,me=first?who[0]:who[1],mp=first?s:t2;
+    q={tag:'按比分配',text:`${T} 元按 ${s} : ${t2} 分給${who[0]}和${who[1]}，${me}分到多少元？`,type:'num',ans:mp*k,why:[`全部分成 ${s} + ${t2} = ${s+t2} 份`,`1 份 = ${T} ÷ ${s+t2} = ${k} 元`,`${me} ${mp} 份 = ${mp} × ${k} = ${mp*k} 元`],viz:barViz(s,t2,who[0],who[1],T,'元'),g:[{p:`全部分成幾份？${s} + ${t2} = ［］`,a:s+t2},{p:`1 份 = ${T} ÷ ${s+t2} = ［］元`,a:k},{p:`${me} ${mp} 份 = ${mp} × ${k} = ［］元`,a:mp*k}]};}
+  else if(t===17){let s,t2;do{[s,t2]=cop()}while(s<=t2);const k=R(2,EZ?3:6);
+    q=Math.random()<.5?{tag:'圖形的比',text:`長方形的長是 ${s*k} 公分、寬是 ${t2*k} 公分。長和寬的最簡整數比是多少？`,type:'rat',ans:[s,t2],why:[`長 : 寬 = ${s*k} : ${t2*k}`,`最大公因數是 ${k}，同除以 ${k}<br><span class="nw">→ ${s} : ${t2}</span>`],viz:rectViz(s*k,t2*k),g:[{p:`${s*k} 和 ${t2*k} 的最大公因數是［］`,a:k},{p:`${s*k} ÷ ${k} = ［］`,a:s},{p:`${t2*k} ÷ ${k} = ［］`,a:t2}]}
+      :{tag:'圖形的比',text:`長方形的長和寬的比是 ${s} : ${t2}，寬是 ${t2*k} 公分，長是幾公分？`,type:'num',ans:s*k,why:[`長 : 寬 = ${s} : ${t2} = □ : ${t2*k}`,`寬 ${t2} 變成 ${t2*k} → 乘以 ${k}`,`長也乘以 ${k}：${s} × ${k} = ${s*k} 公分`],viz:rectViz(s*k,t2*k),g:[{p:`寬 ${t2} 變成 ${t2*k}，乘以［］`,a:k},{p:`長也乘以 ${k}：${s} × ${k} = ［］公分`,a:s*k}]};}
+  else{const [s,t2]=cop(),k=R(1,3),a=s*k,b=t2*k,who=names[R(0,4)],tot=a+b;
+    q={tag:'生活應用',text:`${who}用 ${a} 杯濃縮果汁和 ${b} 杯水調飲料。濃縮果汁和「整杯飲料」的比值是多少？`,type:'val',ans:[a,tot],why:[`整杯飲料 = ${a} + ${b} = ${tot} 杯`,`果汁 : 整杯飲料 = ${a} : ${tot}`,`比值 = ${valHTML(a,tot)}`],viz:valBars(a,tot,'果汁','整杯'),g:[{p:`整杯飲料：${a} + ${b} = ［］杯`,a:tot},{p:`果汁 : 整杯 = ${a} : ${tot}，比值 = ［］`,a:[a,tot],k:'val'}]};}
+  showQ(q)}
+function showQ(q){
+  Q.cur=q;Q.done=false;Q.h=0;$('qhint').innerHTML='';$('qhintb').disabled=false;$('qhintb').textContent='給我提示';
+  $('qtag').textContent=q.tag;$('qtext').innerHTML=fracify(q.text);
+  $('qans').innerHTML=q.type==='rat'?`<div class="inp">${inp('x1','前項')}<span>:</span>${inp('x2','後項')}</div>`
+    :q.type==='ch'?`<div class="kbar">${q.opts.map((o,i)=>`<button class="chip" data-v="${i}">${o}</button>`).join('')}</div>`
+    :`<div class="inp">${inp('x1','答案')}</div>`;
+  $('qchk').hidden=q.type==='ch'||LV<2;$('qhintb').hidden=LV<2;
+  $('qfb').className='fb';
+  q.gi=0;q.miss=false;q.tries=0;if(LV<2)renderG();document.querySelector('.qbox .stamp')?.remove();
+  $('x1')?.focus({preventScroll:true});
+}
+const val=s=>{const p=parse(s);return p?[p.n,p.d]:null};
+function check(pick){
+  if(Q.done)return;const q=Q.cur;let ok,msg='';
+  if(q.type==='ch'){if(pick==null)return;ok=+pick===q.ans;document.querySelectorAll('#qans .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.v===pick))}
+  else if(q.type==='num'){const v=$('x1').value.trim();if(!v){$('x1').focus();return}ok=+v===q.ans}
+  else if(q.type==='val'){const v=val($('x1').value);if(!v){$('qfb').className='fb show';$('qfb').innerHTML='請填分數（例如 3/4）、帶分數（1又1/2）、整數或小數。';return}
+    ok=v[0]*q.ans[1]===q.ans[0]*v[1];}
+  else{const a=$('x1').value.trim(),b=$('x2').value.trim();if(!a||!b){(a?$('x2'):$('x1')).focus();return}ok=+a===q.ans[0]&&+b===q.ans[1];
+    if(!ok&&+a*q.ans[1]===+b*q.ans[0])msg='你寫的比是相等的，但還沒化到最簡。';}
+  Q.done=true;Q.n++;if(ok){Q.ok++;Q.w2=0}else{Q.wrong.push(q);renderWrong();Q.w2=(Q.w2||0)+1}record(q,ok);$('qhint').innerHTML='';$('qhintb').disabled=true;
+  $('score').textContent=`答對 ${Q.ok} / ${Q.n} 題`;
+  $('qfb').className='fb show';
+  $('qfb').innerHTML=`<strong class="${ok?'ok':'no'}">${ok?'✓ 正確':'✗ 不對，跟著步驟訂正：'}</strong> ${msg}<ol class="steps" style="margin-top:8px">${q.why.map(t=>`<li>${t}</li>`).join('')}</ol>${!ok&&q.viz?`<div class="viz">${q.viz}</div>`:''}${Q.w2>=2?'<p style="margin:12px 0 6px;font-weight:700">連續兩題沒答對，先用分步作答練習看看。</p><button class="chip" data-lv="1">改用分步作答</button>':''}`;
+  if(ok){burst($('qfb'));again($('qfb'),'pop')}else again($('qans'),'shake');
+}
+$('qans').addEventListener('click',e=>{if(LV===0){if(e.target.id==='gtry')setLV(1);return}if(LV===1){const g=e.target.closest('[data-g]');if(g)gCheck(g.dataset.g);else if(e.target.id==='gok')gCheck();return}const b=e.target.closest('.chip');if(b)check(b.dataset.v)});
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b)setLV(+b.dataset.l)};
+$('qfb').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b)setLV(+b.dataset.lv)});
+$('qans').addEventListener('input',e=>{if(e.target.id!=='x1'&&e.target.id!=='gin')return;const host=e.target.closest('.inp');let p=host?host.nextElementSibling:e.target.parentNode.querySelector('.xprev');if(!p||!p.classList.contains('xprev')){p=document.createElement('div');p.className='xprev hint';p.style.cssText='font-size:17px;margin-top:6px';if(host)host.after(p);else e.target.parentNode.append(p)}const h=prevTxt(e.target.value);p.innerHTML=h?'你打的是 '+h:''});
+$('qans').addEventListener('keydown',e=>{if(e.key==='Enter'){if(LV===1)gCheck();else if(LV===2)check()}});
+$('qchk').onclick=()=>check();
+$('qnext').onclick=()=>{if(GAME.on&&GAME.lv!=null){if(!Q.done){again($('qans'),'shake');return}GAME.i++;if(GAME.i>=5){gEnd();return}renderGHead()}newQ()};
+$('pm').onclick=e=>{const b=e.target.closest('button');if(!b)return;GAME.on=b.dataset.g==='1';GAME.lv=null;GAME.end=false;gUI();if(!GAME.on)newQ()};
+$('gmap').onclick=e=>{const b=e.target.closest('.st2');if(b&&!b.disabled)gStart(+b.dataset.lv)};
+$('gback').onclick=()=>{GAME.lv=null;GAME.end=false;gUI()};
+$('gres').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='next')gStart(GAME.lv+1);else if(a==='again')gStart(GAME.lv);else{GAME.lv=null;GAME.end=false;gUI()}};
+const TQF=[
+  '<div class="tqf"><input id="tqa" inputmode="numeric" value="6" aria-label="前項">:<input id="tqb" inputmode="numeric" value="8" aria-label="後項">的比值</div>',
+  '<div class="tqf">把<input id="tqa" inputmode="decimal" value="1.5" aria-label="前項">:<input id="tqb" inputmode="decimal" value="2.5" aria-label="後項">化成最簡整數比</div><p class="hint">可以打整數、小數或分數（例如 3/4）。</p>',
+  '<div class="tqf"><input id="tqa" inputmode="numeric" value="3" aria-label="前項">:<input id="tqb" inputmode="numeric" value="4" aria-label="後項">=<select id="tqpos" aria-label="□的位置"><option value="A">□ : 數字</option><option value="B">數字 : □</option></select><input id="tqc" inputmode="numeric" value="20" aria-label="已知的數"></div><p class="hint">例如 3 : 4 = □ : 20，在最後一格打 20。</p>',
+  '<div class="tqf">全部<input id="tqc" inputmode="decimal" value="60" aria-label="全部">單位<input id="tqu" value="克" style="width:3em" aria-label="單位"></div><div class="tqf">按<input id="tqa" inputmode="numeric" value="2" aria-label="前項">:<input id="tqb" inputmode="numeric" value="3" aria-label="後項">分成兩份</div><div class="tqf">兩份的名稱<input id="tqn1" value="糖" style="width:4em" aria-label="第一份名稱">和<input id="tqn2" value="水" style="width:4em" aria-label="第二份名稱"></div><div class="tqf">要算哪一份<select id="tqw" aria-label="要求哪一份"><option value="0">第一份</option><option value="1">第二份</option></select></div>'];
+const tqForm=()=>{$('tqf').innerHTML=TQF[+$('tqt').value];$('tqe').textContent=''};
+$('tqt').onchange=tqForm;tqForm();
+const posInt=v=>/^\d+$/.test(v)&&+v>0;
+const clean=v=>String(v).replace(/[<>&"']/g,'').trim().slice(0,8);
+$('tqgo').onclick=()=>{const T=+$('tqt').value,err=m=>{$('tqe').textContent=m};let q;const a=$('tqa').value.trim(),b=$('tqb').value.trim();
+  if(T===0){if(!posInt(a)||!posInt(b))return err('請在兩格都輸入正整數。');const A=+a,B=+b;
+    q={tag:'老師出題',text:`${A} : ${B} 的比值是多少？`,type:'val',ans:[A,B],why:['比值 = 前項 ÷ 後項',valHTML(A,B)],viz:A+B<=40?valBars(A,B,'前項','後項'):'',g:[{p:`比值 = 前項 ÷ 後項。前項是［］`,a:A},{p:'後項是［］',a:B},{p:`${A} ÷ ${B} = ［］（可以寫分數）`,a:[A,B],k:'val'}]}}
+  else if(T===1){const p=parse(a),r2=parse(b);if(!p||!r2||!p.n||!r2.n)return err('請輸入大於 0 的整數、小數或分數。');const r=simpSteps(p,r2),G=gcd(r.X,r.Y),conv=p.f||r2.f||p.k||r2.k;
+    q={tag:'老師出題',text:`把 ${clean(a)} : ${clean(b)} 化成最簡整數比。`,type:'rat',ans:[r.x,r.y],why:r.st,viz:r.X+r.Y<=200?groupViz(r.X,r.Y):'',g:[...(conv?[{p:'先把兩項都變成整數，前項變成［］',a:r.X},{p:'後項變成［］',a:r.Y}]:[]),...(G>1?[{p:`${r.X} 和 ${r.Y} 的最大公因數是［］`,a:G},{p:`${r.X} ÷ ${G} = ［］`,a:r.x},{p:`${r.Y} ÷ ${G} = ［］`,a:r.y}]:[{p:`${r.X} 和 ${r.Y} 互質，最簡整數比是 ${r.X} : ［］`,a:r.Y}])]}}
+  else if(T===2){const c=$('tqc').value.trim(),pos=$('tqpos').value;if(!posInt(a)||!posInt(b)||!posInt(c))return err('三格都要輸入正整數。');const A=+a,B=+b,C=+c;
+    if(pos==='A'){if(C%B)return err(`${C} 要是 ${B} 的倍數，才能算出整數答案。`);const k=C/B;
+      q={tag:'老師出題',text:`${A} : ${B} = □ : ${C}，□ 是多少？`,type:'num',ans:A*k,why:[`看後項 ${B} 變成 ${C} → 乘以 ${k}`,`前項也要乘以 ${k}`,`□ = ${A} × ${k} = ${A*k}`],viz:kx(A,B,A*k,C,`×${k}`,'A'),g:[{p:`後項 ${B} 變成 ${C}，乘以［］`,a:k},{p:`前項也乘以 ${k}：${A} × ${k} = ［］`,a:A*k}]}}
+    else{if(C%A)return err(`${C} 要是 ${A} 的倍數，才能算出整數答案。`);const k=C/A;
+      q={tag:'老師出題',text:`${A} : ${B} = ${C} : □，□ 是多少？`,type:'num',ans:B*k,why:[`看前項 ${A} 變成 ${C} → 乘以 ${k}`,`後項也要乘以 ${k}`,`□ = ${B} × ${k} = ${B*k}`],viz:kx(A,B,C,B*k,`×${k}`,'B'),g:[{p:`前項 ${A} 變成 ${C}，乘以［］`,a:k},{p:`後項也乘以 ${k}：${B} × ${k} = ［］`,a:B*k}]}}}
+  else{const tot=$('tqc').value.trim(),u=clean($('tqu').value)||'',n1=clean($('tqn1').value)||'第一份',n2=clean($('tqn2').value)||'第二份',w=+$('tqw').value;
+    if(!posInt(a)||!posInt(b)||!(+tot>0))return err('請輸入全部的量和兩個正整數的比。');const A=+a,B=+b,TT=+tot,N=A+B,k=+(TT/N).toFixed(2);if(Math.abs(TT/N-k)>1e-9)return err(`${TT} ÷ ${N} 除不盡，請換一組數字。`);const me=w?n2:n1,mp=w?B:A,ans=+(mp*k).toFixed(2);
+    q={tag:'老師出題',text:`${n1}和${n2}共 ${TT} ${u}，${n1}和${n2}的比是 ${A} : ${B}。${me}有多少${u}？`,type:'num',ans,why:[`全部分成 ${A} + ${B} = ${N} 份`,`1 份 = ${TT} ÷ ${N} = ${k} ${u}`,`${me} ${mp} 份 = ${mp} × ${k} = ${ans} ${u}`],viz:N<=40?barViz(A,B,n1,n2,TT,u):'',g:[{p:`全部分成幾份？${A} + ${B} = ［］`,a:N},{p:`1 份 = ${TT} ÷ ${N} = ［］${u}`,a:k},{p:`${me} ${mp} 份 = ${mp} × ${k} = ［］${u}`,a:ans}]}}
+  err('');showQ(q);$('tq').open=false;document.querySelector('.qbox').scrollIntoView({behavior:'smooth',block:'start'})};
+const setEZ=on=>{EZ=on;$('ez').setAttribute('aria-pressed',EZ);newQ()};
+$('ez').onclick=()=>setEZ(!EZ);
+$('qhintb').onclick=()=>{const q=Q.cur;if(Q.done)return;Q.h=Math.min(Q.h+1,q.why.length-1||1);
+  $('qhint').innerHTML=`<h4>提示</h4><ol class="steps">${q.why.slice(0,Q.h).map(t=>`<li>${t}</li>`).join('')}</ol>`;
+  const left=q.why.length-1-Q.h;$('qhintb').textContent=left>0?'再給一步提示':'最後一步自己算算看';$('qhintb').disabled=left<=0};
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/□/g,'空格').replace(/\s*:\s*/g,' 比 ').replace(/÷/g,'除以').replace(/×/g,'乘以').replace(/(\d+)\/(\d+)/g,'$2分之$1'));u.lang='zh-TW';u.rate=.85;speechSynthesis.speak(u)}catch(_){}};
+if(!('speechSynthesis' in window))$('qread').hidden=true;
+$('qread').onclick=()=>say(Q.cur.text);
+const Z=[.9,1,1.15,1.3,1.45,1.6];let zi=1;
+function setW(){const h=document.documentElement,ew=innerWidth/(Z[zi]||1);h.classList.toggle('w860',ew<860);h.classList.toggle('w600',ew<600);h.classList.toggle('w480',ew<480)}{try{const v=+localStorage.getItem('ratio-zoom');if(Z.includes(v))zi=Z.indexOf(v)}catch(_){}
+  const setZ=i=>{zi=Math.max(0,Math.min(Z.length-1,i));document.body.style.zoom=Z[zi];document.body.style.setProperty('--z',Z[zi]);setW();$('fsv').textContent=Math.round(Z[zi]*100)+'%';$('fsm').disabled=zi===0;$('fsp').disabled=zi===Z.length-1;try{localStorage.setItem('ratio-zoom',Z[zi])}catch(_){}};
+  setZ(zi);addEventListener('resize',setW);$('fsm').onclick=()=>setZ(zi-1);$('fsp').onclick=()=>setZ(zi+1);
+  const setLR=(on,save=true)=>{document.documentElement.classList.toggle('lr',on);$('lrbtn').setAttribute('aria-pressed',on);
+    if(on){if(zi<3)setZ(3);if(!EZ)setEZ(true);if(LV===2)setLV(1)}else{if(EZ)setEZ(false)}
+    if(save)try{localStorage.setItem('ratio-lr',on?'1':'0')}catch(_){}};
+  $('lrbtn').onclick=()=>setLR(!document.documentElement.classList.contains('lr'));
+  let l0=null;try{l0=localStorage.getItem('ratio-lr')}catch(_){}if(l0==='1')setLR(true,false)}
+lab();part();paintUI();recipe();scale();simp();sgroup();newQ();renderWrong();renderStats();
+
+/* tabs */
+let ALL=false;
+const tabs=[...document.querySelectorAll('nav a')].map(a=>({id:a.getAttribute('href').slice(1),name:a.textContent,a}));
+const vis=()=>tabs.filter(t=>!t.a.hidden);
+function buildNx(){document.querySelectorAll('.nx').forEach(n=>n.remove());const v=vis();v.forEach((t,i)=>{const p=v[i-1],n=v[i+1];$(t.id).querySelector('.in').insertAdjacentHTML('beforeend',`<div class="nx">${p?`<a class="go sec pv" href="#${p.id}">← ${p.name}</a>`:''}${n?`<a class="go nt" href="#${n.id}">${n.name} →</a>`:''}</div>`)})}
+buildNx();
+function showTab(){
+  const id=location.hash.slice(1),v=vis(),cur=v.find(t=>t.id===id)||v[0];
+  if(ALL){tabs.forEach(t=>{$(t.id).hidden=t.a.hidden;t.a.removeAttribute('aria-current')});if(id&&cur.id===id)$(cur.id).scrollIntoView();return}
+  tabs.forEach(t=>{$(t.id).hidden=t!==cur;t.a.toggleAttribute('aria-current',t===cur);if(t===cur)t.a.setAttribute('aria-current','page')});
+  const nv=cur.a.parentNode;nv.scrollLeft=cur.a.offsetLeft-nv.clientWidth/2+cur.a.offsetWidth/2;
+}
+addEventListener('hashchange',()=>{showTab();if(!ALL)scrollTo({top:0})});
+addEventListener('load',()=>{if(!ALL)scrollTo(0,0)});
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function setBoard(on){root.dataset.theme=on?'dark':'light';$('boardbtn').setAttribute('aria-pressed',on);try{localStorage.setItem('ratio-board',on?'1':'0')}catch(_){}}
+{let saved=null;try{saved=localStorage.getItem('ratio-board')}catch(_){}if(saved!=null)setBoard(saved==='1');else{const d=isDark();$('boardbtn').setAttribute('aria-pressed',d)}}
+const SET='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',UP='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>';
+$('setbtn').onclick=()=>{const p=$('setpanel'),open=p.hidden;p.hidden=!open;$('setbtn').setAttribute('aria-expanded',open);$('setbtn').innerHTML='設定'+(open?UP:SET)};
+function setScale(on,save=true){SCALE=on;$('scalebtn').setAttribute('aria-pressed',on);tabs.find(t=>t.id==='scale').a.hidden=!on;buildNx();showTab();if(save)try{localStorage.setItem('ratio-scale',on?'1':'0')}catch(_){}}
+$('scalebtn').onclick=()=>setScale(!SCALE);
+function setAdv(on,save=true){ADV=on;$('advbtn').setAttribute('aria-pressed',on);buildCats();newQ();if(save)try{localStorage.setItem('ratio-adv',on?'1':'0')}catch(_){}}
+$('advbtn').onclick=()=>setAdv(!ADV);
+{let v=null;try{v=localStorage.getItem('ratio-adv')}catch(_){}if(v==='1')setAdv(true,false)}
+{let v=null;try{v=localStorage.getItem('ratio-scale')}catch(_){}setScale(v==='1',false)}
+if('speechSynthesis' in window)document.querySelectorAll('.key').forEach(k=>{const txt=k.textContent.replace(/^重點/,'');const b=document.createElement('button');b.className='chip kread';b.textContent='唸給我聽';b.onclick=()=>say(txt);k.append(b)});
+$('boardbtn').onclick=()=>setBoard(!isDark());
+$('allbtn').onclick=()=>{ALL=!ALL;document.body.classList.toggle('all',ALL);$('allbtn').setAttribute('aria-pressed',ALL);showTab()};
+showTab();
+}
+</script>
+</body>
+</html>

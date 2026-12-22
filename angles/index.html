@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light" data-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>角度與量角器</title>
+<meta name="claude:search" content="國小三、四年級數學互動教學網頁（上方可切換三年級、四年級；三年級不顯示度數）「角度與量角器」。可拖動角的一邊看銳角、直角、鈍角、平角、周角變化，把兩個角疊起來直接比較大小，逐步示範量角器中心點與 0 度線的對法、練習分辨內圈外圈刻度，並有可分組計分的量角、畫角與估角闖關遊戲，還有「1 度有多大」、角度計算題、三角板拼角（角的合成）與鐘面旋轉角（順時針、逆時針），含計時、音效、放大鏡與全班錯誤統計。日系溫暖教室風格，支援深色模式與字級調整。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('dora-angle-ui')||'{}');if(s.theme)document.documentElement.dataset.theme=s.theme;if(s.size)document.documentElement.dataset.size=s.size}catch(e){}</script>
+<style>
+/* VOICE: 溫和、像老師在黑板旁慢慢講；大字、大按鈕，投影與平板都看得清
+   IDEA: 一張放在木桌上的透明量角器與方格作業紙
+   PICTURE: 每一頁都以一個可以直接操作的大角／量角器為主角
+   COLOUR+TYPE: 米紙底、鼠尾草綠為主、柔珊瑚為重點、芥末黃輔助；Huninn 標題與數字、Noto Sans TC 內文
+   LAYOUT: 頂部標題列＋三個大分頁；寬螢幕左圖右操作，窄螢幕上下堆疊 */
+:root{--bg:#f2ede3;--card:#fbf8f2;--ink:#3b3631;--mute:#7a7268;--line:#e1d8ca;--sage:#6f9479;--sage2:#e3ece4;--coral:#c97a62;--coral2:#f6e3dc;--mustard:#c3953b;--slate:#6b86a0;--plum:#977ca6;--olive:#8a9561;--pr:rgba(205,225,233,.62);--prl:#5f7d8f;--grid:rgba(120,110,95,.08)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1f2226;--card:#2a2e33;--ink:#ece6db;--mute:#a9a196;--line:#3c4147;--sage:#93b59a;--sage2:#33413a;--coral:#e39c84;--coral2:#45332e;--mustard:#dcb466;--slate:#94adc4;--plum:#b89cc6;--olive:#b0ba86;--pr:rgba(120,155,175,.22);--prl:#a9c3d2;--grid:rgba(255,255,255,.05)}
+:root[data-theme=light]{color-scheme:light}
+html[data-size=s]{font-size:15px}html[data-size=m]{font-size:17px}html[data-size=l]{font-size:19.5px}html[data-size=xl]{font-size:23px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 28px;color:var(--ink);font:1rem/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hn,button{font-family:Huninn,"Noto Sans TC",sans-serif}
+button{font-size:1rem;color:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;padding:.4em .9em;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+svg text{font-family:Huninn,"Noto Sans TC",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px max(4vw,14px)}
+.hd h1{margin:0;font-size:clamp(1.4rem,3.2vw,1.9rem);line-height:1.1;flex:1 1 auto;display:flex;align-items:center;gap:.4em}
+.hd h1 svg{width:1.3em;height:1.3em;flex:none}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;min-width:46px;padding:.3em .55em}
+.seg button[aria-pressed=true]{background:var(--sage);color:#fff}
+#theme{width:48px;padding:0;display:grid;place-items:center}
+#theme svg{width:24px;height:24px}
+nav{max-width:1240px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 max(4vw,14px) 10px}
+nav button{font-size:1.05rem;min-height:54px;line-height:1.2}
+nav button b{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--line);margin-right:.35em;font-weight:400}
+nav button[aria-selected=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+nav button[aria-selected=true] b{background:rgba(255,255,255,.25)}
+@media(max-width:600px){header{position:static}nav button{font-size:.92rem;padding:.3em .3em}nav button b{display:none}}
+</style>
+<header>
+  <div class="hd">
+    <h1><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 32h32" stroke="var(--sage)" stroke-width="4" stroke-linecap="round"/><path d="M4 32 30 8" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/><path d="M16 32a12 12 0 0 0-3.2-8.2" fill="none" stroke="var(--mustard)" stroke-width="3"/></svg>角度與量角器</h1>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="字級" id="sizes">
+        <button data-s="s">小</button><button data-s="m">中</button><button data-s="l">大</button><button data-s="xl">特大</button>
+      </div>
+      <div class="seg grade" role="group" aria-label="年級" id="grade"><button data-g="3">三年級</button><button data-g="4">四年級</button></div>
+      <button id="mute" aria-label="音效開關" style="width:48px;padding:0;display:grid;place-items:center"></button>
+      <button id="theme" aria-label="切換深色／淺色"></button>
+    </div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-t="know"><b>1</b>認識角</button>
+    <button role="tab" data-t="tool"><b>2</b>量角器怎麼用</button>
+    <button role="tab" data-t="game"><b>3</b>練習闖關</button>
+    <button role="tab" data-t="rot"><b>4</b>合成與旋轉</button>
+  </nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:clamp(16px,3vw,36px) max(4vw,14px) 24px}
+.pane{display:none}.pane.on{display:block}
+.lede{margin:0 0 14px;color:var(--mute);max-width:52em}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:10px}
+.board svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px}
+.card+.card{margin-top:16px}
+.card h3{margin:0 0 8px;font-size:1.2rem}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.ray{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.vx{fill:var(--ink)}
+.small{font-size:.9rem;color:var(--mute)}
+</style>
+<main>
+
+<!-- ========== 1 認識角 ========== -->
+<style>
+.big{font-family:Huninn,sans-serif;font-size:clamp(3rem,9vw,4.6rem);line-height:1;margin:0}
+.kind{display:inline-block;margin:10px 0 6px;padding:.25em .9em;border-radius:999px;font-family:Huninn,sans-serif;font-size:1.35rem;color:#fff;background:var(--k)}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.types div{border:2px solid var(--line);border-radius:14px;padding:8px 12px;line-height:1.3;transition:background .2s,border-color .2s}
+.types div b{font-family:Huninn,sans-serif;font-weight:400;font-size:1.05rem;display:block}
+.types div span{font-size:.85rem;color:var(--mute)}
+.types div.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.lens{position:absolute;right:14px;bottom:14px;width:min(42%,210px);background:var(--card);border:3px dashed var(--coral);border-radius:16px;padding:6px 6px 4px;box-shadow:0 4px 0 var(--line);text-align:center;font-size:.8rem;color:var(--mute)}
+.lens svg{display:block;width:100%;height:auto;touch-action:auto}
+.gr{display:inline-block;font:500 .78rem/1.6 "Noto Sans TC",sans-serif;padding:.1em .75em;border-radius:999px;margin-left:.6em;vertical-align:middle;letter-spacing:.02em}
+.g3{background:var(--sage2);color:var(--sage)}.g4{background:var(--coral2);color:var(--coral)}
+.g3only{display:none}body.mode3 .g3only{display:inline!important}
+@media(max-width:600px){.lens{position:static;width:auto;max-width:260px;margin:8px auto 0}}
+.grade button{min-width:66px}.grade button[data-g="4"][aria-pressed=true]{background:var(--coral)}
+body.mode4 .g3sec,body.mode4 .g3tag{display:none!important}
+body.mode3 .dg,body.mode3 .g4only,body.mode3 nav button:not([data-t=know]),body.mode3 #types div[data-i="3"],body.mode3 #types div[data-i="4"],body.mode3 #types div[data-i="5"],body.mode3 #life button[data-i="3"],body.mode3 #life button[data-i="4"]{display:none!important}
+body.mode3 nav{grid-template-columns:minmax(0,1fr)}
+.paper{fill:var(--mustard);fill-opacity:.16;stroke:var(--mustard);stroke-width:2;stroke-dasharray:7 6}
+.pw{font-size:15px;fill:var(--mustard);text-anchor:middle;dominant-baseline:central}
+.h2{font-size:clamp(1.4rem,3vw,1.8rem);line-height:1.15;margin:40px 0 6px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.cmpc{display:block;width:100%;border-radius:22px;padding:12px 14px 16px;text-align:center;box-shadow:0 5px 0 var(--line)}
+.cmpc:hover{border-color:var(--c)}
+.cmpc svg{display:block;width:100%;height:auto}
+.cmpc b{font-weight:400;font-size:1.6rem;color:var(--c);display:block;line-height:1.2}
+.cmpc span{color:var(--mute);font-family:"Noto Sans TC",sans-serif}
+#s5{max-height:min(62vh,440px)}
+.ch3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.ch3 button{font-size:1.4rem;min-height:72px;border-color:var(--c)}
+@media(max-width:600px){.ch3 button{font-size:1.05rem;padding:.3em .2em}}
+.ch3 button.ok{background:var(--sage);border-color:var(--sage);color:#fff}
+.ch3 button.no{background:var(--coral2);border-color:var(--coral)}
+.handle{fill:var(--coral);stroke:var(--card);stroke-width:5;cursor:grab}
+.halo{fill:var(--coral);opacity:.18}
+</style>
+<section class="pane" id="know">
+  <p class="lede"><span class="gr g3 g3tag" style="margin:0 .5em 0 0">三年級：角、直角</span><span class="gr g4 g4only" style="margin:0 .5em 0 0">四年級：平角、周角</span><br>一個角由一個<b>頂點</b>和兩條<b>邊</b>組成。拖動紅色圓點，讓邊轉開，看看角的大小怎麼變。</p>
+  <div class="wrap">
+    <div class="board"><svg id="s1" viewBox="-215 -215 430 430" aria-label="可拖動的角"></svg></div>
+    <div>
+      <div class="card" id="k1">
+        <p class="big hn dg"><span id="deg1">60</span>°</p>
+        <span class="kind" id="kind1">銳角</span>
+        <p id="desc1" style="margin:4px 0 0"></p>
+        <div class="types" id="types"></div>
+      </div>
+      <div class="card g4only">
+        <h3>直接跳到</h3>
+        <div class="row" id="quick"></div>
+        <p class="small" style="margin:10px 0 0">小提醒：拖到 90°、180°、360° 附近會自動吸住。</p>
+        <button id="ref1" style="margin-top:10px">直角參考：開</button>
+      </div>
+      <div class="card">
+        <h3>生活中的角</h3>
+        <div class="row" id="life"></div>
+        <p id="lifen" style="margin:10px 0 0;color:var(--mute)">點一點，看看時鐘的時針和分針夾出什麼角。</p>
+      </div>
+    </div>
+  </div>
+
+<div class="g4only">
+  <h2 class="h2">1 度有多大？<span class="gr g4">四年級</span></h2>
+  <p class="lede">把一整圈平均分成 <b>360 份</b>，1 份的角就是 <b>1 度</b>，寫成 <b>1°</b>。量角的單位就是「度」。</p>
+  <div class="wrap">
+    <div class="board" style="position:relative"><svg id="s9" viewBox="-205 -205 410 410" aria-label="一整圈分成 360 份"></svg>
+      <div class="lens"><svg id="s10" viewBox="136 -34 52 40" aria-label="放大鏡"></svg><span>放大鏡：一小格 = 1°</span></div>
+    </div>
+    <div class="card">
+      <p class="big hn"><span id="deg9">1</span>°</p>
+      <p id="say9" style="margin:8px 0 12px;font-size:1.1rem"></p>
+      <label for="r9" style="font-weight:500">拖動看看：要幾份？</label>
+      <input type="range" id="r9" min="0" max="360" value="1">
+      <div class="row" id="q9" style="margin-top:8px"></div>
+      <p class="say">直角 = 90 份 = 90°　平角 = 180 份 = 180°　周角 = 360 份 = 360°</p>
+    </div>
+  </div>
+
+</div>
+<div class="g3sec">
+  <h2 class="h2">銳角、直角、鈍角比一比<span class="gr g3">三年級</span></h2>
+  <p class="lede">拿三角板的直角來比：角的開口比直角小是<b>銳角</b>，剛好疊合是<b>直角</b>，比直角大是<b>鈍角</b>。點一張圖，上面的大角會跟著變。</p>
+  <div class="cmp" id="cmp"></div>
+
+  <h2 class="h2">兩個角疊起來比<span class="gr g3">三年級</span></h2>
+  <p class="lede">邊畫得長，角不一定比較大！把兩個角的<b>頂點</b>對齊、<b>一條邊</b>疊在一起，看另一條邊誰張得比較開。</p>
+  <div class="wrap">
+    <div class="board"><svg id="s12" viewBox="-10 0 650 232" aria-label="兩個角疊起來比"><g id="gA"></g><g id="gB" class="pg" style="transition:transform 1.1s cubic-bezier(.4,.1,.2,1)"></g></svg></div>
+    <div class="card">
+      <h3>哪一個角比較大？</h3>
+      <p style="margin:0">先用眼睛猜，再疊起來檢查。</p>
+      <div class="ch3" id="ch12"><button data-v="A" style="--c:var(--sage)">綠色角大</button><button data-v="B" style="--c:var(--coral)">紅色角大</button><button data-v="=" style="--c:var(--mustard)">一樣大</button></div>
+      <p class="say" id="say12" aria-live="polite">選一個答案吧！</p>
+      <div class="row" style="margin-top:10px"><button id="ov12">疊起來比比看</button><button id="nx12">下一題 →</button><span class="small" style="align-self:center">答對 <b id="c12">0</b> 題</span></div>
+    </div>
+  </div>
+
+  <h2 class="h2">分分看<span class="gr g3">三年級</span></h2>
+  <div class="wrap">
+    <div class="board"><svg id="s5" viewBox="-235 -235 470 470" aria-label="分類練習"></svg></div>
+    <div class="card">
+      <h3>這是什麼角？</h3>
+      <p style="margin:0">先用眼睛看，不確定就放上直角比比看。</p>
+      <div class="ch3" id="ch5"><button data-v="0" style="--c:var(--sage)">銳角</button><button data-v="1" style="--c:var(--mustard)">直角</button><button data-v="2" style="--c:var(--coral)">鈍角</button></div>
+      <p class="say" id="say5" aria-live="polite">選一個答案吧！</p>
+      <div class="row" style="margin-top:10px"><button id="pc5">放上直角比比看</button><button id="nx5">下一題 →</button><span class="small" style="align-self:center">答對 <b id="c5">0</b> 題</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ========== 2 量角器 ========== -->
+<style>
+.steps{display:grid;gap:8px}
+.steps button{text-align:left;display:flex;gap:.6em;align-items:center;font-size:1.02rem}
+.steps button i{font-style:normal;display:grid;place-items:center;flex:none;width:2em;height:2em;border-radius:50%;background:var(--line)}
+.steps button.done i{background:var(--sage);color:#fff}
+.steps button.now{border-color:var(--sage);background:var(--sage2)}
+.say{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--sage2);min-height:3.2em}
+#pr2{transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.pg{transform-box:view-box;transform-origin:0 0}
+.pf{fill:var(--pr);stroke:var(--prl);stroke-width:1.5}
+.pl{fill:none;stroke:var(--prl);stroke-width:1;opacity:.6}
+.pt{stroke:var(--prl);stroke-width:1.2}
+.lo,.li{font-size:12px;text-anchor:middle;dominant-baseline:central;fill:var(--prl)}
+.li{font-size:11px}
+.ro .lo,.ri .li{fill:var(--coral);font-weight:700;font-size:14px}
+.ro .li,.ri .lo{opacity:.3}
+.zs svg{touch-action:pan-x pan-y}.zb.big .zs{overflow-x:auto}.zb.big .zs svg{width:190%}
+@media(max-width:600px){.lo{font-size:14px}.li{font-size:12.5px}.ro .lo,.ri .li{font-size:16px}}
+.hl{fill:none;stroke:var(--coral);stroke-width:18;stroke-linecap:round;opacity:.28}
+.lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.92rem}
+.ctl label{display:block;margin:12px 0 4px;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--sage);height:36px}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.choice button{font-size:1.8rem;min-height:72px}
+.choice button.ok{background:var(--sage);border-color:var(--sage);color:#fff}
+.choice button.no{background:var(--coral2);border-color:var(--coral)}
+</style>
+<section class="pane" id="tool">
+  <p class="lede"><span class="gr g4" style="margin:0 .5em 0 0">四年級</span>量角器上有<b>內圈</b>和<b>外圈</b>兩排數字。量角時要記得三件事，按下面的步驟看示範。</p>
+  <div class="wrap">
+    <div class="board zb"><button class="zoom zt">🔍 放大</button><div class="zs"><svg id="s2" viewBox="0 0 440 262" aria-label="量角器示範"></svg></div></div>
+    <div>
+      <div class="card">
+        <div class="steps" id="steps">
+          <button data-k="1"><i>1</i>中心點對準角的頂點</button>
+          <button data-k="2"><i>2</i>0 度線對準其中一條邊</button>
+          <button data-k="3"><i>3</i>從「0」那一圈開始讀</button>
+        </div>
+        <div class="row" style="margin-top:10px"><button id="play">▶ 自動示範</button><button id="reset2">↺ 重來</button></div>
+        <p class="say" id="say2" aria-live="polite"></p>
+      </div>
+      <div class="card ctl">
+        <h3>換一個角試試</h3>
+        <label for="a2">角的大小：<b id="a2v" class="hn">50</b>°</label>
+        <input type="range" id="a2" min="10" max="170" value="50">
+        <div class="seg" role="group" aria-label="邊的位置" id="side" style="margin-top:8px;width:max-content">
+          <button data-v="R">邊在右邊</button><button data-v="L">邊在左邊</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap" style="margin-top:24px">
+    <div class="board zb"><button class="zoom zt">🔍 放大</button><div class="zs"><svg id="s3" viewBox="0 0 440 262" aria-label="內外圈練習"></svg></div></div>
+    <div class="card">
+      <h3>內外圈不要讀反！</h3>
+      <p style="margin:0">量角器已經對好了。這個角是幾度？先找到 <b>0</b> 在哪一邊，再沿著那一圈數上去。</p>
+      <div class="choice" id="ch"></div>
+      <p class="say" id="say3" aria-live="polite">選一個答案吧！</p>
+      <div class="row" style="margin-top:10px"><button id="nx3">下一題 →</button><span class="small" style="align-self:center">答對 <b id="c3">0</b> 題</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3 闖關 ========== -->
+<style>
+.mode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:0 0 16px}
+.team{border:3px solid var(--line);border-radius:18px;background:var(--card);padding:8px 10px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px}
+.team .nm{grid-column:1/-1;font-family:Huninn,sans-serif;display:flex;align-items:center;gap:6px;background:none;border:0;min-height:36px;padding:0;text-align:left}
+.team .nm::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--tc)}
+.team .sc{font-family:Huninn,sans-serif;font-size:2.2rem;text-align:center;line-height:1}
+.team .pm{min-height:40px;min-width:40px;padding:0;font-size:1.2rem}
+.team.turn{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,var(--card))}
+.turnpill{display:inline-block;padding:.2em .9em;border-radius:999px;color:#fff;font-family:Huninn,sans-serif;font-size:1.2rem;background:var(--tc)}
+.disp{font-family:Huninn,sans-serif;font-size:2.6rem;text-align:center;border:2px solid var(--line);border-radius:16px;padding:.15em;margin:10px 0;background:var(--bg);min-height:1.6em}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{font-size:1.6rem;min-height:58px}
+.pad .go{grid-column:1/-1;background:var(--sage);border-color:var(--sage);color:#fff;font-size:1.3rem}
+.fb{margin:12px 0 0;padding:12px 14px;border-radius:14px;min-height:3.2em;background:var(--bg)}
+.fb.good{background:var(--sage2);animation:pop .45s}
+.fb.bad{background:var(--coral2);animation:pop .45s}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+#pr4{cursor:grab}#pr4.anim{transition:transform .8s cubic-bezier(.4,.1,.2,1)}
+.rot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.rot button{padding:0;font-size:.95rem}
+.q{font-size:22px;fill:var(--coral);text-anchor:middle;dominant-baseline:central}
+.danger{border-color:var(--coral)}
+.zb{position:relative}
+.zoom{position:absolute;top:10px;right:10px;z-index:2;background:var(--card)}
+.knob{fill:var(--coral);stroke:var(--card);stroke-width:4;cursor:grab}
+.knobh{fill:var(--coral);opacity:.18;cursor:grab}
+.kt{fill:#fff;font-size:17px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tgt{stroke:var(--coral);stroke-width:4;stroke-linecap:round;stroke-dasharray:10 9}
+.tl{font-size:18px;fill:var(--coral);text-anchor:middle;dominant-baseline:central}
+.clock{font-family:Huninn,sans-serif;font-size:1.5rem;margin-left:auto;padding:.1em .6em;border-radius:12px;background:var(--bg)}
+.clock.hurry{background:var(--coral2);color:var(--coral)}
+#drawgo{width:100%;min-height:64px;font-size:1.3rem;background:var(--sage);border-color:var(--sage);color:#fff;margin-top:10px}
+.stats{display:grid;gap:8px;margin-top:6px}
+.st{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center}
+.st i{display:block;height:18px;border-radius:9px;background:var(--c);min-width:3px}
+.st span:last-child{text-align:right;font-family:Huninn,sans-serif;font-size:1.2rem}
+.nmi{grid-column:1/-1;font:inherit;font-size:16px;min-height:40px;border:2px solid var(--line);border-radius:10px;padding:0 8px;background:var(--bg);color:var(--ink);width:100%}
+.pk{stroke:var(--slate);stroke-width:2.5;stroke-dasharray:6 8;opacity:.7}.pkt{font-size:16px;fill:var(--slate);text-anchor:middle;dominant-baseline:central}
+body.proj .mode>*:not(#proj){display:none}
+body.proj .teams{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+body.proj .team{display:flex;padding:4px 12px;gap:10px}
+body.proj .team .nm{grid-column:auto}body.proj .team .sc{font-size:1.7rem}body.proj .team .pm,body.proj .nmi{display:none}
+body.proj #statc,body.proj #rotbox .small{display:none}
+body.proj #s4{max-height:calc(100vh - 290px);min-height:300px}
+body.proj main{padding-top:12px}
+@media(max-width:600px){.st{grid-template-columns:7.5em minmax(0,1fr) 2.5em;font-size:.9rem}}
+</style>
+<section class="pane" id="game">
+  <p class="lede" style="margin-bottom:10px"><span class="gr g4" style="margin:0 .5em 0 0">四年級</span>量角、畫角、估角，分組比賽。</p>
+  <div class="mode">
+    <div class="seg" role="group" aria-label="玩法" id="gmode"><button data-v="m">量一量</button><button data-v="d">畫一畫</button><button data-v="e">估一估</button></div>
+    <div class="seg" role="group" aria-label="組數" id="gteams"><button data-v="1">個人</button><button data-v="2">2組</button><button data-v="3">3組</button><button data-v="4">4組</button><button data-v="5">5組</button><button data-v="6">6組</button></div>
+    <button id="reflex" aria-pressed="false">含大於 180° 的角</button>
+    <button id="timer" aria-pressed="false">計時 30 秒</button>
+    <button id="fine" aria-pressed="false">挑戰：1° 精準</button>
+    <button id="names" aria-pressed="false">改組名</button>
+    <button id="proj" aria-pressed="false">投影模式</button>
+  </div>
+  <div class="teams" id="teams"></div>
+  <div class="wrap">
+    <div>
+      <div class="board zb"><button class="zoom" id="zoom">🔍 1×</button><svg id="s4" viewBox="-240 -240 480 480" aria-label="闖關題目"></svg></div>
+      <div id="rotbox">
+        <p class="small" style="margin:8px 0 0">拖動量角器移動位置；拖<b>上方紅色把手</b>可以旋轉，也可以用按鈕微調。</p>
+        <div class="rot"><button data-r="-15">↺ 15°</button><button data-r="-1">↺ 1°</button><button data-r="1">1° ↻</button><button data-r="15">15° ↻</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center"><div id="turnline"></div><span class="clock" id="clock" hidden></span></div>
+      <p id="ask" style="margin:8px 0 0;font-size:1.1rem"></p>
+      <div id="numbox"><div class="disp" id="disp" aria-live="polite">_</div><div class="pad" id="pad"></div></div>
+      <button id="drawgo" hidden>畫好了，檢查！</button>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <div class="row" style="margin-top:10px">
+        <button id="next" style="flex:1">下一題 →</button>
+        <button id="peek" hidden>偷看提示</button>
+        <button id="show">看答案</button>
+      </div>
+      <div class="row" style="margin-top:10px"><button id="clr" class="small">分數與統計歸零</button></div>
+    </div>
+  </div>
+  <div class="card" id="statc" style="margin-top:20px">
+    <h3>全班錯誤統計</h3>
+    <p class="small" style="margin:0 0 6px">記錄在這台裝置上，下課前看看哪個觀念需要再講一次。</p>
+    <div class="stats" id="stats"></div>
+    <p id="advice" style="margin:12px 0 0"></p>
+  </div>
+</section>
+<!-- ========== 4 合成與旋轉 ========== -->
+<style>
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 12px}
+.pick b{font-weight:500;min-width:5.5em}
+.pick .seg button{min-width:58px}
+.eq{font-family:Huninn,sans-serif;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.2;margin:4px 0}
+.eq2{margin:4px 0 0;color:var(--mute)}
+.goal{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.goal.hit{background:var(--sage2)}
+.goal .t{flex:1 1 12em}
+.sq1{fill:var(--sage);fill-opacity:.3;stroke:var(--sage);stroke-width:3;stroke-linejoin:round}
+.sq2{fill:var(--coral);fill-opacity:.3;stroke:var(--coral);stroke-width:3;stroke-linejoin:round}
+.cl-face{fill:var(--card);stroke:var(--line);stroke-width:4}
+.cl-n{font-size:22px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.cl-n.on{fill:var(--coral);font-size:26px}
+.cl-s{stroke:var(--mute);stroke-width:8;stroke-linecap:round;opacity:.65}
+.cl-h{stroke:var(--coral);stroke-width:8;stroke-linecap:round}
+.cl-a{fill:none;stroke:var(--mustard);stroke-width:6;stroke-linecap:round}
+.cl-ah{fill:var(--mustard)}
+</style>
+<section class="pane" id="rot">
+  <p class="lede"><span class="gr g4" style="margin:0 .5em 0 0">四年級</span>兩個角可以<b>合起來</b>變大，也可以<b>疊起來</b>算相差幾度。角也可以看成一條邊<b>轉了多少</b>：從始邊轉到終邊，轉的方向有順時針和逆時針。</p>
+
+  <h2 class="h2" style="margin-top:8px">三角板拼角</h2>
+  <div class="wrap">
+    <div class="board"><svg id="s6" viewBox="-215 -215 430 250" aria-label="三角板拼角"></svg></div>
+    <div class="card">
+      <div class="pick"><b>綠色三角板</b><div class="seg" id="p1"></div></div>
+      <div class="pick"><b>紅色三角板</b><div class="seg" id="p2"></div></div>
+      <div class="pick"><b>怎麼拼</b><div class="seg" id="op"><button data-v="+">合起來（加）</button><button data-v="-">疊起來（減）</button></div></div>
+      <p class="eq" id="eq6"></p>
+      <span class="kind" id="kind6" style="margin:2px 0 0;font-size:1.05rem"></span>
+      <p class="eq2" id="eq6b"></p>
+      <div class="goal" id="goal"><span class="t" id="goalt"></span><button id="goaln">換一題</button></div>
+      <p class="small" style="margin:10px 0 0">一組三角板有兩片：一片的角是 30°、60°、90°，另一片是 45°、45°、90°。</p>
+    </div>
+  </div>
+
+  <h2 class="h2">角度計算</h2>
+  <div class="wrap">
+    <div class="board"><svg id="s11" viewBox="-210 -210 420 250" aria-label="角度計算題"></svg></div>
+    <div class="card">
+      <h3 id="q11" style="font-size:1.25rem;line-height:1.5"></h3>
+      <div class="choice" id="ch11"></div>
+      <p class="say" id="say11" aria-live="polite">想一想：這幾個角合起來是多少度？</p>
+      <div class="row" style="margin-top:10px"><button id="nx11">下一題 →</button><span class="small" style="align-self:center">答對 <b id="c11">0</b> 題</span></div>
+    </div>
+  </div>
+
+  <h2 class="h2">旋轉角：鐘面轉一轉</h2>
+  <div class="wrap">
+    <div class="board"><svg id="s7" viewBox="-175 -175 350 350" aria-label="可拖動的鐘面"></svg></div>
+    <div class="card">
+      <p class="big hn" style="font-size:clamp(2.6rem,8vw,3.8rem)">轉了 <span id="deg7">90</span>°</p>
+      <p id="say7" style="margin:6px 0 10px;font-size:1.1rem"></p>
+      <div class="seg" id="dir7" style="width:max-content;max-width:100%"><button data-v="cw">↻ 順時針</button><button data-v="ccw">↺ 逆時針</button></div>
+      <div class="row" style="margin-top:12px"><button data-q="90">轉 90°</button><button data-q="180">轉 180°</button><button data-q="360">轉一整圈</button><button id="setS">始邊改到這裡</button></div>
+      <p class="say" id="tip7">拖動紅色指針。鐘面上相鄰兩個數字之間是 30°（360° ÷ 12）。</p>
+    </div>
+  </div>
+
+  <h2 class="h2">旋轉角練習</h2>
+  <div class="wrap">
+    <div class="board"><svg id="s8" viewBox="-175 -175 350 350" aria-label="旋轉角練習"></svg></div>
+    <div class="card">
+      <h3 id="q8" style="font-size:1.3rem;line-height:1.5"></h3>
+      <div class="choice" id="ch8"></div>
+      <p class="say" id="say8" aria-live="polite">選一個答案吧！</p>
+      <div class="row" style="margin-top:10px"><button id="nx8">下一題 →</button><span class="small" style="align-self:center">答對 <b id="c8">0</b> 題</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+
+<style>
+footer{text-align:center;padding:20px 16px 34px;color:var(--mute);font-family:Huninn,sans-serif}
+</style>
+<footer>Dora 製作</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const R=180;
+const P=(r,d)=>{const t=d*Math.PI/180;return[+(r*Math.cos(t)).toFixed(2),+(-r*Math.sin(t)).toFixed(2)]};
+const J=p=>p.join(' ');
+const sector=(r,s,a)=>{if(a<=0)return'';if(a>=360)return`M${r} 0A${r} ${r} 0 1 0 ${-r} 0A${r} ${r} 0 1 0 ${r} 0Z`;return`M0 0L${J(P(r,s))}A${r} ${r} 0 ${a>180?1:0} 0 ${J(P(r,s+a))}Z`};
+const arc=(r,s,a)=>`M${J(P(r,s))}A${r} ${r} 0 ${a>180?1:0} 0 ${J(P(r,s+a))}`;
+const right=b=>`M${J(P(22,b))}L${J(P(22*Math.SQRT2,b+45))}L${J(P(22,b+90))}`;
+const paper=(b,z)=>`<path class="paper" d="M0 0L${J(P(z,b))}L${J(P(z*Math.SQRT2,b+45))}L${J(P(z,b+90))}Z"/>`;
+const rays=(s,a,L)=>`<line class="ray" x1="0" y1="0" x2="${P(L,s)[0]}" y2="${P(L,s)[1]}"/><line class="ray" x1="0" y1="0" x2="${P(L,s+a)[0]}" y2="${P(L,s+a)[1]}"/><circle class="vx" r="6"/>`;
+function protractor(hlId,knob){
+  let s=`<path class="pf" d="M${-R} 0A${R} ${R} 0 0 1 ${R} 0Z"/><path class="pl" d="M${-(R-36)} 0A${R-36} ${R-36} 0 0 1 ${R-36} 0"/>`;
+  for(let t=0;t<=180;t++){const l=t%10?(t%5?6:10):16,[a,b]=P(R,t),[c,d]=P(R-l,t);s+=`<line class="pt" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`}
+  for(let t=0;t<=180;t+=10){const o=P(R-26,t),i=P(R-48,t);s+=`<text class="lo" x="${o[0]}" y="${o[1]}">${180-t}</text><text class="li" x="${i[0]}" y="${i[1]}">${t}</text>`}
+  s+=`<path ${hlId?`id="${hlId}"`:''} class="hl" d=""/><line x1="${-R}" y1="0" x2="${R}" y2="0" stroke="var(--prl)" stroke-width="2"/><line x1="0" y1="0" x2="0" y2="-16" stroke="var(--prl)" stroke-width="2"/><circle r="4.5" fill="none" stroke="var(--coral)" stroke-width="2.5"/>`;
+  if(knob)s+=`<g class="kn"><line x1="0" y1="${-R}" x2="0" y2="${-R-14}" stroke="var(--prl)" stroke-width="3"/><circle class="knobh" cy="${-R-28}" r="28"/><circle class="knob" cy="${-R-28}" r="15"/><text class="kt" y="${-R-28}">↻</text></g>`;
+  return s;
+}
+let ui={theme:document.documentElement.dataset.theme||'light',size:document.documentElement.dataset.size||'m',mute:false,grade:'4',g3:false};
+try{const o=JSON.parse(localStorage.getItem('dora-angle-ui')||'{}');ui.mute=!!o.mute;ui.grade=o.grade==='3'||o.grade==='4'?o.grade:(o.g3?'3':'4')}catch(e){}
+const save=()=>{try{localStorage.setItem('dora-angle-ui',JSON.stringify(ui))}catch(e){}};
+
+/* ---- header ---- */
+const sun='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const spk='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const spkx='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+let ac;
+function snd(k){if(ui.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const seq=k==='good'?[[660,0],[880,.1],[1175,.2]]:k==='bad'?[[330,0],[247,.17]]:[[990,0]];const t0=ac.currentTime;seq.forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.2,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+(k==='tick'?.09:.24));o.connect(g).connect(ac.destination);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}}
+$$('#grade button').forEach(b=>b.onclick=()=>{if(ui.grade===b.dataset.g)return;ui.grade=b.dataset.g;paintUI();save();window.scrollTo(0,0);if(ui.g3&&location.hash.slice(1)!=='know')location.hash='know';show();if(ui.g3&&a1>175)a1=150;draw1();draw5()});
+$('#mute').onclick=()=>{ui.mute=!ui.mute;paintUI();save();snd('tick')};
+function paintUI(){document.documentElement.dataset.theme=ui.theme;document.documentElement.dataset.size=ui.size;$('#theme').innerHTML=ui.theme==='dark'?sun:moon;$('#mute').innerHTML=ui.mute?spkx:spk;ui.g3=ui.grade==='3';document.body.classList.toggle('mode3',ui.g3);document.body.classList.toggle('mode4',!ui.g3);$$('#grade button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===ui.grade));$('#mute').setAttribute('aria-pressed',!!ui.mute);$$('#sizes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===ui.size))}
+$('#theme').onclick=()=>{ui.theme=ui.theme==='dark'?'light':'dark';paintUI();save()};
+$$('#sizes button').forEach(b=>b.onclick=()=>{ui.size=b.dataset.s;paintUI();save()});
+paintUI();
+const tabs=['know','tool','game','rot'];
+function show(){const h=location.hash.slice(1);let t=tabs.includes(h)?h:'know';if(ui.g3)t='know';$$('.pane').forEach(p=>p.classList.toggle('on',p.id===t));$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))}
+$$('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});show();
+
+/* ---- 1 認識角 ---- */
+const G3T={'銳角':'比直角小','直角':'和直角一樣大','鈍角':'比直角大'};
+const TYPES=[
+ {k:'銳角',c:'var(--sage)',t:'比 0° 大、比 90° 小',f:a=>a>0&&a<90},
+ {k:'直角',c:'var(--mustard)',t:'剛好 90°',f:a=>a===90},
+ {k:'鈍角',c:'var(--coral)',t:'比 90° 大、比 180° 小',f:a=>a>90&&a<180},
+ {k:'平角',c:'var(--slate)',t:'剛好 180°，兩邊成一直線',f:a=>a===180},
+ {k:'大於 180° 的角',c:'var(--plum)',t:'比平角大、比周角小',f:a=>a>180&&a<360},
+ {k:'周角',c:'var(--olive)',t:'剛好 360°，轉了一整圈',f:a=>a===360}];
+$('#types').innerHTML=TYPES.map((x,i)=>`<div style="--c:${x.c}" data-i="${i}"><b>${x.k}</b><span class="dg">${x.t}</span><span class="g3only">${G3T[x.k]||''}</span></div>`).join('');
+$('#quick').innerHTML=[30,45,90,120,180,250,360].map(v=>`<button data-v="${v}">${v}°</button>`).join('');
+let a1=60,ref1=true;
+const s1=$('#s1');
+function draw1(){
+  const a=a1,ty=TYPES.find(x=>x.f(a)),col=ty?ty.c:'var(--mute)';
+  let g=`<circle r="170" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 8"/>`;
+  [0,90,180,270].forEach(d=>{if(Math.abs(a-d)<14||(d===0&&a>346))return;const p=P(192,d);g+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central" font-size="13" fill="var(--mute)" class="dg">${d}°</text>`});
+  if(a===90)g+=`<path d="${right(0)}" fill="none" stroke="${col}" stroke-width="4"/>`;
+  else if(a>0)g+=`<path d="${sector(a>=360?46:58,0,a)}" fill="${col}" opacity=".3"/><path d="${a>=360?sector(58,0,360):arc(58,0,a)}" fill="none" stroke="${col}" stroke-width="4"/>`;
+  if(a>0&&a<360){const p=P(a>200?96:100,a/2);g+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central" font-size="24" fill="${col}" class="dg">${a}°</text>`}
+  if(ref1&&a>0&&a<360)g+=paper(0,104)+`<text class="pw" x="${a>55&&a<80?132:52}" y="${a>55&&a<80?-60:-118}">直角</text>`;
+  g+=rays(0,a,170);
+  const h=P(170,a);
+  g+=`<text x="-14" y="28" text-anchor="end" font-size="16" fill="var(--mute)">頂點</text><text x="150" y="28" text-anchor="middle" font-size="16" fill="var(--mute)">邊</text>`;
+  g+=`<circle class="halo" cx="${h[0]}" cy="${h[1]}" r="30"/><circle class="handle" cx="${h[0]}" cy="${h[1]}" r="17"/>`;
+  s1.innerHTML=g;
+  $('#deg1').textContent=a;
+  const k=$('#kind1');k.textContent=ty?ty.k:'0°（兩條邊疊在一起）';k.style.setProperty('--k',col);
+  $('#desc1').textContent=ty?(ui.g3&&G3T[ty.k]?G3T[ty.k]:ty.t)+'。':'還沒有張開喔，拖動紅點試試。';
+  $$('#types div').forEach(d=>d.classList.toggle('on',ty&&TYPES[d.dataset.i]===ty));
+}
+const svgPt=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+let drag1=false;
+function move1(e){const p=svgPt(s1,e);if(Math.hypot(p.x,p.y)<8)return;let raw=Math.atan2(-p.y,p.x)*180/Math.PI;raw=(raw+360)%360;let d=raw-(a1%360);d=((d+540)%360)-180;let n=Math.max(0,Math.min(ui.g3?175:360,a1+d));n=Math.round(n);for(const s of[90,180,360])if(Math.abs(n-s)<=2&&!(ui.g3&&s>90))n=s;if(n!==a1){a1=n;draw1()}}
+s1.addEventListener('pointerdown',e=>{drag1=true;s1.setPointerCapture(e.pointerId);move1(e)});
+s1.addEventListener('pointermove',e=>{if(drag1)move1(e)});
+s1.addEventListener('pointerup',()=>drag1=false);s1.addEventListener('pointercancel',()=>drag1=false);
+$$('#quick button').forEach(b=>b.onclick=()=>{a1=+b.dataset.v;draw1()});
+$('#ref1').onclick=()=>{ref1=!ref1;$('#ref1').textContent=`直角參考：${ref1?'開':'關'}`;draw1()};
+const CMP=[[40,'銳角','比直角小','var(--sage)'],[90,'直角','和直角剛好疊合','var(--mustard)'],[130,'鈍角','比直角大','var(--coral)']];
+const mini=(a,c)=>`<svg viewBox="-150 -205 380 240" aria-hidden="true">${paper(0,100)}<path d="${sector(54,0,a)}" fill="${c}" opacity=".3"/>${a===90?`<path d="${right(0)}" fill="none" stroke="${c}" stroke-width="4"/>`:`<path d="${arc(54,0,a)}" fill="none" stroke="${c}" stroke-width="4"/>`}${rays(0,a,190)}<text x="${P(84,a/2)[0]}" y="${P(84,a/2)[1]}" text-anchor="middle" dominant-baseline="central" font-size="24" fill="${c}" class="dg">${a}°</text></svg>`;
+$('#cmp').innerHTML=CMP.map(([a,k,t,c],i)=>`<button class="cmpc" data-i="${i}" style="--c:${c}">${mini(a,c)}<b>${k}</b><span>${t}</span></button>`).join('');
+$$('#cmp .cmpc').forEach(b=>b.onclick=()=>{a1=CMP[b.dataset.i][0];draw1();$('#know').scrollIntoView({behavior:'smooth'})});
+const s5=$('#s5');let q5={},n5=0;
+function draw5(){const {a,b,pc,done}=q5,c=done?['var(--sage)','var(--mustard)','var(--coral)'][q5.k]:'var(--slate)';
+  let g=pc?paper(b,120):'';
+  g+=`<path d="${sector(56,b,a)}" fill="${c}" opacity=".25"/>`+(a===90&&done?`<path d="${right(b)}" fill="none" stroke="${c}" stroke-width="4"/>`:`<path d="${arc(56,b,a)}" fill="none" stroke="${c}" stroke-width="4"/>`);
+  g+=rays(b,a,205);
+  if(done){const p=P(92,b+a/2);g+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central" font-size="26" fill="${c}" class="dg">${a}°</text>`}
+  s5.innerHTML=g}
+function new5(){const k=rand3();const a=k===0?5*(3+Math.floor(Math.random()*14)):k===1?90:5*(20+Math.floor(Math.random()*15));
+  q5={a,k,b:15*Math.floor(Math.random()*24),pc:false,done:false};
+  $$('#ch5 button').forEach(x=>x.className='');$('#say5').textContent='選一個答案吧！';$('#say5').style.background='';draw5()}
+const rand3=()=>Math.floor(Math.random()*3);
+$$('#ch5 button').forEach(x=>x.onclick=()=>{if(q5.done)return;const v=+x.dataset.v,ok=v===q5.k,nm=['銳角','直角','鈍角'][q5.k],why=['比直角小','和直角剛好疊合','比直角大'][q5.k];
+  q5.done=true;q5.pc=true;if(ok){n5++;$('#c5').textContent=n5}
+  $$('#ch5 button').forEach(y=>{if(+y.dataset.v===q5.k)y.className='ok';else if(y===x)y.className='no'});
+  $('#say5').style.background=ok?'':'var(--coral2)';$('#say5').innerHTML=(ok?'答對了！':'再看一次！')+`放上直角比一比：這個角${why}，是<b>${nm}</b>${ui.g3?'':`（${q5.a}°）`}。`;snd(ok?'good':'bad');draw5()});
+$('#pc5').onclick=()=>{q5.pc=!q5.pc;draw5()};
+$('#nx5').onclick=new5;new5();
+/* 兩個角疊起來比 */
+const R12=n=>Math.floor(Math.random()*n);
+let q12={},n12=0;
+function ang12(a,L,cls){const b=P(L,0),e=P(L,a);return`<path d="${sector(34,0,a)}" fill="var(--${cls})" opacity=".28"/><path d="${arc(34,0,a)}" fill="none" stroke="var(--${cls})" stroke-width="4"/><line x1="0" y1="0" x2="${b[0]}" y2="${b[1]}" stroke="var(--${cls})" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="0" x2="${e[0]}" y2="${e[1]}" stroke="var(--${cls})" stroke-width="6" stroke-linecap="round"/><circle r="6" fill="var(--ink)"/>`}
+function new12(){
+  const a=5*(5+R12(26));let b;const r=Math.random();
+  b=r<.2?a:Math.min(150,Math.max(20,a+(Math.random()<.5?-1:1)*5*(1+R12(4))));
+  const longB=b<a;const LA=longB?110:175,LB=longB?190:105;
+  const tilt=-R12(Math.max(1,Math.min(40,170-b)));
+  q12={a,b,tilt,done:false,over:false};
+  $('#gA').setAttribute('transform','translate(160,205)');$('#gA').innerHTML=ang12(a,LA,'sage');
+  const g=$('#gB');g.style.transition='none';g.style.transform=`translate(430px,205px) rotate(${tilt}deg)`;g.innerHTML=ang12(b,LB,'coral');
+  g.getBoundingClientRect();g.style.transition='';
+  $$('#ch12 button').forEach(x=>x.className='');$('#say12').style.background='';$('#say12').textContent='選一個答案吧！';
+}
+function over12(){if(q12.over)return;q12.over=true;$('#gB').style.transform='translate(160px,205px) rotate(0deg)'}
+$$('#ch12 button').forEach(x=>x.onclick=()=>{
+  if(q12.done)return;q12.done=true;const {a,b}=q12,ans=a===b?'=':a>b?'A':'B',ok=x.dataset.v===ans;
+  if(ok){n12++;$('#c12').textContent=n12}
+  $$('#ch12 button').forEach(y=>{if(y.dataset.v===ans)y.className='ok';else if(y===x)y.className='no'});
+  over12();
+  const msg=ans==='='?'兩條邊完全疊在一起，兩個角<b>一樣大</b>。':ans==='A'?'疊起來後，<b>綠色角</b>的邊張得比較開，綠色角比較大。':'疊起來後，<b>紅色角</b>的邊張得比較開，紅色角比較大。';
+  $('#say12').style.background=ok?'':'var(--coral2)';
+  $('#say12').innerHTML=(ok?'答對了！':'再看一次！')+msg+(ok?'':'<br><span class="small">角的大小看兩條邊張開多少，和邊畫多長沒有關係。</span>');
+  snd(ok?'good':'bad');
+});
+$('#ov12').onclick=over12;$('#nx12').onclick=new12;new12();
+
+
+const LIFE=[['時鐘 1 點整',30,'時針和分針夾出 30°，是銳角。'],['時鐘 3 點整',90,'時針和分針互相垂直，是直角。'],['時鐘 4 點整',120,'時針和分針夾出 120°，是鈍角。'],['時鐘 6 點整',180,'時針和分針排成一直線，是平角。'],['分針走一整圈',360,'60 分鐘分針轉回原位，是周角。']];
+$('#life').innerHTML=LIFE.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join('');
+$$('#life button').forEach(b=>b.onclick=()=>{const x=LIFE[b.dataset.i];a1=x[1];draw1();const kk=TYPES.find(t=>t.f(x[1]));$('#lifen').textContent=ui.g3&&kk&&G3T[kk.k]?`${x[0]}：時針和分針夾出的角${G3T[kk.k]}，是${kk.k}。`:`${x[0]}：${x[2]}（每 1 小時，時針轉 30°）`});
+draw1();
+
+/* ---- 2 量角器示範 ---- */
+const s2=$('#s2');let st={a:50,side:'R',step:0},timer=[];
+s2.innerHTML=`<g transform="translate(220,232)" id="g2a"></g><g id="pr2" class="pg">${protractor('hl2')}</g><g transform="translate(220,232)" id="g2t"></g>`;
+function draw2(){
+  const {a,side,step}=st,s=side==='R'?0:180-a;
+  $('#g2a').innerHTML=`<path d="${arc(30,s,a)}" fill="none" stroke="var(--mustard)" stroke-width="4"/>`+rays(s,a,210);
+  const tf=step===0?'translate(330px,118px) rotate(-32deg)':step===1?'translate(220px,232px) rotate(-32deg)':'translate(220px,232px) rotate(0deg)';
+  $('#pr2').style.transform=tf;
+  s2.classList.toggle('ri',step===3&&side==='R');s2.classList.toggle('ro',step===3&&side==='L');
+  $('#hl2').setAttribute('d',step===3?(side==='R'?arc(R-48,0,a):arc(R-26,180-a,a)):'');
+  let t='';
+  if(step>=1)t+=`<circle r="11" fill="none" stroke="var(--coral)" stroke-width="3"/>`;
+  if(step>=2){const x=side==='R'?150:-150;t+=`<text x="${x}" y="22" text-anchor="middle" font-size="14" fill="var(--coral)">0 度線 ↔ 邊</text>`}
+  $('#g2t').innerHTML=t;
+  $$('#steps button').forEach(b=>{const k=+b.dataset.k;b.classList.toggle('done',k<=step);b.classList.toggle('now',k===step)});
+  const ring=side==='R'?'內圈':'外圈',from=side==='R'?'右':'左';
+  $('#say2').innerHTML=[
+   '量角器還沒放好。按步驟 1 開始。',
+   '把量角器的<b>中心點</b>（小紅圈）放在角的<b>頂點</b>上。',
+   `轉一轉，讓 <b>0 度線</b>（量角器的底線）貼著角的一條邊。這條邊在${from}邊。`,
+   `${from}邊那一條邊對到的是<b>${ring}的 0</b>，所以沿著${ring}往上數，讀到 <b style="font-size:1.3em">${a}°</b>。<br><span class="small">另一圈的 ${180-a} 是陷阱，不要讀！</span>`][step];
+}
+$$('#steps button').forEach(b=>b.onclick=()=>{timer.forEach(clearTimeout);st.step=+b.dataset.k;draw2()});
+$('#reset2').onclick=()=>{timer.forEach(clearTimeout);st.step=0;draw2()};
+$('#play').onclick=()=>{timer.forEach(clearTimeout);st.step=0;draw2();timer=[1,2,3].map(k=>setTimeout(()=>{st.step=k;draw2()},k*1700-900))};
+$('#a2').oninput=e=>{st.a=+e.target.value;$('#a2v').textContent=st.a;draw2()};
+function paintSide(){$$('#side button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.side))}
+$$('#side button').forEach(b=>b.onclick=()=>{st.side=b.dataset.v;paintSide();draw2()});
+paintSide();draw2();
+
+/* ---- 2 內外圈練習 ---- */
+const s3=$('#s3');let q3={},n3=0;
+s3.innerHTML=`<g transform="translate(220,232)">${protractor('hl3')}<g id="g3a"></g></g>`;
+function new3(){
+  let a;do{a=5*(3+Math.floor(Math.random()*31))}while(a===90);
+  q3={a,side:Math.random()<.5?'R':'L',done:false};
+  const s=q3.side==='R'?0:180-a;
+  $('#g3a').innerHTML=rays(s,a,205)+`<path d="${arc(28,s,a)}" fill="none" stroke="var(--mustard)" stroke-width="4"/>`;
+  $('#hl3').setAttribute('d','');s3.classList.remove('ri','ro');
+  const c=Math.random()<.5?[a,180-a]:[180-a,a];
+  $('#ch').innerHTML=c.map(v=>`<button data-v="${v}">${v}°</button>`).join('');
+  $$('#ch button').forEach(b=>b.onclick=()=>pick3(b));
+  $('#say3').textContent='選一個答案吧！';
+}
+function pick3(b){
+  if(q3.done)return;q3.done=true;const v=+b.dataset.v,ok=v===q3.a,ring=q3.side==='R'?'內圈':'外圈',from=q3.side==='R'?'右':'左';
+  $$('#ch button').forEach(x=>x.classList.add(+x.dataset.v===q3.a?'ok':'no'));
+  s3.classList.add(q3.side==='R'?'ri':'ro');
+  $('#hl3').setAttribute('d',q3.side==='R'?arc(R-48,0,q3.a):arc(R-26,180-q3.a,q3.a));
+  if(ok){n3++;$('#c3').textContent=n3}
+  snd(ok?'good':'bad');
+  $('#say3').innerHTML=ok?`答對了！邊在${from}邊，對到${ring}的 0，讀${ring}就是 ${q3.a}°。`:`讀反了！邊在${from}邊，${ring}才是從 0 開始，所以是 <b>${q3.a}°</b>。<br><span class="small">也可以先看：這是銳角還是鈍角？</span>`;
+}
+$('#nx3').onclick=new3;new3();
+$$('.zt').forEach(b=>b.onclick=()=>{const bd=b.parentElement,z=bd.querySelector('.zs'),on=bd.classList.toggle('big');b.textContent=on?'🔍 縮小':'🔍 放大';if(on)z.scrollLeft=(z.scrollWidth-z.clientWidth)/2});
+
+/* ---- 4 合成與旋轉 ---- */
+const rnd=n=>Math.floor(Math.random()*n);
+const kindOf=a=>TYPES.find(x=>x.f(a));
+/* ---- 1 度有多大 ---- */
+function degSVG(k,lens){
+  const ve=lens?' vector-effect="non-scaling-stroke"':'';let g='';
+  if(k>0)g+=`<path d="${sector(lens?186:170,0,k)}" fill="var(--mustard)" opacity=".35"/>`;
+  g+=`<circle r="170" fill="none" stroke="var(--line)" stroke-width="2"${ve}/>`;
+  for(let i=0;i<360;i++){if(lens&&i>14&&i<355)continue;const l=i%10?(i%5?6:10):16,a=P(170,i),b=P(170-l,i);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--mute)" stroke-width="${i%10?1:2}"${ve}/>`}
+  if(k>0&&k<360){const e=P(lens?190:180,k);g+=`<line x1="0" y1="0" x2="${e[0]}" y2="${e[1]}" stroke="var(--ink)" stroke-width="${lens?2.5:4}" stroke-linecap="round"${ve}/>`}
+  g+=`<line x1="0" y1="0" x2="${lens?190:180}" y2="0" stroke="var(--ink)" stroke-width="${lens?2.5:4}" stroke-linecap="round"${ve}/>`;
+  if(!lens){g+=`<circle class="vx" r="6"/>`;if(k>0&&k<360&&k>=12){const m=P(110,k/2);g+=`<text x="${m[0]}" y="${m[1]}" text-anchor="middle" dominant-baseline="central" font-size="24" fill="var(--mustard)" stroke="var(--card)" stroke-width="6" paint-order="stroke">${k}°</text>`}g+=`<rect x="134" y="-36" width="56" height="44" rx="6" fill="none" stroke="var(--coral)" stroke-width="2" stroke-dasharray="5 4"/>`}
+  return g;
+}
+function draw9(k){
+  $('#s9').innerHTML=degSVG(k,false);$('#s10').innerHTML=degSVG(k,true);
+  $('#deg9').textContent=k;$('#r9').value=k;
+  const ty=kindOf(k);
+  $('#say9').innerHTML=k===0?'還沒有張開，是 0 份。':`一整圈的 360 份裡，取了 <b>${k} 份</b>，就是 <b>${k}°</b>${ty?`，是${ty.k}`:''}。`;
+}
+$('#q9').innerHTML=[1,10,30,90,180,360].map(v=>`<button data-v="${v}">${v}°</button>`).join('');
+$$('#q9 button').forEach(b=>b.onclick=()=>draw9(+b.dataset.v));
+$('#r9').oninput=e=>draw9(+e.target.value);
+draw9(1);
+
+
+/* 三角板 */
+let T={a:45,b:60,op:'+',goal:105,hit:false};
+const ANG=[30,45,60,90];
+$('#p1').innerHTML=ANG.map(v=>`<button data-v="${v}">${v}°</button>`).join('');
+$('#p2').innerHTML=$('#p1').innerHTML;
+function piece(d,t,cls){
+  let A,B;
+  if(t===90){A=P(140,d);B=P(140,d+90)}
+  else{const L=t===30?150:t===45?134:95;A=P(L,d);B=P(L/Math.cos(t*Math.PI/180),d+t)}
+  const m=P(t===90?44:56,d+t/2);
+  return `<polygon class="${cls}" points="0,0 ${J(A)} ${J(B)}"/><path d="${arc(30,d,t)}" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".5"/><text x="${m[0]}" y="${m[1]}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="var(--ink)">${t}°</text>`;
+}
+function draw6(){
+  const {a,b,op}=T;let g=`<line x1="-200" y1="0" x2="200" y2="0" stroke="var(--line)" stroke-width="2"/>`,res;
+  if(op==='+'){res=a+b;g+=piece(0,a,'sq1')+piece(a,b,'sq2')}
+  else{res=Math.abs(a-b);const big=Math.max(a,b),sm=Math.min(a,b);g+=a>=b?piece(0,a,'sq1')+piece(0,b,'sq2'):piece(0,b,'sq2')+piece(0,a,'sq1');if(res)g+=`<path d="${sector(118,sm,res)}" fill="var(--mustard)" opacity=".35"/>`}
+  if(res>0){const r=op==='+'?96:118;g+=`<path d="${arc(r,op==='+'?0:Math.min(a,b),res)}" fill="none" stroke="var(--mustard)" stroke-width="5" stroke-dasharray="${op==='+'?'2 9':'0'}" stroke-linecap="round"/>`;const p=P(op==='+'?118:140,(op==='+'?0:Math.min(a,b))+res/2);g+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central" font-size="26" fill="var(--mustard)" stroke="var(--card)" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${res}°</text>`}
+  g+=`<circle class="vx" r="6"/>`;
+  $('#s6').innerHTML=g;
+  $('#eq6').textContent=op==='+'?`${a}° + ${b}° = ${res}°`:`${Math.max(a,b)}° − ${Math.min(a,b)}° = ${res}°`;
+  const k=kindOf(res),el=$('#kind6');
+  el.style.display=k?'':'none';if(k){el.textContent=k.k;el.style.setProperty('--k',k.c)}
+  $('#eq6b').innerHTML=res===180?'另一邊也是 180°，兩邊合成一個平角。':res>0?`另一邊的角：360° − ${res}° = <b>${360-res}°</b>（大於 180° 的角）`:'兩片的角一樣大，差是 0°。';
+  $$('#p1 button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===a));
+  $$('#p2 button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===b));
+  $$('#op button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===op));
+  const hit=res===T.goal;$('#goal').classList.toggle('hit',hit);
+  $('#goalt').innerHTML=hit?`拼出來了！${op==='+'?'合起來':'疊起來'}剛好是 <b>${T.goal}°</b>。`:`挑戰：用兩片三角板拼出 <b class="hn" style="font-size:1.3em">${T.goal}°</b>`;
+  if(hit&&!T.hit)snd('good');T.hit=hit;
+}
+$$('#p1 button').forEach(x=>x.onclick=()=>{T.a=+x.dataset.v;draw6()});
+$$('#p2 button').forEach(x=>x.onclick=()=>{T.b=+x.dataset.v;draw6()});
+$$('#op button').forEach(x=>x.onclick=()=>{T.op=x.dataset.v;draw6()});
+const GOALS=[15,75,105,120,135,150,180,30,60];
+$('#goaln').onclick=()=>{let g;do{g=GOALS[rnd(GOALS.length)]}while(g===T.goal);T.goal=g;T.hit=false;draw6()};
+T.goal=GOALS[rnd(GOALS.length)];draw6();
+
+/* 角度計算 */
+let K={},n11=0;
+const lab=(r,mid,t,c)=>{const p=P(r,mid);return`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central" font-size="24" fill="${c}" stroke="var(--card)" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${t}</text>`};
+function new11(){
+  const t=rnd(3);let x,y=0,ans,whole,dirs,known,q,ch;
+  if(t===0){x=5*(4+rnd(29));ans=180-x;whole=180;q='兩個角合起來是一個<b>平角（180°）</b>，<b style="color:var(--coral)">？</b>是幾度？';ch=[ans,360-x,x,Math.abs(90-x)||ans+10]}
+  else if(t===1){x=5*(3+rnd(13));ans=90-x;whole=90;q='一個<b>直角（90°）</b>被分成兩個角，<b style="color:var(--coral)">？</b>是幾度？';ch=[ans,180-x,x,ans+10]}
+  else{do{x=5*(8+rnd(23));y=5*(8+rnd(23))}while(360-x-y<40);ans=360-x-y;whole=360;q='三個角合起來是一個<b>周角（360°）</b>，<b style="color:var(--coral)">？</b>是幾度？';ch=[ans,x+y,180-x-y>0?180-x-y:ans+20,ans-10]}
+  ch=[...new Set(ch)].filter(v=>v>0);let f=5;while(ch.length<4){if(!ch.includes(ans+f))ch.push(ans+f);f+=5}
+  K={t,x,y,ans,whole,done:false};
+  $('#s11').setAttribute('viewBox',t===2?'-210 -210 420 420':'-210 -210 420 250');
+  $('#q11').innerHTML=q;
+  $('#ch11').innerHTML=ch.slice(0,4).sort(()=>Math.random()-.5).map(v=>`<button data-v="${v}">${v}°</button>`).join('');
+  $$('#ch11 button').forEach(b=>b.onclick=()=>pick11(b));
+  $('#say11').style.background='';$('#say11').textContent='想一想：這幾個角合起來是多少度？';
+  draw11();
+}
+function draw11(){
+  const {t,x,y,ans,done}=K;let g='';const qa=done?ans+'°':'?';
+  if(t===0){g+=`<line x1="-190" y1="0" x2="190" y2="0" class="ray"/>`+`<line x1="0" y1="0" x2="${P(190,x)[0]}" y2="${P(190,x)[1]}" class="ray"/>`;
+    g+=`<path d="${arc(48,0,x)}" fill="none" stroke="var(--sage)" stroke-width="4"/><path d="${arc(62,x,ans)}" fill="none" stroke="var(--coral)" stroke-width="4"/>`+lab(92,x/2,x+'°','var(--sage)')+lab(104,x+ans/2,qa,'var(--coral)')}
+  else if(t===1){g+=`<line x1="0" y1="0" x2="190" y2="0" class="ray"/><line x1="0" y1="0" x2="0" y2="-190" class="ray"/><line x1="0" y1="0" x2="${P(190,x)[0]}" y2="${P(190,x)[1]}" class="ray"/><path d="${right(0)}" fill="none" stroke="var(--mustard)" stroke-width="3"/>`;
+    g+=`<path d="${arc(56,0,x)}" fill="none" stroke="var(--sage)" stroke-width="4"/><path d="${arc(70,x,ans)}" fill="none" stroke="var(--coral)" stroke-width="4"/>`+lab(112,x/2,x+'°','var(--sage)')+lab(124,x+ans/2,qa,'var(--coral)')}
+  else{[0,x,x+y].forEach(d=>{const e=P(190,d);g+=`<line x1="0" y1="0" x2="${e[0]}" y2="${e[1]}" class="ray"/>`});
+    g+=`<path d="${arc(46,0,x)}" fill="none" stroke="var(--sage)" stroke-width="4"/><path d="${arc(58,x,y)}" fill="none" stroke="var(--slate)" stroke-width="4"/><path d="${arc(70,x+y,ans)}" fill="none" stroke="var(--coral)" stroke-width="4"/>`+lab(96,x/2,x+'°','var(--sage)')+lab(104,x+y/2,y+'°','var(--slate)')+lab(112,x+y+ans/2,qa,'var(--coral)')}
+  g+=`<circle class="vx" r="6"/>`;$('#s11').innerHTML=g;
+}
+function pick11(b){
+  if(K.done)return;K.done=true;const v=+b.dataset.v,{t,x,y,ans,whole}=K,ok=v===ans;
+  if(ok){n11++;$('#c11').textContent=n11}
+  $$('#ch11 button').forEach(z=>{if(+z.dataset.v===ans)z.className='ok';else if(z===b)z.className='no'});
+  const eq=t===2?`360° − ${x}° − ${y}° = ${ans}°`:`${whole}° − ${x}° = ${ans}°`;
+  let hint='';
+  if(!ok){if(t===0&&v===360-x)hint='平角是 180°，不是 360°。';else if(t===1&&v===180-x)hint='直角是 90°，不是 180°。';else if(t===2&&v===x+y)hint='這是兩個已知角的和，還要從 360° 減掉。';else if(t===2&&v===180-x-y)hint='周角是 360°，不是 180°。'}
+  $('#say11').style.background=ok?'':'var(--coral2)';
+  $('#say11').innerHTML=(ok?'答對了！':'再看一次！'+hint)+`<br><b>${eq}</b>`;
+  snd(ok?'good':'bad');draw11();
+}
+$('#nx11').onclick=new11;new11();
+
+/* 鐘面 */
+const CP=(r,c)=>{const t=c*Math.PI/180;return[+(r*Math.sin(t)).toFixed(2),+(-r*Math.cos(t)).toFixed(2)]};
+const num=h=>((h%12)+12)%12||12;
+function clockArc(r,s,sweep,cw){
+  if(sweep>=360)return`M${J(CP(r,s))}A${r} ${r} 0 1 1 ${J(CP(r,s+180))}A${r} ${r} 0 1 1 ${J(CP(r,s+359.9))}`;
+  const e=s+(cw?sweep:-sweep);return`M${J(CP(r,s))}A${r} ${r} 0 ${sweep>180?1:0} ${cw?1:0} ${J(CP(r,e))}`;
+}
+function clock({s,e,cw,cum,arcOn,deg,handle,hi}){
+  let g=`<circle class="cl-face" r="160"/>`;
+  for(let i=0;i<60;i++){const l=i%5?6:14,a=CP(158,i*6),b=CP(158-l,i*6);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--mute)" stroke-width="${i%5?1.5:3}" opacity=".7"/>`}
+  for(let h=0;h<12;h++){const p=CP(126,h*30);g+=`<text class="cl-n${hi&&hi.includes(h)?' on':''}" x="${p[0]}" y="${p[1]}">${num(h)}</text>`}
+  if(arcOn&&cum>0){const r=72,ec=s*30+(cw?cum:-cum),E=CP(r,ec),tx=cw?Math.cos(ec*Math.PI/180):-Math.cos(ec*Math.PI/180),ty=cw?Math.sin(ec*Math.PI/180):-Math.sin(ec*Math.PI/180),nx=Math.sin(ec*Math.PI/180),ny=-Math.cos(ec*Math.PI/180);
+    g+=`<path class="cl-a" d="${clockArc(r,s*30,cum,cw)}"/><polygon class="cl-ah" points="${E[0]+tx*12},${E[1]+ty*12} ${E[0]-tx*6+nx*10},${E[1]-ty*6+ny*10} ${E[0]-tx*6-nx*10},${E[1]-ty*6-ny*10}"/>`;
+    if(deg){const m=CP(cum>=360?40:44,s*30+(cw?cum:-cum)/2);g+=`<text x="${m[0]}" y="${m[1]}" text-anchor="middle" dominant-baseline="central" font-size="20" fill="var(--mustard)">${cum}°</text>`}}
+  const S=CP(100,s*30),H=CP(112,e*30);
+  g+=`<line class="cl-s" x1="0" y1="0" x2="${S[0]}" y2="${S[1]}"/><line class="cl-h" x1="0" y1="0" x2="${H[0]}" y2="${H[1]}"/><circle r="9" fill="var(--ink)"/>`;
+  if(handle)g+=`<circle class="halo" cx="${H[0]}" cy="${H[1]}" r="28"/><circle class="handle" cx="${H[0]}" cy="${H[1]}" r="15"/>`;
+  return g;
+}
+let C={s:0,cum:90,cw:true};
+const endH=()=>C.s+(C.cw?C.cum:-C.cum)/30;
+function draw7(){
+  const e=endH(),dir=C.cw?'順時針':'逆時針';
+  $('#s7').innerHTML=clock({s:C.s,e,cw:C.cw,cum:C.cum,arcOn:true,deg:true,handle:true,hi:[((C.s%12)+12)%12,((e%12)+12)%12]});
+  $('#deg7').textContent=C.cum;
+  $('#say7').innerHTML=C.cum===0?`指針還在 ${num(C.s)}，沒有轉。`:C.cum===360?`從 ${num(C.s)} ${dir}轉一整圈回到 ${num(C.s)}，轉了 <b>360°（周角）</b>。`:`從 <b>${num(C.s)}</b> ${dir}轉到 <b>${num(e)}</b>，走了 ${C.cum/30} 大格：${C.cum/30} × 30° = <b>${C.cum}°</b>`;
+  $$('#dir7 button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.v==='cw')===C.cw));
+}
+const s7=$('#s7');let d7=false;
+function move7(e){const p=svgPt(s7,e);if(Math.hypot(p.x,p.y)<14)return;let raw=Math.atan2(p.x,-p.y)*180/Math.PI;raw=Math.round(((raw+360)%360)/30)*30%360;const cur=((endH()*30)%360+360)%360;let d=((raw-cur+540)%360)-180;if(d===-180&&C.cum<=180)d=180;const n=Math.max(0,Math.min(360,C.cum+(C.cw?d:-d)));if(n!==C.cum){C.cum=n;draw7()}}
+s7.addEventListener('pointerdown',e=>{d7=true;s7.setPointerCapture(e.pointerId);move7(e)});
+s7.addEventListener('pointermove',e=>{if(d7)move7(e)});
+s7.addEventListener('pointerup',()=>d7=false);s7.addEventListener('pointercancel',()=>d7=false);
+$$('#dir7 button').forEach(x=>x.onclick=()=>{const cw=x.dataset.v==='cw';if(cw===C.cw)return;const old=C.cum;C.cw=cw;C.cum=old===0||old===360?old:360-old;draw7();if(old>0&&old<360)$('#tip7').innerHTML=`同樣停在 ${num(endH())}：${cw?'逆時針':'順時針'}轉 ${old}°，也可以說${cw?'順時針':'逆時針'}轉 ${C.cum}°，兩個加起來是 360°。`});
+$$('[data-q]').forEach(x=>x.onclick=()=>{C.cum=+x.dataset.q;draw7()});
+$('#setS').onclick=()=>{C.s=((Math.round(endH())%12)+12)%12;C.cum=0;draw7();$('#tip7').textContent='始邊移好了，再拖動紅色指針轉轉看。'};
+draw7();
+
+/* 旋轉角練習 */
+let R8={},n8=0;
+function new8(){
+  const s=rnd(12),k=1+rnd(11),cw=Math.random()<.65,e=cw?s+k:s-k,ans=k*30;
+  R8={s,e,cw,ans,done:false};
+  $('#s8').innerHTML=clock({s,e,cw,cum:ans,arcOn:false,hi:[s,((e%12)+12)%12]});
+  $('#q8').innerHTML=`指針從 <b>${num(s)}</b> <b>${cw?'↻ 順時針':'↺ 逆時針'}</b>轉到 <b>${num(e)}</b>，轉了幾度？`;
+  const set=new Set([ans,360-ans,ans+30<360?ans+30:ans-60,ans-30>0?ans-30:ans+60]);
+  const ch=[...set].filter(v=>v>0&&v<360).slice(0,4).sort(()=>Math.random()-.5);
+  $('#ch8').innerHTML=ch.map(v=>`<button data-v="${v}">${v}°</button>`).join('');
+  $$('#ch8 button').forEach(x=>x.onclick=()=>pick8(x));
+  $('#say8').style.background='';$('#say8').textContent='數一數走了幾大格，一大格是 30°。';
+}
+function pick8(x){
+  if(R8.done)return;R8.done=true;const v=+x.dataset.v,{s,e,cw,ans}=R8,ok=v===ans;
+  if(ok){n8++;$('#c8').textContent=n8}
+  $$('#ch8 button').forEach(y=>{if(+y.dataset.v===ans)y.className='ok';else if(y===x)y.className='no'});
+  $('#s8').innerHTML=clock({s,e,cw,cum:ans,arcOn:true,deg:true,hi:[s,((e%12)+12)%12]});
+  const hint=v===360-ans?`你算的是另一個方向（${cw?'逆時針':'順時針'}）。`:'';
+  $('#say8').style.background=ok?'':'var(--coral2)';
+  $('#say8').innerHTML=(ok?'答對了！':'再看一次！'+hint)+`${cw?'順時針':'逆時針'}走了 ${ans/30} 大格，${ans/30} × 30° = <b>${ans}°</b>。`;
+  snd(ok?'good':'bad');
+}
+$('#nx8').onclick=new8;new8();
+
+/* ---- 3 闖關 ---- */
+const TC=['var(--sage)','var(--coral)','var(--slate)','var(--mustard)','var(--plum)','var(--olive)'];
+const ST0={n:0,ok:0,flip:0,big:0,off:0,time:0};
+let G={mode:'m',n:4,sc:[0,0,0,0,0,0],turn:0,reflex:false,timer:false,fine:false,proj:false,names:[],st:{...ST0}};
+try{const o=JSON.parse(localStorage.getItem('dora-angle-game')||'{}');Object.assign(G,o);G.st=Object.assign({...ST0},o.st||{})}catch(e){}
+const gsave=()=>{try{localStorage.setItem('dora-angle-game',JSON.stringify(G))}catch(e){}};
+const rand=n=>Math.floor(Math.random()*n), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let Q={},inp='',pr={x:70,y:150,r:0},tm=0,left=0;
+const Z=[1,1.5,2.2];let zi=0;
+const half=()=>240/Z[zi];
+const s4=$('#s4');
+s4.innerHTML=`<g id="g4a"></g><g id="pr4" class="pg">${protractor('hl4',true)}</g><g id="g4t"></g>`;
+const pr4=$('#pr4');
+const setPr=anim=>{pr4.classList.toggle('anim',!!anim);pr4.style.transform=`translate(${pr.x}px,${pr.y}px) rotate(${pr.r}deg)`};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let editN=false;
+const teamName=i=>G.n===1?'我的分數':((G.names[i]||'').trim()||`第 ${i+1} 組`);
+const toggleBtn=(el,on,txt)=>{el.setAttribute('aria-pressed',on);el.style.background=on?'var(--sage2)':'';el.textContent=(on?'✓ ':'')+txt};
+function drawTeams(){
+  $('#teams').innerHTML=Array.from({length:G.n},(_,i)=>`<div class="team${i===G.turn?' turn':''}" style="--tc:${TC[i]}">${editN&&G.n>1?`<input class="nmi" data-i="${i}" maxlength="10" value="${esc(teamName(i))}" aria-label="組名">`:`<button class="nm" data-i="${i}">${esc(teamName(i))}</button>`}<button class="pm" data-i="${i}" data-d="-1" aria-label="減一分">−</button><div class="sc hn">${G.sc[i]}</div><button class="pm" data-i="${i}" data-d="1" aria-label="加一分">+</button></div>`).join('');
+  $$('#teams .pm').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;G.sc[i]=Math.max(0,G.sc[i]+ +b.dataset.d);gsave();drawTeams()});
+  $$('#teams .nm').forEach(b=>b.onclick=()=>{G.turn=+b.dataset.i;gsave();drawTeams()});
+  $$('#teams .nmi').forEach(x=>x.oninput=()=>{G.names[+x.dataset.i]=x.value;gsave();$('#turnline').innerHTML=`<span class="turnpill" style="--tc:${TC[G.turn]}">輪到 ${esc(teamName(G.turn))}</span>`});
+  $('#turnline').innerHTML=G.n===1?'<span class="turnpill" style="--tc:var(--sage)">個人練習</span>':`<span class="turnpill" style="--tc:${TC[G.turn]}">輪到 ${esc(teamName(G.turn))}</span>`;
+  $$('#gteams button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===G.n));
+  $$('#gmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===G.mode));
+  toggleBtn($('#reflex'),G.reflex,'含大於 180° 的角');toggleBtn($('#timer'),G.timer,'計時 30 秒');toggleBtn($('#fine'),G.fine,'挑戰：1° 精準');toggleBtn($('#names'),editN,editN?'組名改好了':'改組名');toggleBtn($('#proj'),G.proj,G.proj?'離開投影模式':'投影模式');document.body.classList.toggle('proj',G.proj);
+}
+function drawStats(){
+  const S=G.st,rows=[['答題數','n','var(--slate)'],['答對','ok','var(--sage)'],['內外圈讀反','flip','var(--coral)'],['大角沒用 360 減','big','var(--plum)'],['誤差太大','off','var(--mustard)'],['時間到沒答完','time','var(--olive)']];
+  $('#stats').innerHTML=rows.map(([l,k,c])=>`<div class="st" style="--c:${c}"><span>${l}</span><span><i style="width:${S.n?Math.round(S[k]/S.n*100):0}%"></i></span><span>${S[k]}</span></div>`).join('');
+  const tips={flip:'「內外圈讀反」最多：回到第 2 頁再示範一次，強調先找 0 在哪一邊。',big:'大於 180° 的角：提醒先量小的那個角，再用 360° 去減。',off:'誤差偏大：檢查中心點、0 度線有沒有對準，讀刻度時看清楚小格。',time:'常常時間不夠：可以先關掉計時，讓各組多練幾題。'};
+  let top='',mx=0;for(const k in tips)if(S[k]>mx){mx=S[k];top=k}
+  $('#advice').innerHTML=!S.n?'<span class="small">還沒有作答紀錄。</span>':`答對率 <b class="hn" style="font-size:1.3em">${Math.round(S.ok/S.n*100)}%</b>　${mx?tips[top]:'全部答對，太棒了！'}`;
+}
+function sides(){const c=Q.cur;return{s:Math.min(c,360-c),ccw:c<=180}}
+function drawQ(reveal){
+  const {a,b}=Q;let g='',t='';
+  if(G.mode==='d'){
+    const c=Q.cur,{s,ccw}=sides(),big=a>180,st=big?(ccw?b+c:b):(ccw?b:b+c),sp=big?360-s:s;
+    if(sp>0&&sp<360)g+=`<path d="${sector(40,st,sp)}" fill="var(--mustard)" opacity=".22"/><path d="${arc(40,st,sp)}" fill="none" stroke="var(--mustard)" stroke-width="4"/>`;
+    if(reveal){const tt=big?360-a:a,dir=ccw?b+tt:b-tt,e=P(205,dir),l=P(228,dir);g+=`<line class="tgt" x1="0" y1="0" x2="${e[0]}" y2="${e[1]}"/>`;t+=`<text class="tl" x="${l[0]}" y="${l[1]}">${a}°</text>`;const m=P(big?74:78,st+sp/2);t+=`<text class="q" x="${m[0]}" y="${m[1]}" style="fill:var(--mustard)">${big?360-s:s}°</text>`}
+    g+=rays(b,c,205);
+    if(!reveal){const h=P(205,b+c);t+=`<g class="dhg"><circle class="halo" cx="${h[0]}" cy="${h[1]}" r="30"/><circle class="handle" cx="${h[0]}" cy="${h[1]}" r="17"/></g>`}
+  }else{
+    if(a===90&&!reveal)g+=`<path d="${right(b)}" fill="none" stroke="var(--mustard)" stroke-width="4"/>`;
+    else g+=`<path d="${sector(40,b,a)}" fill="var(--mustard)" opacity=".22"/><path d="${arc(40,b,a)}" fill="none" stroke="var(--mustard)" stroke-width="4"/>`;
+    if(Q.peek&&!reveal)[90,180,270].filter(k=>k<=180||G.reflex).forEach(k=>{const e=P(200,b+k),l=P(218,b+k);g+=`<line class="pk" x1="0" y1="0" x2="${e[0]}" y2="${e[1]}"/><text class="pkt" x="${l[0]}" y="${l[1]}">${k}°</text>`});
+    g+=rays(b,a,205);
+    const p=P(a>180?72:76,b+a/2);t+=`<text class="q" x="${p[0]}" y="${p[1]}">${reveal?a+'°':'?'}</text>`;
+  }
+  $('#g4a').innerHTML=g;$('#g4t').innerHTML=t;
+}
+function stopTimer(){clearInterval(tm);tm=0;const c=$('#clock');c.hidden=true;c.classList.remove('hurry')}
+function startTimer(){
+  stopTimer();if(!G.timer||Q.done)return;left=30;const c=$('#clock');c.hidden=false;c.textContent=left+' 秒';
+  tm=setInterval(()=>{left--;c.textContent=left+' 秒';c.classList.toggle('hurry',left<=10);if(left>0&&left<=5)snd('tick');
+    if(left<=0){stopTimer();if(!Q.done){G.st.n++;G.st.time++;gsave();drawStats();snd('bad');$('#fb').className='fb bad';$('#fb').textContent=`時間到！答案是 ${Q.a}°。`;reveal()}}},1000);
+}
+function newQ(){
+  const big=G.reflex&&Math.random()<.35;
+  const fine=G.fine&&G.mode!=='e';
+  const a=big?(fine?185+rand(166):5*(38+rand(33))):G.mode==='e'?5*(2+rand(35)):fine?10+rand(166):5*(3+rand(33));
+  Q={a,b:5*rand(72),done:false,peek:false,tol:fine?1:2};
+  $('#peek').hidden=G.mode!=='e';
+  if(G.mode==='d'){const tt=a<=180?a:360-a;let c;do{c=10*(1+rand(35))}while(Math.abs(Math.min(c,360-c)-tt)<20);Q.cur=c}
+  inp='';$('#disp').textContent='_';
+  const draw=G.mode==='d',tool=G.mode!=='e';
+  $('#numbox').hidden=draw;$('#drawgo').hidden=!draw;
+  $('#fb').className='fb';$('#fb').textContent=G.mode==='m'?'用量角器量量看，把答案按進去。':draw?'把量角器對好，再拖紅點畫出角。':'不用量角器，用眼睛估估看！';
+  $('#ask').innerHTML=G.mode==='m'?'用量角器量一量，<b>橘色弧線</b>標示的角是幾度？':draw?`畫出 <b style="font-size:1.4em" class="hn">${a}°</b> 的角：拖動<b>紅點</b>，轉動其中一條邊。`:'估一估，<b>橘色弧線</b>標示的角大約幾度？';
+  $('#hl4').setAttribute('d','');s4.classList.remove('ri','ro');
+  const h=half();pr={x:clamp(70,-h+30,h-30),y:clamp(150,-h+40,h-20),r:0};setPr(false);
+  pr4.style.display=tool?'':'none';$('#rotbox').style.display=tool?'':'none';
+  drawQ(false);startTimer();
+}
+function reveal(){
+  stopTimer();
+  const {a,b}=Q;let r,hl,cls='ri';
+  if(G.mode==='d'){const {ccw}=sides(),tt=a<=180?a:360-a;if(ccw){r=-b;hl=arc(R-48,0,tt)}else{r=180-b;hl=arc(R-26,180-tt,tt);cls='ro'}}
+  else{const m=a<=180?a:360-a;r=a<=180?-b:-(b+a);hl=arc(R-48,0,m)}
+  r=((r%360)+540)%360-180;
+  pr4.style.display='';pr={x:0,y:0,r};setPr(true);
+  $('#hl4').setAttribute('d',hl);s4.classList.remove('ri','ro');s4.classList.add(cls);
+  Q.done=true;drawQ(true);
+}
+function submit(){
+  if(Q.done)return;
+  const {a}=Q,fb=$('#fb'),draw=G.mode==='d';let pts=0,msg,v,err='';
+  if(draw){const {s}=sides();v=a<=180?s:360-s}else{if(!inp)return;v=+inp}
+  const d=Math.abs(v-a);
+  if(G.mode!=='e'){
+    if(d<=Q.tol){pts=1;msg=draw?`畫得很準！你畫的是 ${v}°。`:`答對了！就是 ${a}°。`}
+    else if(a<180&&Math.abs(v-(180-a))<=Q.tol){err='flip';msg=draw?`你畫成 ${v}° 了，可能看到另一圈。要從 0 開始的那一圈數到 ${a}。`:`差一點！${v}° 是另一圈的數字，讀反了。正確是 ${a}°。`}
+    else if(!draw&&a>180&&Math.abs(v-(360-a))<=Q.tol){err='big';msg=`你量到的是小的那個角。要用 360° − ${360-a}° = ${a}°。`}
+    else{err='off';msg=draw?`你畫的是 ${v}°，和 ${a}° 差了 ${d}°。看看虛線的正確位置。`:`再加油！正確是 ${a}°，你差了 ${d}°。`}
+  }else{
+    if(d<=5){pts=2;msg=`神準！正確是 ${a}°，只差 ${d}°。`}
+    else if(d<=15){pts=1;msg=`很接近！正確是 ${a}°，差 ${d}°。`}
+    else{err='off';msg=`正確是 ${a}°，差了 ${d}°。先想想：比 90° 大還是小？`}
+  }
+  if(G.mode==='e'&&Q.peek&&pts>1){pts=1;msg+='（用了提示，這題最多 1 分）'}
+  G.st.n++;if(pts)G.st.ok++;if(err)G.st[err]++;
+  if(pts){G.sc[G.turn]+=pts;drawTeams();msg+=G.n>1?` ${teamName(G.turn)} +${pts} 分！`:` +${pts} 分！`}
+  gsave();drawStats();snd(pts?'good':'bad');
+  fb.className='fb '+(pts?'good':'bad');fb.textContent=msg;
+  reveal();
+}
+$('#pad').innerHTML=[1,2,3,4,5,6,7,8,9,'⌫',0,'清除'].map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="go" data-k="go">送出答案</button>';
+function key(k){
+  if(k==='go')return submit();if(Q.done||G.mode==='d')return;
+  if(k==='⌫')inp=inp.slice(0,-1);else if(k==='清除')inp='';else if(inp.length<3)inp=(inp+k).replace(/^0+(?=\d)/,'');
+  $('#disp').textContent=inp?inp+'°':'_';
+}
+$$('#pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
+$('#drawgo').onclick=submit;
+document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||e.target.closest('input'))return;if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){e.preventDefault();key('go')}});
+$('#next').onclick=()=>{if(Q.done&&G.n>1){G.turn=(G.turn+1)%G.n;gsave();drawTeams()}newQ()};
+$('#show').onclick=()=>{if(Q.done)return;$('#fb').className='fb';$('#fb').textContent=`答案是 ${Q.a}°（這題不計分）。`;reveal()};
+let armed=0;
+$('#clr').onclick=()=>{const b=$('#clr');if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='分數與統計歸零';b.classList.remove('danger')},3000);b.textContent='再按一次確認歸零';b.classList.add('danger');return}clearTimeout(armed);armed=0;G.sc=[0,0,0,0,0,0];G.turn=0;G.st={...ST0};gsave();drawTeams();drawStats();b.textContent='分數與統計歸零';b.classList.remove('danger')};
+$$('#gmode button').forEach(b=>b.onclick=()=>{G.mode=b.dataset.v;gsave();drawTeams();newQ()});
+$$('#gteams button').forEach(b=>b.onclick=()=>{G.n=+b.dataset.v;if(G.turn>=G.n)G.turn=0;gsave();drawTeams()});
+$('#reflex').onclick=()=>{G.reflex=!G.reflex;gsave();drawTeams();newQ()};
+$('#fine').onclick=()=>{G.fine=!G.fine;gsave();drawTeams();newQ()};
+$('#names').onclick=()=>{editN=!editN;drawTeams();if(editN)$('#teams .nmi')?.focus()};
+$('#proj').onclick=()=>{G.proj=!G.proj;gsave();drawTeams();window.scrollTo(0,0)};
+$('#peek').onclick=()=>{if(Q.done||Q.peek)return;Q.peek=true;drawQ(false);$('#fb').textContent='灰色虛線是 90°、180° 的位置，拿來比一比！'};
+$('#timer').onclick=()=>{G.timer=!G.timer;gsave();drawTeams();if(G.timer)startTimer();else stopTimer()};
+$$('.rot button').forEach(b=>b.onclick=()=>{pr.r+= +b.dataset.r;setPr(true)});
+$('#zoom').onclick=()=>{zi=(zi+1)%Z.length;const h=half();s4.setAttribute('viewBox',`${-h} ${-h} ${2*h} ${2*h}`);$('#zoom').textContent=`🔍 ${Z[zi]}×`;if(!Q.done){pr.x=clamp(pr.x,-h+30,h-30);pr.y=clamp(pr.y,-h+40,h-20);setPr(true)}};
+let dg=null;
+pr4.addEventListener('pointerdown',e=>{const p=svgPt(s4,e);dg=e.target.closest('.kn')?{rot:1}:{dx:p.x-pr.x,dy:p.y-pr.y};pr4.setPointerCapture(e.pointerId);pr4.style.cursor='grabbing';e.stopPropagation()});
+pr4.addEventListener('pointermove',e=>{if(!dg)return;const p=svgPt(s4,e);if(dg.rot)pr.r=Math.round(Math.atan2(p.y-pr.y,p.x-pr.x)*180/Math.PI+90);else{const h=half();pr.x=clamp(p.x-dg.dx,-h,h);pr.y=clamp(p.y-dg.dy,-h,h)}setPr(false)});
+const end=()=>{dg=null;pr4.style.cursor=''};pr4.addEventListener('pointerup',end);pr4.addEventListener('pointercancel',end);
+let dr=false;
+s4.addEventListener('pointerdown',e=>{if(G.mode==='d'&&!Q.done&&e.target.closest('.dhg')){dr=true;s4.setPointerCapture(e.pointerId)}});
+s4.addEventListener('pointermove',e=>{if(!dr)return;const p=svgPt(s4,e);if(Math.hypot(p.x,p.y)<10)return;const raw=(Math.atan2(-p.y,p.x)*180/Math.PI+360)%360,c=Math.round((raw-Q.b+720)%360)%360;if(c!==Q.cur){Q.cur=c;drawQ(false)}});
+const endd=()=>{dr=false};s4.addEventListener('pointerup',endd);s4.addEventListener('pointercancel',endd);
+drawTeams();drawStats();newQ();
+}
+</script>
+</body>
+</html>

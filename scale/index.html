@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light" data-fs="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>比例尺與正比</title>
+<meta name="claude:search" content="國小六年級數學互動教學網頁「比例尺與正比」，可投影上課也可在平板操作。每個單元都有一步一步的引導任務、提示與即時回饋：放大圖與縮小圖、比例尺三種寫法、地圖量距離、畫平面圖、認識正比、正比的圖形，最後分組闖關答題計分。日系溫暖教室風、低飽和配色，可切換深色與字級。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 溫暖、耐心的日系教室；IDEA 黑板頁首＋方格紙＋校園地圖，旁邊有老師的「引導任務卡」一步一步帶
+   PICTURE 每個單元的大型互動圖；COLOUR 黑板綠為主、奶油紙色底、珊瑚與芥末點綴；TYPE Huninn 標題＋Noto Sans TC 內文
+   LAYOUT 寬螢幕：圖在左（固定）、任務卡與操作在右；窄螢幕：圖→任務卡→操作→補充 */
+:root{color-scheme:light;--bg:#f4efe6;--paper:#fffcf6;--ink:#3b3631;--sub:#776d63;--line:#e2d8c8;--grid:#e6dccb;--board:#58715f;--chalk:#f4f0e6;--green:#5f8a73;--coral:#c47e68;--mustard:#bf9a48;--blue:#6c8cab;--rose:#b0849a;--sg:#e3ece4;--sc:#f6e4dc;--sm:#f4ead2;--sb:#e1e9f1;--map:#f1ecdf;--road:#fffdf8;--ruler:#f0dfaf;--on:#fff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1f1e1b;--paper:#2a2824;--ink:#ece5d8;--sub:#b0a697;--line:#46413a;--grid:#3a3731;--board:#34443a;--chalk:#eee9dd;--green:#8db59c;--coral:#e09d86;--mustard:#dcbd72;--blue:#93afca;--rose:#cfa3b8;--sg:#2f3a32;--sc:#3d2f2a;--sm:#3a3426;--sb:#2c333d;--map:#2a2823;--road:#45413a;--ruler:#6b5a32;--on:#1f1e1b}
+html[data-fs=s]{font-size:15px}html[data-fs=m]{font-size:17px}html[data-fs=l]{font-size:19.5px}html[data-fs=xl]{font-size:22px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hf{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.2;margin:0}
+html{scroll-padding-top:66px}
+button,input,select{font:inherit;color:inherit}
+.btn{min-height:48px;padding:.45rem 1.1rem;border-radius:14px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font-weight:500;touch-action:manipulation}
+.btn:hover{border-color:var(--green)}.btn.pri{background:var(--green);border-color:var(--green);color:var(--on)}.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:.45rem}.seg button{min-height:46px;min-width:48px;padding:.3rem .9rem;border-radius:999px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}
+input[type=range]{width:100%;height:44px;accent-color:var(--green);cursor:pointer}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.88em;margin:0 .1em}.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-pencil" viewBox="0 0 20 64"><rect x="4" y="8" width="12" height="40" rx="1" style="fill:var(--mustard)"/><rect x="4" y="2" width="12" height="8" rx="3" style="fill:var(--coral)"/><path d="M4 48h12l-6 14z" style="fill:#e8d3b0"/><path d="M8.5 57h3l-1.5 5z" style="fill:var(--ink)"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 30"><path d="M12 2C8 9 4 14 4 19a8 8 0 0016 0c0-5-4-10-8-17z" style="fill:var(--blue)"/><path d="M8 19a4 4 0 003 4" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/></symbol>
+<symbol id="i-foot" viewBox="0 0 24 30"><ellipse cx="12" cy="19" rx="6" ry="9" style="fill:var(--rose)"/><circle cx="7" cy="6" r="2.2" style="fill:var(--rose)"/><circle cx="11.5" cy="4" r="2.4" style="fill:var(--rose)"/><circle cx="16" cy="5.5" r="2.2" style="fill:var(--rose)"/></symbol>
+</defs></svg>
+
+<style>
+.board{background:var(--board);color:var(--chalk);padding:.7rem max(4vw,14px) 1rem;border-bottom:8px solid #9b7b58}
+.tools{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.6rem;align-items:center}
+.tools .seg button{min-height:42px;background:transparent;color:var(--chalk);border-color:rgba(255,255,255,.35)}
+.tools .seg button[aria-pressed=true]{background:var(--chalk);color:var(--board);border-color:var(--chalk)}
+.tbtn{min-height:42px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:var(--chalk);padding:.3rem 1rem;display:inline-flex;gap:.4rem;align-items:center;cursor:pointer}
+.tbtn svg{width:20px;height:20px}
+.fslbl{font-size:.85rem;opacity:.85}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.5rem;align-items:center;max-width:1180px;margin:.2rem auto 0}
+.hero h1{font-size:clamp(1.9rem,4vw,2.7rem);letter-spacing:.04em}
+.hero p{margin:.35rem 0 0;font-size:1rem;opacity:.92;max-width:38em}
+.hero .k{font-size:.95rem;opacity:.8;margin:0 0 .4rem}
+.chalk{width:100%;max-height:110px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.chalk{display:none}}
+</style>
+<header class="board">
+  <div class="tools">
+    <span class="fslbl">字級</span>
+    <div class="seg" id="fsSeg" role="group" aria-label="字級">
+      <button data-v="s" aria-pressed="false">小</button><button data-v="m" aria-pressed="true">中</button><button data-v="l" aria-pressed="false">大</button><button data-v="xl" aria-pressed="false">特大</button>
+    </div>
+    <button class="tbtn" id="themeBtn" aria-pressed="false" aria-label="切換深色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><span>淺色</span></button>
+  </div>
+  <div class="hero">
+    <div>
+      <p class="k">六年級數學・互動教室</p>
+      <h1>比例尺與正比</h1>
+      <p>每個單元都跟著「任務卡」一步一步做：先觀察、再動手、最後說出規律。卡住了就按「給我提示」。</p>
+    </div>
+    <svg class="chalk" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g opacity=".9" stroke-width="2.5">
+        <path d="M40 60c30-30 70 20 110-5s60-25 90 5" stroke-dasharray="6 8"/>
+        <path d="M40 60c-9-12-9-22 0-28 9 6 9 16 0 28z"/><circle cx="40" cy="40" r="3.5"/>
+        <path d="M240 60c-9-12-9-22 0-28 9 6 9 16 0 28z"/><circle cx="240" cy="40" r="3.5"/>
+        <path d="M20 120h150M20 112v16M57 116v8M95 112v16M132 116v8M170 112v16"/>
+      </g>
+      <g font-family="Huninn, sans-serif" font-size="15" fill="currentColor" stroke="none" opacity=".9">
+        <text x="15" y="148">0</text><text x="90" y="148">1</text><text x="150" y="148">2 公里</text>
+        <text x="20" y="85">學校</text><text x="226" y="85">車站</text>
+      </g>
+      <g stroke-width="2.5" opacity=".85"><path d="M220 150V95M220 150h70"/><path d="M220 150l62-50"/><circle cx="244.8" cy="130" r="3"/><circle cx="257.2" cy="120" r="3"/><circle cx="269.6" cy="110" r="3"/></g>
+    </svg>
+  </div>
+</header>
+
+<style>
+#nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--line);display:flex;gap:.4rem;padding:.55rem max(5vw,16px)}
+#nav a{flex:none;display:flex;align-items:center;gap:.45rem;min-height:46px;padding:.3rem .95rem;border-radius:14px;text-decoration:none;color:var(--ink);background:var(--paper);border:2px solid var(--line);font-weight:500;white-space:nowrap}
+#nav a b{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--sg);color:var(--green);font-family:Huninn;font-weight:400;font-size:.9rem}
+#nav a[aria-current=page]{background:var(--green);border-color:var(--green);color:var(--on)}
+#nav a[aria-current=page] b{background:var(--on);color:var(--green)}
+main{max-width:1240px;margin:0 auto;padding:1.3rem max(4vw,12px) 2rem}
+.sec h2{font-size:clamp(1.7rem,3.4vw,2.3rem)}
+.lead{margin:.35rem 0 1rem;color:var(--sub);max-width:46em}
+.lay{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(290px,1fr);grid-template-areas:"fig guide" "fig ctl" "more more";gap:1rem;align-items:start}
+.a-fig{grid-area:fig}.a-fig.stk{position:sticky;top:76px}.a-fig svg{max-height:calc(100vh - 200px)}.a-guide{grid-area:guide}.a-ctl{grid-area:ctl}.a-more{grid-area:more}
+@media(max-width:699px){.lay{grid-template-columns:1fr;grid-template-areas:"fig" "guide" "ctl" "more"}.a-fig svg{max-height:none}}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:1rem 1.1rem}
+.card h3{font-size:1.2rem;margin-bottom:.6rem}
+.fig svg{width:100%;height:auto;display:block}
+.lbl{font-weight:700;display:block;margin:0 0 .4rem}
+.lbl+.seg{margin-bottom:.9rem}
+.note{background:var(--sm);border-radius:14px;padding:.75rem 1rem;margin:0}
+.note.g{background:var(--sg)}.note.c{background:var(--sc)}.note.b{background:var(--sb)}
+.tb{width:100%;border-collapse:collapse;font-size:.98rem}
+.tb th,.tb td{padding:.45rem .4rem;border-bottom:1.5px solid var(--line);text-align:center;white-space:nowrap}
+.tb th{color:var(--sub);font-weight:500;font-size:.88rem}
+.dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.3em;vertical-align:-.05em}
+.big{font-family:Huninn;font-size:clamp(1.6rem,3.5vw,2.2rem);line-height:1.2}
+.t-s{font-size:15px;fill:var(--ink)}.t-l{font:19px Huninn,sans-serif}.t-v{font-size:15px;fill:var(--sub)}.t-h{font:19px Huninn,sans-serif;fill:var(--sub)}
+.gl{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--ink);stroke-width:2}
+.small{font-size:.88rem;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+details.card>summary{cursor:pointer;font-family:Huninn;font-size:1.15rem;min-height:40px;display:flex;align-items:center;list-style:none}
+details.card>summary::before{content:"▸";margin-right:.5rem;color:var(--green);transition:transform .2s}
+details.card[open]>summary::before{transform:rotate(90deg)}
+details.card[open]>summary{margin-bottom:.6rem}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;counter-reset:s}
+.steps li{counter-increment:s;background:var(--sb);border-radius:14px;padding:.55rem .8rem .55rem 2.8rem;position:relative;animation:pop .35s ease}
+.steps li::before{content:counter(s);position:absolute;left:.7rem;top:.5rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--blue);color:var(--on);display:grid;place-items:center;font-family:Huninn;font-size:.9rem}
+.steps li[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* 任務卡 */
+.guide{border:3px solid var(--green);box-shadow:0 6px 0 var(--sg)}
+.gtop{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.gtop .ttl{font-family:Huninn;font-size:1.05rem;color:var(--green)}
+.gstage{background:var(--green);color:var(--on);border-radius:999px;padding:.1rem .8rem;font-weight:700;font-size:.92rem}
+.gdots{display:flex;gap:.35rem;flex-wrap:wrap;margin:.6rem 0 .4rem}
+.gdots button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--paper);cursor:pointer;font-family:Huninn;padding:0}
+.gdots button.dn{background:var(--sg);border-color:var(--sg);color:var(--green)}
+.gdots button.cur{border-color:var(--green);border-width:3px;font-weight:700}
+.gq{font-size:1.12rem;line-height:1.75;margin:.3rem 0 .8rem}
+.gfig svg{width:100%;max-width:480px;height:auto;display:block;margin:0 0 .7rem}
+.opts{display:grid;gap:.5rem}
+.opts button{text-align:left;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:.5rem .9rem;cursor:pointer}
+.opts button.ok{border-color:var(--green);background:var(--sg);font-weight:700}
+.opts button.no{border-color:var(--coral);background:var(--sc)}
+.ans{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.ans input{min-height:54px;width:min(200px,100%);font-size:1.3rem;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:.2rem .9rem;text-align:center}
+.ans .unit{font-size:1.15rem;font-weight:700}
+.okm,.nom{border-radius:14px;padding:.6rem .9rem;margin:.7rem 0 0;animation:pop .3s ease}
+.okm{background:var(--sg)}.okm b:first-child{color:var(--green)}
+.nom{background:var(--sc)}.nom b:first-child{color:var(--coral)}
+.hints{margin:.7rem 0 0;padding-left:1.4rem;display:grid;gap:.35rem}
+.hints li{background:var(--sm);border-radius:10px;padding:.35rem .7rem;animation:pop .3s ease}
+.btn.sm{min-height:44px;padding:.3rem .9rem;font-size:.95rem;margin-top:.7rem}
+.btn.ghost{border-style:dashed}
+.gnav{display:flex;justify-content:space-between;gap:.6rem;margin-top:1rem;padding-top:.8rem;border-top:2px dashed var(--line)}
+.bl{display:inline-block;min-width:3.2em;min-height:38px;border:0;border-bottom:3px solid var(--coral);background:var(--sm);border-radius:8px;padding:0 .5em;margin:.1em .15em;cursor:pointer;font-weight:700;color:var(--sub)}
+.bl.on{color:var(--coral);background:var(--sc)}
+</style>
+<nav id="nav" class="scroll" aria-label="單元">
+  <a href="#zoom"><b>1</b>放大與縮小</a>
+  <a href="#scale"><b>2</b>比例尺寫法</a>
+  <a href="#map"><b>3</b>地圖量距離</a>
+  <a href="#plan"><b>4</b>畫平面圖</a>
+  <a href="#prop"><b>5</b>認識正比</a>
+  <a href="#graph"><b>6</b>正比的圖形</a>
+  <a href="#quiz"><b>7</b>練習闖關</a>
+</nav>
+
+<main>
+<!-- 1 放大與縮小 -->
+<style>#zChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:.45rem}#zChips button{padding:.3rem .4rem}</style>
+<section class="sec" id="zoom">
+  <h2>放大圖與縮小圖</h2>
+  <p class="lead">同一種顏色是「對應邊」。看看每一條邊是不是都乘以同一個數，角的大小有沒有改變。（1 格 = 1 公分）</p>
+  <div class="lay">
+    <div class="card fig a-fig"><svg id="zSvg" viewBox="0 0 640 340" role="img" aria-label="原圖與放大或縮小後的新圖"></svg><p class="note g" id="zMsg" style="margin-top:.8rem"></p></div>
+    <div class="card guide a-guide" id="g-zoom"></div>
+    <div class="card a-ctl">
+      <span class="lbl">選圖形</span>
+      <div class="seg" id="zShape"><button data-v="tri" aria-pressed="true">直角三角形</button><button data-v="trap" aria-pressed="false">梯形</button></div>
+      <span class="lbl">倍數：<span id="zK" class="hf" style="font-size:1.35rem;color:var(--coral)"></span></span>
+      <input type="range" id="zRange" min="0" max="6" step="1" value="4" aria-label="倍數">
+      <div id="zChips"></div>
+    </div>
+    <details class="card a-more" id="zMore"><summary>對應邊、對應角對照表</summary><p class="small" style="margin:0 0 .4rem">單位：公分</p><div class="scroll"><table class="tb" id="zTb"></table></div></details>
+  </div>
+</section>
+
+<!-- 2 比例尺寫法 -->
+<style>
+.reps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.rep{background:var(--bg);border-radius:16px;padding:.9rem;text-align:center;display:grid;gap:.4rem;align-content:start}
+.rep h3{font-size:1rem;color:var(--sub);margin:0}
+.rep .big{font-size:clamp(1.8rem,3.6vw,2.4rem);color:var(--green)}
+.rep svg{width:100%;max-width:340px;margin:0 auto;display:block}
+.reps[data-mode]:not([data-mode=all]){grid-template-columns:1fr}
+.reps[data-mode]:not([data-mode=all]) .rep{display:none;padding:2rem 1rem}
+.reps[data-mode=ratio] .rep[data-k=ratio],.reps[data-mode=frac] .rep[data-k=frac],.reps[data-mode=bar] .rep[data-k=bar]{display:grid}
+.reps[data-mode]:not([data-mode=all]) .big{font-size:clamp(3rem,8vw,4.6rem)}
+.reps[data-mode]:not([data-mode=all]) svg{max-width:560px}
+@media(max-width:1100px){.reps{grid-template-columns:1fr}}
+.ladder{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;font-weight:500}
+.ladder span{background:var(--sb);border-radius:12px;padding:.35rem .75rem}
+.ladder i{font-style:normal;color:var(--sub);font-size:.9rem}
+</style>
+<section class="sec" id="scale" hidden>
+  <h2>比例尺的三種寫法</h2>
+  <p class="lead">比例尺就是「圖上距離：實際距離」。同一個比例尺可以寫成比、分數或線段。</p>
+  <div class="lay">
+    <div class="card fig a-fig"><div class="reps" id="reps" data-mode="all">
+      <div class="rep" data-k="ratio"><h3>寫成比</h3><div class="big" id="sRatio"></div><p class="small" id="sRatioTxt" style="margin:0"></p></div>
+      <div class="rep" data-k="frac"><h3>寫成分數</h3><div class="big" id="sFrac"></div><p class="small" id="sFracTxt" style="margin:0"></p></div>
+      <div class="rep" data-k="bar"><h3>線段比例尺</h3><svg id="sBar"></svg><p class="small" id="sBarTxt" style="margin:0"></p></div>
+    </div></div>
+    <div class="card guide a-guide" id="g-scale"></div>
+    <div class="card a-ctl">
+      <span class="lbl">選一個比例尺</span><div class="seg" id="sDen"></div>
+      <span class="lbl">顯示方式</span><div class="seg" id="sMode"><button data-v="all" aria-pressed="true">三種對照</button><button data-v="ratio" aria-pressed="false">只看比</button><button data-v="frac" aria-pressed="false">只看分數</button><button data-v="bar" aria-pressed="false">只看線段</button></div>
+    </div>
+    <details class="card a-more"><summary>換算小幫手</summary>
+      <div style="display:grid;gap:.6rem"><div class="ladder" id="sChain"></div>
+      <div class="ladder"><span>1 公里 = 1000 公尺</span><span>1 公尺 = 100 公分</span><span>1 公里 = 100000 公分</span></div></div>
+    </details>
+  </div>
+</section>
+
+<!-- 3 地圖量距離 -->
+<style>
+#mapSvg{touch-action:none;user-select:none;-webkit-user-select:none}
+.hd{cursor:grab}
+.t-pl{font:18px Huninn,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--map);stroke-width:5px;stroke-linejoin:round}
+.t-r{font-size:12px;fill:#3b3631}
+:root[data-theme=dark] .t-r{fill:#f4efe6}
+</style>
+<section class="sec" id="map" hidden>
+  <h2>地圖量距離</h2>
+  <p class="lead">拖動尺兩端的圓點，靠近地點會自動對準。<span class="small">（地圖為教學示意，不是真實地點）</span></p>
+  <div class="lay">
+    <div class="card fig a-fig"><svg id="mapSvg" viewBox="0 0 520 500" role="img" aria-label="社區簡易地圖與可拖動的尺"><g id="mapBase"></g><g id="mapDyn"></g></svg>
+      <p style="margin:.6rem 0 0">量的是 <b id="mWho"></b>，圖上距離 <span class="big" id="mLen" style="color:var(--coral)"></span> 公分</p></div>
+    <div class="card guide a-guide" id="g-map"></div>
+    <div class="card a-ctl">
+      <span class="lbl">地圖比例尺</span>
+      <div class="seg" id="mDen"><button data-v="10000" aria-pressed="false">1：10000</button><button data-v="20000" aria-pressed="true">1：20000</button><button data-v="50000" aria-pressed="false">1：50000</button></div>
+      <button class="btn" id="mRand">換兩個地點</button>
+    </div>
+    <details class="card a-more" id="mMore"><summary>換算步驟（全班一起算）</summary>
+      <ol class="steps" id="mSteps"></ol>
+      <div class="row" style="margin-top:.7rem"><button class="btn pri" id="mNext">下一步</button><button class="btn" id="mAll">全部顯示</button><button class="btn" id="mReset">重來</button></div>
+    </details>
+  </div>
+</section>
+
+<!-- 4 平面圖 -->
+<style>
+.inrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-bottom:.9rem}
+.inrow label{display:grid;gap:.3rem;font-weight:700}
+.inrow input{min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:.3rem .8rem;font-size:1.15rem;width:100%}
+.warn{color:var(--coral);font-weight:700}
+</style>
+<section class="sec" id="plan" hidden>
+  <h2>自己畫平面圖</h2>
+  <p class="lead">輸入實際長寬、選比例尺，方格紙上就會畫出縮圖。換比例尺時，虛線是上一張圖。（1 格 = 1 公分，紙張 20 × 14 公分）</p>
+  <div class="lay">
+    <div class="card fig a-fig"><svg id="pSvg" viewBox="0 0 660 480" role="img" aria-label="方格紙上的平面縮圖"></svg><p id="plMsg" class="note" style="margin-top:.8rem"></p></div>
+    <div class="card guide a-guide" id="g-plan"></div>
+    <div class="card a-ctl">
+      <span class="lbl">快速選擇</span>
+      <div class="seg" id="plPre"></div>
+      <div class="inrow">
+        <label>實際長（公尺）<input id="plL" type="number" inputmode="decimal" min="1" max="2000" step="any" value="9"></label>
+        <label>實際寬（公尺）<input id="plW" type="number" inputmode="decimal" min="1" max="2000" step="any" value="8"></label>
+      </div>
+      <span class="lbl">比例尺</span>
+      <div class="seg" id="plDen"></div>
+    </div>
+    <details class="card a-more"><summary>算式步驟</summary><ol class="steps" id="plSteps"></ol></details>
+  </div>
+</section>
+
+<!-- 5 認識正比 -->
+<style>
+.icons{display:flex;flex-wrap:wrap;gap:.3rem;min-height:66px;align-items:flex-end;padding:.6rem;background:var(--bg);border-radius:14px;margin-bottom:.8rem}
+.icons svg{width:28px;height:52px;animation:pop .3s ease}
+.icons.sq svg{width:32px;height:38px}
+.tb tr.new td{animation:grow .5s ease;background:var(--sm)}
+@keyframes grow{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.ratio{color:var(--coral);font-family:Huninn;font-size:1.15rem}
+.step-btns{display:flex;gap:.5rem;align-items:center}
+.step-btns .btn{min-width:54px;font-size:1.3rem;padding:.2rem .6rem}
+</style>
+<section class="sec" id="prop" hidden>
+  <h2>認識正比</h2>
+  <p class="lead">拖動數量，表格會一列一列長出來。看最右邊那一欄的<b>比值</b>，是不是一直都一樣？</p>
+  <div class="lay">
+    <div class="card a-fig">
+      <p class="note b" id="prSay" style="margin-bottom:.8rem"></p>
+      <div class="icons" id="prIcons" aria-hidden="true"></div>
+      <div class="scroll"><table class="tb" id="prTb"></table></div>
+    </div>
+    <div class="card guide a-guide" id="g-prop"></div>
+    <div class="card a-ctl">
+      <span class="lbl">生活情境</span>
+      <div class="seg" id="prCtx"></div>
+      <span class="lbl" id="prLbl"></span>
+      <div class="step-btns"><button class="btn" id="prMinus" aria-label="減一">−</button><input type="range" id="prRange" min="1" max="10" value="1" aria-label="數量"><button class="btn" id="prPlus" aria-label="加一">＋</button></div>
+    </div>
+    <details class="card a-more"><summary>老師的話：怎麼看出正比</summary><div id="prObs"></div></details>
+  </div>
+</section>
+
+<!-- 6 正比的圖形 -->
+<style>
+.ht{border-collapse:collapse;font-size:.92rem;margin-top:.6rem}
+.ht th,.ht td{border:1.5px solid var(--line);padding:.35rem .55rem;text-align:center;white-space:nowrap}
+.ht th{background:var(--bg);font-weight:500;text-align:left}
+.ht tr.r td{color:var(--coral);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+@media(max-width:1100px){.two{grid-template-columns:1fr}}
+.tag{display:inline-block;border-radius:999px;padding:.12rem .7rem;font-size:.88rem;font-weight:700}
+.tag.y{background:var(--sg);color:var(--green)}.tag.n{background:var(--sc);color:var(--coral)}
+</style>
+<section class="sec" id="graph" hidden>
+  <h2>正比的圖形</h2>
+  <p class="lead">把表格的每一組數畫成點，再連起來。正比的圖和不是正比的圖，哪裡不一樣？</p>
+  <div class="lay">
+    <div class="card a-fig"><div class="two">
+      <div><span class="tag y">是正比</span> <span class="small" id="gAName"></span><div class="fig"><svg id="gA" viewBox="0 0 380 300" role="img" aria-label="正比的方格圖"></svg></div><div class="scroll" id="gAT"></div></div>
+      <div><span class="tag n">不是正比</span> <span class="small" id="gBName"></span><div class="fig"><svg id="gB" viewBox="0 0 380 300" role="img" aria-label="不是正比的方格圖"></svg></div><div class="scroll" id="gBT"></div></div>
+    </div></div>
+    <div class="card guide a-guide" id="g-graph"></div>
+    <div class="card a-ctl">
+      <span class="lbl">畫幾個點：<span id="gN" class="hf" style="font-size:1.3rem;color:var(--coral)"></span></span>
+      <input type="range" id="gRange" min="1" max="10" value="4" aria-label="點的數量">
+      <button class="btn pri" id="gLine" aria-pressed="false" style="margin:.4rem 0 .9rem">把點連起來</button>
+      <span class="lbl">正比的例子</span><div class="seg" id="gCtx"></div>
+      <span class="lbl">不是正比的例子</span><div class="seg" id="gNon"><button data-v="age" aria-pressed="true">年齡和身高</button><button data-v="save" aria-pressed="false">存錢（原本有 20 元）</button></div>
+      <p class="small" style="margin:0">身高資料為教學用示意數字。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7 練習闖關 -->
+<style>
+.teams{display:flex;flex-wrap:wrap;gap:.6rem}
+.teams button{min-height:64px;min-width:104px;border-radius:16px;border:2px solid var(--line);background:var(--paper);display:grid;padding:.3rem .8rem;cursor:pointer;text-align:center}
+.teams button b{font-family:Huninn;font-weight:400;font-size:1.6rem;line-height:1.1;color:var(--green)}
+.teams button[aria-pressed=true]{border-color:var(--coral);background:var(--sc);box-shadow:0 0 0 3px var(--sc)}
+.teams button.bump b{animation:bump .6s ease}
+@keyframes bump{40%{transform:scale(1.6);color:var(--coral)}}
+.qbox{display:grid;gap:.9rem}
+.qt{font-size:clamp(1.15rem,2.3vw,1.4rem);line-height:1.7;margin:0}
+.qfig svg{width:100%;max-width:440px;height:auto;display:block}
+.fb{border-radius:16px;padding:.9rem 1rem;display:grid;gap:.6rem}
+.fb.ok{background:var(--sg)}.fb.no{background:var(--sc)}.fb.hi{background:var(--sm)}
+.fb .head{font-family:Huninn;font-size:1.4rem}
+.fb.ok .head{color:var(--green)}.fb.no .head{color:var(--coral)}
+.ht td.blank{background:var(--sm);color:var(--coral);font-weight:700;font-size:1.1rem}
+.fb details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+</style>
+<section class="sec" id="quiz" hidden>
+  <h2>練習闖關</h2>
+  <p class="lead">先選難度。答對幫目前作答的組別加 1 分；答錯會出現圖解。不會的時候可以先按「給我提示」。</p>
+  <div class="card" style="display:grid;gap:.8rem;margin-bottom:1rem">
+    <div class="teams" id="teams"></div>
+    <div class="row" style="gap:.8rem">
+      <span class="lbl" style="margin:0">組數</span>
+      <div class="seg" id="tN"><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="false">3</button><button data-v="4" aria-pressed="true">4</button><button data-v="5" aria-pressed="false">5</button><button data-v="6" aria-pressed="false">6</button></div>
+      <button class="btn" id="tRot" aria-pressed="true">輪流作答：開</button>
+      <button class="btn" id="tReset">分數歸零</button>
+    </div>
+  </div>
+  <div class="card qbox">
+    <div class="row"><span class="lbl" style="margin:0">難度</span><div class="seg" id="qL"><button data-v="base" aria-pressed="true">基礎</button><button data-v="adv" aria-pressed="false">進階</button></div></div>
+    <div class="row"><span class="lbl" style="margin:0">題型</span><div class="seg" id="qF"><button data-v="all" aria-pressed="true">全部混合</button><button data-v="scale" aria-pressed="false">比例尺換算</button><button data-v="judge" aria-pressed="false">判斷正比</button><button data-v="table" aria-pressed="false">填正比表格</button><button data-v="graph" aria-pressed="false">看圖找比值</button></div></div>
+    <div class="row"><span class="tag y" id="qTag"></span><span class="small" id="qNo"></span><span class="small" id="qWho"></span></div>
+    <p class="qt" id="qText"></p>
+    <div class="qfig scroll" id="qFig"></div>
+    <div class="ans" id="qAns"></div>
+    <div id="qFb"></div>
+    <div class="row"><button class="btn pri" id="qNext" hidden>下一題</button><button class="btn" id="qSkip">換一題</button></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:2px solid var(--line);padding:1.4rem max(5vw,16px) 2rem;color:var(--sub);font-size:.9rem}
+footer .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
+footer b{font-family:Huninn;font-weight:400;color:var(--ink);font-size:1.1rem}
+footer ul{margin:.3rem 0 0;padding-left:1.2rem}
+</style>
+<footer>
+  <div class="in">
+    <div>
+      <span>對應 108 課綱（六年級）</span>
+      <ul>
+        <li>S-6-1 放大與縮小：對應角相等、對應邊成比例（單元 1）</li>
+        <li>S-6-2 地圖比例尺：意義、記號與應用（單元 2～4）</li>
+        <li>N-6-6 比與比值、R-6-2／R-6-3 數量關係（單元 5～6 正比）</li>
+        <li>學習表現 n-Ⅲ-9、s-Ⅲ-7、r-Ⅲ-3</li>
+      </ul>
+    </div>
+    <b>Dora 製作</b>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`<span class="fr"><span>${n}</span><span>${d}</span></span>`};
+const sfr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`};
+const nf=x=>Number((+x).toFixed(4)).toLocaleString('zh-TW',{maximumFractionDigits:4,useGrouping:false});
+const rf=(y,x)=>{const v=y/x,r=Number(v.toFixed(2));return Math.abs(v-r)<1e-9?String(r):'約 '+Number(v.toFixed(1))};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const distinct=(n,lo,hi)=>shuffle(Array.from({length:hi-lo+1},(_,i)=>lo+i)).slice(0,n).sort((a,b)=>a-b);
+const num=v=>parseFloat(String(v||'').replace(/[,，\s]/g,'').replace('／','/'));
+const same=(u,a)=>Math.abs(u-a)<1e-6*Math.max(1,Math.abs(a));
+const store={get(k,d){try{return localStorage.getItem('dora-ratio-'+k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem('dora-ratio-'+k,v)}catch(e){}}};
+const svgPt=(svg,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+const press=(el,b)=>el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const syncSeg=(sel,v)=>{const el=$(sel);press(el,el.querySelector(`[data-v="${v}"]`))};
+const segBind=(sel,fn)=>{const el=$(sel);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;press(el,b);fn(b.dataset.v,b)})};
+
+/* 主題與字級 */
+const root=document.documentElement;
+const setFs=v=>{root.dataset.fs=v;syncSeg('#fsSeg',v);store.set('fs',v)};
+const setTheme=v=>{root.dataset.theme=v;const b=$('#themeBtn');b.setAttribute('aria-pressed',v==='dark');b.querySelector('span').textContent=v==='dark'?'深色':'淺色';store.set('theme',v)};
+segBind('#fsSeg',setFs);
+$('#themeBtn').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+setFs(store.get('fs','m'));setTheme(store.get('theme','light'));
+
+/* 分頁 */
+const TABS=['zoom','scale','map','plan','prop','graph','quiz'];
+const show=id=>{if(!TABS.includes(id))id='zoom';$$('.sec').forEach(s=>s.hidden=s.id!==id);$$('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.setAttribute('aria-current',on?'page':'false');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})};
+const fitSticky=()=>$$('.a-fig').forEach(f=>f.classList.toggle('stk',innerWidth>=700&&f.offsetHeight<innerHeight-100));
+const ro=new ResizeObserver(fitSticky);$$('.a-fig').forEach(f=>ro.observe(f));addEventListener('resize',fitSticky);
+addEventListener('hashchange',()=>{show(location.hash.slice(1));const m=$('main');if(m.getBoundingClientRect().top<0||scrollY<m.offsetTop-70)m.scrollIntoView();fitSticky()});
+if(innerWidth>=700)$$('details.a-more').forEach(d=>d.open=true);
+
+/* 1 放大與縮小 */
+const SH={tri:[[0,0],[4,0],[0,3]],trap:[[0,0],[6,0],[3,4],[0,4]]};
+const SC=[[1,3],[1,2],[1,1],[3,2],[2,1],[5,2],[3,1]];
+const COL=['var(--coral)','var(--blue)','var(--green)','var(--mustard)'];
+const LET='ABCD';
+let zs='tri',zi=4;
+const angOf=p=>p.map((v,i)=>{const a=p[(i+p.length-1)%p.length],b=p[(i+1)%p.length];const u=[a[0]-v[0],a[1]-v[1]],w=[b[0]-v[0],b[1]-v[1]];return Math.acos((u[0]*w[0]+u[1]*w[1])/Math.hypot(...u)/Math.hypot(...w))*180/Math.PI});
+const lenOf=p=>p.map((v,i)=>{const b=p[(i+1)%p.length];return Math.round(Math.hypot(b[0]-v[0],b[1]-v[1]))});
+const angTxt=d=>Math.abs(d-Math.round(d))<.01?Math.round(d)+'°':'約 '+Math.round(d)+'°';
+const nrm=(x,y)=>{const l=Math.hypot(x,y)||1;return[x/l,y/l]};
+function shapeSvg(p,n,d,ox,oy,u,prime){
+  const k=n/d,P=p.map(([x,y])=>[ox+x*k*u,oy-y*k*u]),A=angOf(p),Ls=lenOf(p),small=Math.min(...Ls)*k*u<80;
+  let s=`<polygon points="${P.map(q=>q.join(',')).join(' ')}" style="fill:var(--sm)" opacity=".9"/>`;
+  P.forEach((a,i)=>{const b=P[(i+1)%P.length];s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:${COL[i]}" stroke-width="5" stroke-linecap="round"/>`});
+  P.forEach((v,i)=>{
+    const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length],u1=nrm(a[0]-v[0],a[1]-v[1]),u2=nrm(b[0]-v[0],b[1]-v[1]),bi=nrm(u1[0]+u2[0],u1[1]+u2[1]),r=small?9:16;
+    if(Math.abs(A[i]-90)<.5){const q=r*.75;s+=`<polyline points="${v[0]+u1[0]*q},${v[1]+u1[1]*q} ${v[0]+(u1[0]+u2[0])*q},${v[1]+(u1[1]+u2[1])*q} ${v[0]+u2[0]*q},${v[1]+u2[1]*q}" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/>`}
+    else{const cr=u1[0]*u2[1]-u1[1]*u2[0];s+=`<path d="M${v[0]+u1[0]*r},${v[1]+u1[1]*r} A${r},${r} 0 0 ${cr>0?1:0} ${v[0]+u2[0]*r},${v[1]+u2[1]*r}" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/>`}
+    if(!small)s+=`<text x="${v[0]+bi[0]*42}" y="${v[1]+bi[1]*42+5}" class="t-s" text-anchor="middle">${angTxt(A[i])}</text>`;
+    s+=`<text x="${v[0]-bi[0]*17}" y="${v[1]-bi[1]*17+5}" class="t-v" text-anchor="middle">${LET[i]}${prime?"'":''}</text>`;
+  });
+  P.forEach((a,i)=>{const b=P[(i+1)%P.length],e=nrm(b[0]-a[0],b[1]-a[1]);s+=`<text x="${(a[0]+b[0])/2-e[1]*20}" y="${(a[1]+b[1])/2+e[0]*20+6}" class="t-l" style="fill:${COL[i]}" text-anchor="middle">${sfr(Ls[i]*n,d)}</text>`});
+  return s;
+}
+$('#zChips').innerHTML=SC.map((s,i)=>`<button class="btn" data-v="${i}" aria-pressed="${i===zi}">×${fr(...s)}</button>`).join('');
+function renderZoom(){
+  const [n,d]=SC[zi],p=SH[zs],Ls=lenOf(p),A=angOf(p),m=p.length,k=n/d;
+  const W=Math.max(440,Math.ceil(206+Math.max(...p.map(q=>q[0]))*k*22+60));$('#zSvg').setAttribute('viewBox',`0 0 ${W} 340`);
+  $('#zSvg').innerHTML=`<defs><pattern id="gz" width="22" height="22" patternUnits="userSpaceOnUse" x="8" y="2"><path d="M22 0H0V22" fill="none" style="stroke:var(--grid)"/></pattern></defs><rect width="${W}" height="340" fill="url(#gz)"/><line x1="185" y1="10" x2="185" y2="330" style="stroke:var(--line)" stroke-width="2" stroke-dasharray="6 6"/><text x="30" y="28" class="t-h">原圖</text><text x="206" y="28" class="t-h">新圖（× ${sfr(n,d)}）</text>`+shapeSvg(p,1,1,30,310,22,false)+shapeSvg(p,n,d,206,310,22,true);
+  $('#zK').innerHTML='× '+fr(n,d);
+  $('#zRange').value=zi;
+  $$('#zChips button').forEach(b=>{const on=+b.dataset.v===zi;b.setAttribute('aria-pressed',on);b.classList.toggle('pri',on)});
+  let t=`<thead><tr><th>對應邊</th><th>原圖</th><th>新圖</th><th>新圖÷原圖</th></tr></thead><tbody>`;
+  Ls.forEach((L,i)=>{const e=LET[i]+LET[(i+1)%m];t+=`<tr><td><i class="dot" style="background:${COL[i]}"></i>${e}→${e[0]}'${e[1]}'</td><td>${L}</td><td>${fr(L*n,d)}</td><td class="ratio">${fr(n,d)}</td></tr>`});
+  t+=`</tbody><thead><tr><th>對應角</th><th>原圖</th><th>新圖</th><th>變了嗎</th></tr></thead><tbody>`;
+  A.forEach((a,i)=>{t+=`<tr><td>∠${LET[i]}→∠${LET[i]}'</td><td>${angTxt(a)}</td><td>${angTxt(a)}</td><td>不變</td></tr>`});
+  $('#zTb').innerHTML=t+'</tbody>';
+  $('#zMsg').innerHTML=k===1?'倍數是 1：新圖和原圖一樣大、形狀一樣。':`每一條邊都 <b>× ${fr(n,d)}</b>，每一個角都<b>不變</b>，所以新圖是原圖的 <b>${fr(n,d)} 倍${k>1?'放大圖':'縮小圖'}</b>。`;
+}
+const setZoom=(s,i)=>{zs=s;zi=i;syncSeg('#zShape',s);renderZoom()};
+segBind('#zShape',v=>{zs=v;renderZoom()});
+$('#zRange').addEventListener('input',e=>{zi=+e.target.value;renderZoom()});
+$('#zChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){zi=+b.dataset.v;renderZoom()}});
+
+/* 2 比例尺寫法 */
+const DENS=[100,500,1000,5000,10000,50000,100000];
+let sd=1000;
+const realOf=cm=>{const m=cm/100;return m>=1000?nf(m/1000)+' 公里':m>=1?nf(m)+' 公尺':nf(cm)+' 公分'};
+$('#sDen').innerHTML=DENS.map(d=>`<button data-v="${d}" aria-pressed="${d===sd}">1：${d}</button>`).join('');
+function barSvg(cmPer,segs,w){
+  const unit=cmPer>=100000?'公里':cmPer>=100?'公尺':'公分',cv=unit==='公里'?100000:unit==='公尺'?100:1,sw=w||70,W=segs*sw+100;
+  let s=`<svg viewBox="0 0 ${W} 90" style="max-width:${W+20}px"><g transform="translate(22 30)">`;
+  for(let i=0;i<segs;i++)s+=`<rect x="${i*sw}" y="0" width="${sw}" height="16" style="fill:${i%2?'var(--paper)':'var(--ink)'};stroke:var(--ink)" stroke-width="2"/>`;
+  for(let i=0;i<=segs;i++)s+=`<text x="${i*sw}" y="42" text-anchor="middle" class="t-l" style="fill:var(--ink)">${nf(i*cmPer/cv)}</text>`;
+  s+=`<text x="${segs*sw+12}" y="14" class="t-l" style="fill:var(--ink)">${unit}</text><text x="${sw/2}" y="-8" text-anchor="middle" class="t-s" style="fill:var(--sub)">1 公分</text></g></svg>`;
+  return s;
+}
+function renderScale(){
+  $('#sRatio').textContent='1：'+sd;
+  $('#sRatioTxt').innerHTML=`圖上距離：實際距離 = 1：${sd}`;
+  $('#sFrac').innerHTML=fr(1,sd);
+  $('#sFracTxt').innerHTML=`圖上距離是實際距離的 ${fr(1,sd)}`;
+  $('#sBar').outerHTML=barSvg(sd,3).replace('<svg','<svg id="sBar"');
+  $('#sBarTxt').innerHTML=`每一小段 1 公分，代表實際 ${realOf(sd)}`;
+  const m=sd/100;
+  $('#sChain').innerHTML=`<span>圖上 1 公分</span><i>代表</i><span>實際 ${sd} 公分</span><i>÷ 100</i><span>${nf(m)} 公尺</span><i>÷ 1000</i><span>${nf(m/1000)} 公里</span>`;
+}
+const setSD=d=>{sd=d;syncSeg('#sDen',d);renderScale()};
+const setMode=m=>{$('#reps').dataset.mode=m;syncSeg('#sMode',m)};
+segBind('#sDen',v=>{sd=+v;renderScale()});
+segBind('#sMode',v=>{$('#reps').dataset.mode=v});
+
+/* 3 地圖量距離 */
+const CM=40;
+const PL=[{n:'學校',x:2,y:2.5,c:'var(--coral)'},{n:'公園',x:8,y:2.5,c:'var(--green)'},{n:'車站',x:5,y:6.5,c:'var(--blue)'},{n:'家',x:11,y:6.5,c:'var(--mustard)'},{n:'圖書館',x:2,y:10.5,c:'var(--rose)'},{n:'便利商店',x:8,y:10.5,c:'var(--blue)'}];
+let H=[{x:2,y:2.5,p:0},{x:8,y:2.5,p:1}],mapD=20000,drag=-1,stepN=0;
+(()=>{
+  let s=`<rect width="520" height="500" rx="18" style="fill:var(--map)"/>`;
+  for(let i=1;i<13;i++)s+=`<line x1="${i*40}" y1="0" x2="${i*40}" y2="500" class="gl"/><line x1="0" y1="${i*40}" x2="520" y2="${i*40}" class="gl"/>`;
+  s+=`<path d="M0 345 C110 310 190 395 290 360 S450 300 520 335" fill="none" style="stroke:var(--sb)" stroke-width="30"/><text x="462" y="306" class="t-s" style="fill:var(--blue)">小河</text>`;
+  [100,260,420].forEach(y=>s+=`<line x1="50" y1="${y}" x2="470" y2="${y}" style="stroke:var(--road)" stroke-width="13" stroke-linecap="round"/>`);
+  [80,200,320,440].forEach(x=>s+=`<line x1="${x}" y1="100" x2="${x}" y2="420" style="stroke:var(--road)" stroke-width="13" stroke-linecap="round"/>`);
+  s+=`<rect x="262" y="34" width="122" height="44" rx="16" style="fill:var(--sg)"/>`;
+  [[285,56],[362,54],[300,150],[352,160]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="11" style="fill:var(--green)" opacity=".5"/>`);
+  s+=`<g transform="translate(486 40)"><path d="M0 -18 L8 6 L0 0 L-8 6Z" style="fill:var(--ink)"/><text y="26" text-anchor="middle" class="t-s">北</text></g>`;
+  PL.forEach(p=>s+=`<circle cx="${p.x*CM}" cy="${p.y*CM}" r="10" style="fill:${p.c};stroke:var(--paper)" stroke-width="3"/><text x="${p.x*CM}" y="${p.y*CM-20}" text-anchor="middle" class="t-pl">${p.n}</text>`);
+  $('#mapBase').innerHTML=s;
+})();
+const mLen=()=>{const [a,b]=H;return Math.round(Math.hypot(b.x-a.x,b.y-a.y)*10)/10};
+function renderMap(){
+  const [a,b]=H,L=Math.hypot(b.x-a.x,b.y-a.y)*CM,[s,e]=a.x<=b.x?[a,b]:[b,a],ang=Math.atan2(e.y-s.y,e.x-s.x)*180/Math.PI;
+  let r=`<g transform="translate(${s.x*CM} ${s.y*CM}) rotate(${ang})"><rect x="-10" y="0" width="${L+20}" height="38" rx="5" style="fill:var(--ruler);stroke:var(--ink)" stroke-width="1.2" opacity=".95"/>`;
+  for(let i=0;i*20<=L+.01;i++){const big=i%2===0;r+=`<line x1="${i*20}" x2="${i*20}" y1="0" y2="${big?14:8}" style="stroke:var(--ink)" stroke-width="1.4"/>`;if(big)r+=`<text x="${i*20}" y="29" class="t-r" text-anchor="middle">${i/2}</text>`}
+  r+=`</g><line x1="${a.x*CM}" y1="${a.y*CM}" x2="${b.x*CM}" y2="${b.y*CM}" style="stroke:var(--coral)" stroke-width="3" stroke-dasharray="7 6"/>`;
+  H.forEach((h,i)=>r+=`<g class="hd" data-i="${i}"><circle cx="${h.x*CM}" cy="${h.y*CM}" r="30" fill="transparent"/><circle cx="${h.x*CM}" cy="${h.y*CM}" r="13" style="fill:var(--coral);stroke:var(--paper)" stroke-width="3"/></g>`);
+  const per=mapD/100*2;
+  r+=`<g transform="translate(318 448)"><rect x="-12" y="-24" width="200" height="58" rx="10" style="fill:var(--paper)" opacity=".92"/><text x="0" y="-5" class="t-s">比例尺 1：${mapD}</text><rect x="0" y="4" width="40" height="9" style="fill:var(--ink)"/><rect x="40" y="4" width="40" height="9" style="fill:var(--paper);stroke:var(--ink)"/><text x="0" y="29" class="t-s" text-anchor="middle">0</text><text x="80" y="29" class="t-s" text-anchor="middle">${per>=1000?nf(per/1000)+' 公里':nf(per)+' 公尺'}</text></g>`;
+  $('#mapDyn').innerHTML=r;
+  const len=mLen(),nm=h=>h.p>=0?PL[h.p].n:'（沒對準地點）';
+  $('#mLen').textContent=nf(len);
+  $('#mWho').textContent=`${nm(a)} → ${nm(b)}`;
+  const cm=Math.round(len*mapD*10)/10;
+  const st=[`用尺量：圖上距離是 ${nf(len)} 公分。`,`比例尺 1：${mapD}：圖上 1 公分代表實際 ${mapD} 公分。`,`實際距離 = ${nf(len)} × ${mapD} = <b>${nf(cm)} 公分</b>`,`換成公尺：${nf(cm)} ÷ 100 = <b>${nf(cm/100)} 公尺</b>`,`換成公里：${nf(cm/100)} ÷ 1000 = <b>${nf(cm/100000)} 公里</b>`];
+  $('#mSteps').innerHTML=st.map((t,i)=>`<li ${i<stepN?'':'hidden'}>${t}</li>`).join('')+(stepN?'':'<p class="small" style="margin:0">按「下一步」，一行一行算出來。</p>');
+}
+const ms=$('#mapSvg');
+ms.addEventListener('pointerdown',e=>{const g=e.target.closest('.hd');if(!g)return;drag=+g.dataset.i;try{ms.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+ms.addEventListener('pointermove',e=>{if(drag<0)return;const p=svgPt(ms,e);let x=Math.min(12.5,Math.max(.5,p.x/CM)),y=Math.min(12,Math.max(.5,p.y/CM)),pi=-1;PL.forEach((q,i)=>{if(Math.hypot(q.x-x,q.y-y)<.6){x=q.x;y=q.y;pi=i}});H[drag]={x,y,p:pi};stepN=0;renderMap()});
+const endDrag=()=>{drag=-1};ms.addEventListener('pointerup',endDrag);ms.addEventListener('pointercancel',endDrag);
+const setMap=(i,j,d)=>{if(i!=null)H=[{...PL[i],p:i},{...PL[j],p:j}];if(d){mapD=d;syncSeg('#mDen',d)}stepN=0;renderMap()};
+segBind('#mDen',v=>{mapD=+v;stepN=0;renderMap()});
+$('#mNext').onclick=()=>{stepN=Math.min(5,stepN+1);renderMap()};
+$('#mAll').onclick=()=>{stepN=5;renderMap()};
+$('#mReset').onclick=()=>{stepN=0;renderMap()};
+$('#mRand').onclick=()=>{const [i,j]=shuffle([0,1,2,3,4,5]);setMap(i,j)};
+
+/* 4 平面圖 */
+const PRE=[{n:'教室',L:9,W:8},{n:'籃球場',L:28,W:15},{n:'游泳池',L:25,W:15},{n:'操場',L:100,W:60}];
+const PD=[50,100,200,500,1000,2000];
+let pl={L:9,W:8,d:100,prev:null};
+$('#plPre').innerHTML=PRE.map((p,i)=>`<button data-v="${i}" aria-pressed="${i===0}">${p.n} ${p.L}×${p.W}</button>`).join('');
+$('#plDen').innerHTML=PD.map(d=>`<button data-v="${d}" aria-pressed="${d===100}">1：${d}</button>`).join('');
+function renderPlan(){
+  const {L,W,d}=pl,a=L*100/d,b=W*100/d,U=30,X=60,Y=60;
+  let s=`<defs><pattern id="gp" width="30" height="30" patternUnits="userSpaceOnUse" x="30" y="30"><path d="M30 0H0V30" fill="none" style="stroke:var(--grid)"/></pattern><clipPath id="cp"><rect x="30" y="30" width="600" height="420"/></clipPath></defs>`;
+  s+=`<rect x="30" y="30" width="600" height="420" style="fill:var(--paper);stroke:var(--line)" stroke-width="2"/><rect x="30" y="30" width="600" height="420" fill="url(#gp)"/>`;
+  for(let i=0;i<=20;i+=2)s+=`<text x="${30+i*U}" y="22" class="t-s" style="fill:var(--sub)" text-anchor="middle">${i}</text>`;
+  for(let j=2;j<=14;j+=2)s+=`<text x="24" y="${30+j*U+5}" class="t-s" style="fill:var(--sub)" text-anchor="end">${j}</text>`;
+  s+=`<g clip-path="url(#cp)">`;
+  if(pl.prev)s+=`<rect x="${X}" y="${Y}" width="${pl.prev.a*U}" height="${pl.prev.b*U}" fill="none" style="stroke:var(--sub)" stroke-width="2.5" stroke-dasharray="8 7"/>`;
+  s+=`<rect x="${X}" y="${Y}" width="${a*U}" height="${b*U}" rx="3" style="fill:var(--sg);stroke:var(--green)" stroke-width="3.5" opacity=".95"/>`;
+  if(a>=3&&b>=1.5)s+=`<text x="${X+a*U/2}" y="${Y+26}" text-anchor="middle" class="t-l" style="fill:var(--green)">長 ${nf(a)} 公分</text>`;
+  if(a>=2&&b>=3)s+=`<text x="${X+20}" y="${Y+b*U/2}" class="t-l" style="fill:var(--green)" transform="rotate(-90 ${X+20} ${Y+b*U/2})" text-anchor="middle" dy="6">寬 ${nf(b)} 公分</text>`;
+  s+=`</g>`;
+  if(pl.prev)s+=`<text x="630" y="472" text-anchor="end" class="t-s" style="fill:var(--sub)">虛線：上一張（1：${pl.prev.d}）</text>`;
+  $('#pSvg').innerHTML=s;
+  $('#plSteps').innerHTML=`<li>長：${nf(L)} 公尺 = ${nf(L*100)} 公分，${nf(L*100)} ÷ ${d} = <b>${nf(a)} 公分</b></li><li>寬：${nf(W)} 公尺 = ${nf(W*100)} 公分，${nf(W*100)} ÷ ${d} = <b>${nf(b)} 公分</b></li>`;
+  let msg;
+  if(a>18||b>12)msg=`<span class="warn">太大了，紙放不下！</span>換一個分母比較大的比例尺試試。`;
+  else if(a<1||b<1)msg=`<span class="warn">圖太小，看不清楚。</span>換一個分母比較小的比例尺試試。`;
+  else msg=`圖上是 <b>${nf(a)} 公分 × ${nf(b)} 公分</b>，紙放得下。`;
+  if(pl.prev&&pl.prev.d!==d){const p0=pl.prev.d,big=d>p0;msg+=`<br>分母從 ${p0} 變成 ${d}，圖上的長和寬都變成原來的 ${big?fr(p0,d):nf(p0/d)} 倍，圖${big?'變小':'變大'}了。`}
+  $('#plMsg').innerHTML=msg;
+}
+const planDen=d=>{pl.prev={a:pl.L*100/pl.d,b:pl.W*100/pl.d,d:pl.d};pl.d=d;syncSeg('#plDen',d);renderPlan()};
+const setPlan=(L,W,d)=>{pl={L,W,d,prev:null};$('#plL').value=L;$('#plW').value=W;const i=PRE.findIndex(p=>p.L===L&&p.W===W);i>=0?syncSeg('#plPre',i):press($('#plPre'),null);syncSeg('#plDen',d);renderPlan()};
+segBind('#plDen',v=>planDen(+v));
+segBind('#plPre',v=>{const p=PRE[+v];setPlan(p.L,p.W,pl.d)});
+['#plL','#plW'].forEach(id=>$(id).addEventListener('input',()=>{const L=num($('#plL').value),W=num($('#plW').value);if(L>0&&W>0){pl.L=L;pl.W=W;pl.prev=null;press($('#plPre'),null);renderPlan()}}));
+
+/* 5 認識正比 */
+const CTX=[{name:'買鉛筆',x:'枝數',xu:'枝',y:'總價',yu:'元',k:8,say:'一枝鉛筆 8 元。買愈多枝，總價會怎麼變？',ic:'i-pencil'},{name:'加水',x:'時間',xu:'分鐘',y:'水量',yu:'公升',k:3,say:'水龍頭每分鐘流出 3 公升的水。時間愈久，水量會怎麼變？',ic:'i-drop'},{name:'等速走路',x:'時間',xu:'分鐘',y:'路程',yu:'公尺',k:60,say:'小安每分鐘都走 60 公尺。走愈久，路程會怎麼變？',ic:'i-foot'}];
+let pc=0,pn=1,pPrev=0;
+$('#prCtx').innerHTML=CTX.map((c,i)=>`<button data-v="${i}" aria-pressed="${i===0}">${c.name}</button>`).join('');
+function renderProp(){
+  const c=CTX[pc];
+  $('#prSay').textContent=c.say;
+  $('#prIcons').className='icons'+(c.ic==='i-pencil'?'':' sq');
+  $('#prIcons').innerHTML=Array.from({length:pn},()=>`<svg><use href="#${c.ic}"/></svg>`).join('');
+  $('#prLbl').textContent=`${c.x}：${pn} ${c.xu}`;
+  $('#prRange').value=pn;
+  let t=`<thead><tr><th>${c.x}（${c.xu}）</th><th>${c.y}（${c.yu}）</th><th>${c.y}÷${c.x}</th></tr></thead><tbody>`;
+  for(let i=1;i<=pn;i++)t+=`<tr class="${i===pn&&pn>pPrev?'new':''}"><td>${i}</td><td>${c.k*i}</td><td>${c.k*i} ÷ ${i} = <span class="ratio">${c.k}</span></td></tr>`;
+  $('#prTb').innerHTML=t+'</tbody>';
+  $('#prObs').innerHTML=`<ol class="steps"><li><b>看直的</b>：每一列的 ${c.y} ÷ ${c.x} 都等於 <b class="ratio">${c.k}</b>，比值固定。</li>${pn>=2?`<li><b>看倍數</b>：${c.x}從 1 變成 ${pn}（× ${pn}），${c.y}從 ${c.k} 變成 ${c.k*pn}（也 × ${pn}）。</li>`:''}<li><b>寫式子</b>：${c.y} = ${c.k} × ${c.x}，所以「${c.y}」和「${c.x}」成正比。</li></ol>`;
+  pPrev=pn;
+}
+const setProp=(c,n)=>{pc=c;pn=n;pPrev=0;syncSeg('#prCtx',c);renderProp()};
+segBind('#prCtx',v=>{pc=+v;pPrev=0;renderProp()});
+$('#prRange').addEventListener('input',e=>{pn=+e.target.value;renderProp()});
+$('#prPlus').onclick=()=>{pn=Math.min(10,pn+1);renderProp()};
+$('#prMinus').onclick=()=>{pn=Math.max(1,pn-1);renderProp()};
+
+/* 6 正比的圖形 */
+function chart(o){
+  const L=56,R=362,T=34,B=252,sx=x=>L+x/o.xmax*(R-L),sy=y=>B-y/o.ymax*(B-T);
+  let s='';
+  for(let x=0;x<=o.xmax;x++)s+=`<line x1="${sx(x)}" x2="${sx(x)}" y1="${T}" y2="${B}" class="gl"/>`;
+  const ny=Math.round(o.ymax/o.yStep),ev=Math.ceil(ny/6);
+  for(let i=0;i<=ny;i++)s+=`<line x1="${L}" x2="${R}" y1="${sy(i*o.yStep)}" y2="${sy(i*o.yStep)}" class="gl"/>`;
+  s+=`<line x1="${L}" y1="${B}" x2="${R+6}" y2="${B}" class="ax"/><line x1="${L}" y1="${B}" x2="${L}" y2="${T-8}" class="ax"/>`;
+  for(let x=0;x<=o.xmax;x+=(o.xmax>8?2:1))s+=`<text x="${sx(x)}" y="${B+20}" text-anchor="middle" class="t-s">${x}</text>`;
+  for(let i=ev;i<=ny;i+=ev)s+=`<text x="${L-7}" y="${sy(i*o.yStep)+5}" text-anchor="end" class="t-s">${nf(i*o.yStep)}</text>`;
+  s+=`<text x="${R}" y="${B+42}" text-anchor="end" class="t-s" style="fill:var(--sub)">${o.xl} →</text><text x="6" y="18" class="t-s" style="fill:var(--sub)">↑ ${o.yl}</text>`;
+  if(o.guide){const [gx,gy]=o.guide;s+=`<path d="M${sx(gx)} ${B}V${sy(gy)}H${L}" fill="none" style="stroke:var(--coral)" stroke-width="2" stroke-dasharray="5 5"/>`}
+  if(o.line&&o.pts.length){
+    if(o.line==='poly')s+=`<polyline points="${o.pts.map(([x,y])=>sx(x)+','+sy(y)).join(' ')}" fill="none" style="stroke:${o.color}" stroke-width="3"/>`;
+    else{const f=o.from||[0,0],t=o.to||o.pts[o.pts.length-1];s+=`<line x1="${sx(f[0])}" y1="${sy(f[1])}" x2="${sx(t[0])}" y2="${sy(t[1])}" style="stroke:${o.color}" stroke-width="3" stroke-linecap="round"/>`}
+  }
+  if(o.ring)s+=`<circle cx="${sx(o.ring[0])}" cy="${sy(o.ring[1])}" r="10" fill="none" style="stroke:var(--coral)" stroke-width="3"/>`;
+  o.pts.forEach(([x,y])=>s+=`<circle cx="${sx(x)}" cy="${sy(y)}" r="6.5" style="fill:${o.color};stroke:var(--paper)" stroke-width="2"/>`);
+  if(o.note)s+=`<text x="${sx(o.note[0])+14}" y="${sy(o.note[1])-10}" class="t-s" style="fill:var(--coral)">${o.note[2]}</text>`;
+  return s;
+}
+const AGE=[75,87,96,103,110,116,122,128,133,138];
+let gc=0,gn=4,gLine=false,gNon='age';
+$('#gCtx').innerHTML=CTX.map((c,i)=>`<button data-v="${i}" aria-pressed="${i===0}">${c.name}</button>`).join('');
+const htab=(xl,yl,xs,ys)=>`<table class="ht"><tr><th>${xl}</th>${xs.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>${yl}</th>${ys.map(v=>`<td>${v}</td>`).join('')}</tr><tr class="r"><th>y ÷ x</th>${ys.map((v,i)=>`<td>${xs[i]===0?'—':rf(v,xs[i])}</td>`).join('')}</tr></table>`;
+function renderGraph(){
+  const c=CTX[gc],xs=Array.from({length:gn},(_,i)=>i+1),ys=xs.map(x=>c.k*x);
+  $('#gN').textContent=gn;$('#gRange').value=gn;$('#gAName').textContent=c.name;
+  $('#gA').innerHTML=chart({xmax:10,ymax:10*c.k,yStep:c.k,xl:`${c.x}（${c.xu}）`,yl:`${c.y}（${c.yu}）`,pts:xs.map((x,i)=>[x,ys[i]]),line:gLine&&'origin',color:'var(--green)',ring:gLine?[0,0]:null,note:gLine?[0,0,'通過 0']:null});
+  $('#gAT').innerHTML=htab(`x：${c.x}`,`y：${c.y}`,xs,ys);
+  let o,bx,by;
+  if(gNon==='age'){bx=xs;by=xs.map(x=>AGE[x-1]);o={xmax:10,ymax:160,yStep:20,xl:'年齡（歲）',yl:'身高（公分）',pts:bx.map((x,i)=>[x,by[i]]),line:gLine&&'poly',color:'var(--coral)'};$('#gBName').textContent='年齡和身高'}
+  else{bx=[0,...xs].slice(0,gn+1);by=bx.map(x=>20+10*x);o={xmax:10,ymax:120,yStep:10,xl:'天數（天）',yl:'存款（元）',pts:bx.map((x,i)=>[x,by[i]]),line:gLine&&'origin',from:[0,20],color:'var(--coral)',ring:gLine?[0,20]:null,note:gLine?[0,20,'從 20 開始']:null};$('#gBName').textContent='存錢（原本有 20 元）'}
+  $('#gB').innerHTML=chart(o);
+  $('#gBT').innerHTML=htab(gNon==='age'?'x：年齡':'x：天數',gNon==='age'?'y：身高':'y：存款',bx,by);
+  const b=$('#gLine');b.setAttribute('aria-pressed',gLine);b.textContent=gLine?'把線收起來':'把點連起來';
+}
+const setGraph=(c,n,line,non)=>{gc=c;gn=n;gLine=line;if(non){gNon=non;syncSeg('#gNon',non)}syncSeg('#gCtx',c);renderGraph()};
+segBind('#gCtx',v=>{gc=+v;renderGraph()});
+segBind('#gNon',v=>{gNon=v;renderGraph()});
+$('#gRange').addEventListener('input',e=>{gn=+e.target.value;renderGraph()});
+$('#gLine').onclick=()=>{gLine=!gLine;renderGraph()};
+
+/* ===== 任務卡（鷹架） ===== */
+const rectFig=()=>{const U=15,B=125;const r=(x,w,h,lab,c)=>`<rect x="${x}" y="${B-h*U}" width="${w*U}" height="${h*U}" style="fill:var(--sm);stroke:${c}" stroke-width="3"/><text x="${x+w*U/2}" y="${B-h*U-10}" text-anchor="middle" class="t-l" style="fill:var(--ink)">${lab}</text><text x="${x+w*U/2}" y="${B+24}" text-anchor="middle" class="t-s">長${w} 寬${h}</text>`;
+  return `<div class="gfig"><svg viewBox="0 0 500 160">${r(8,4,2,'原圖','var(--ink)')}${r(98,8,4,'甲','var(--coral)')}${r(250,8,2,'乙','var(--blue)')}${r(400,5,3,'丙','var(--green)')}</svg></div>`};
+const G={
+zoom:[
+ {st:'觀察',q:'選<b>直角三角形</b>，倍數拉到 <b>×2</b>。原圖橘色邊 AB 是 4 公分，新圖的 A\'B\' 是幾公分？',act:()=>setZoom('tri',4),actTxt:'幫我設定 ×2',type:'num',ans:8,unit:'公分',ok:'4 公分變成 8 公分。',hints:['找新圖最下面那條橘色的邊。','數一數它有幾格，1 格是 1 公分。']},
+ {st:'找規律',q:'再看藍色和綠色的邊。新圖的每一條邊，和原圖比是怎麼變的？',type:'choice',opts:[['每一條邊都 ×2',true,'3→6、4→8、5→10，都乘以 2。'],['每一條邊都多 2 公分',false,'5 + 2 = 7，可是新圖是 10。不是「加」同一個數喔。'],['有的變長、有的不變',false,'三條邊都變長了，打開下面的對照表看看。']],hints:['把「新圖的邊長 ÷ 原圖的邊長」算算看。','對照表最右邊那一欄就是答案。']},
+ {st:'看角度',q:'邊都變長了，那角呢？∠B 和 ∠B\' 哪一個比較大？',type:'choice',opts:[['一樣大',true,'角的大小看兩條邊「張開多少」，和邊多長沒有關係。'],['∠B\' 比較大，因為圖變大了',false,'圖變大，張開的程度沒有變喔！比比看圖上的角度數字。']],hints:['角的大小是看兩條邊張開的程度。','圖上有寫角度，比比看。']},
+ {st:'縮小',q:'倍數拉到 <b>×1/2</b>。原圖藍色邊 BC 是 5 公分，新圖的 B\'C\' 是幾公分？',act:()=>setZoom('tri',1),actTxt:'幫我設定 ×1/2',type:'num',ans:2.5,unit:'公分',ok:'5 × 1/2 = 2.5 公分。乘的數比 1 小，圖就縮小。',hints:['縮小也是「乘以同一個數」。','5 × 1/2 就是 5 ÷ 2。']},
+ {st:'判斷',q:'原圖是長 4、寬 2 的長方形。下面哪一個是它的<b>放大圖</b>？',fig:rectFig(),type:'choice',opts:[['甲：長 8、寬 4',true,'長 ×2、寬也 ×2，乘的數一樣，是 2 倍放大圖。'],['乙：長 8、寬 2',false,'長 ×2、寬 ×1，乘的數不一樣，形狀被拉扁了。'],['丙：長 5、寬 3',false,'長和寬都「加 1」，不是乘以同一個數。']],hints:['算算看：新的長 ÷ 4、新的寬 ÷ 2，是不是同一個數？']},
+ {st:'挑戰',q:'三角形的邊都 ×2 時，<b>面積</b>變成原來的幾倍？（原圖面積 = 4 × 3 ÷ 2 = 6 平方公分）',act:()=>setZoom('tri',4),actTxt:'幫我設定 ×2',type:'choice',opts:[['2 倍',false,'新圖面積 = 8 × 6 ÷ 2 = 24，24 ÷ 6 = 4，不是 2 倍。'],['4 倍',true,'底 ×2、高也 ×2，面積就變成 2 × 2 = 4 倍。'],['不變',false,'圖變大了，面積一定變大。']],hints:['新圖的底是 8、高是 6，算算面積。','新圖面積 ÷ 原圖面積 = ?']},
+ {st:'重點整理',type:'sum',q:'放大圖和縮小圖：每一條<b>對應邊</b>都乘以[[同一個數]]，<b>對應角</b>都[[相等]]。乘的數比 1 大，是[[放大圖]]；比 1 小，是[[縮小圖]]。'}
+],
+scale:[
+ {st:'讀比例尺',q:'比例尺 <b>1：1000</b> 的意思是：圖上 1 公分，代表實際幾公分？',act:()=>{setSD(1000);setMode('all')},actTxt:'幫我選 1：1000',type:'num',ans:1000,unit:'公分',ok:'比例尺就是「圖上距離：實際距離」。',hints:['1：1000，左邊是圖上，右邊是實際。','兩邊的單位都是公分。']},
+ {st:'換單位',q:'1000 公分是幾公尺？',type:'num',ans:10,unit:'公尺',ok:'1000 ÷ 100 = 10 公尺。',hints:['1 公尺 = 100 公分。','公分換成公尺要 ÷ 100。']},
+ {st:'寫成分數',q:'1：1000 寫成分數是哪一個？',type:'choice',opts:[[fr(1,1000),true,'圖上距離 ÷ 實際距離 = 1/1000，圖上是實際的 1/1000。'],[fr(1000,1),false,'這樣表示圖比實際還大 1000 倍！'],[fr(1,10),false,'分母要用實際的 1000 公分，不是 10 公尺。']],hints:['分數 = 圖上距離 ÷ 實際距離。']},
+ {st:'看線段',q:'如果線段比例尺每一小段 1 公分代表 <b>10 公尺</b>，寫成比是哪一個？',act:()=>{setSD(1000);setMode('bar')},actTxt:'幫我切到「只看線段」',type:'choice',opts:[['1：10',false,'10 公尺和 1 公分單位不同，要先換成公分。'],['1：1000',true,'10 公尺 = 1000 公分，所以是 1：1000。'],['1：100',false,'10 公尺 = 10 × 100 = 1000 公分喔。']],hints:['寫成比之前，兩邊的單位要一樣。','10 公尺 = ? 公分']},
+ {st:'比一比',q:'同一個公園，畫在 1：1000 和 1：50000 的地圖上，哪一張的公園畫得比較<b>大</b>？',act:()=>setMode('all'),actTxt:'回到三種對照',type:'choice',opts:[['1：1000',true,'圖上 1 公分只代表 10 公尺，同樣的公園要畫比較多公分，所以比較大、比較詳細。'],['1：50000',false,'圖上 1 公分代表 500 公尺，公園會畫得很小。']],hints:['分別點這兩個比例尺，看圖上 1 公分代表多遠。']},
+ {st:'挑戰',q:'線段比例尺上，1 公分代表 <b>2 公里</b>。寫成比是 1：？',type:'num',ans:200000,unit:'',ok:'2 公里 = 2000 公尺 = 200000 公分，所以是 1：200000。',hints:['公里換公尺：× 1000。','公尺換公分：× 100。']},
+ {st:'重點整理',type:'sum',q:'比例尺 = 圖上距離：[[實際距離]]，兩邊的單位要[[相同]]。1：1000 也可以寫成分數[[1/1000]]。分母越大，畫出來的圖越[[小]]。'}
+],
+map:[
+ {st:'估一估',q:'比例尺 1：20000。先不要算，估估看：<b>學校到公園</b>實際大約多遠？',act:()=>setMap(0,1,20000),actTxt:'幫我放好尺',type:'choice',opts:[['約 120 公尺',false,'圖上 1 公分就代表 200 公尺，好幾公分不會只有 120 公尺。'],['約 1.2 公里',true,'好眼力！下一步來算算看。'],['約 12 公里',false,'太遠了！1 公分代表 200 公尺，約 6 公分大約 1200 公尺。']],hints:['1：20000 → 圖上 1 公分代表 20000 公分 = 200 公尺。','學校到公園大約 6 公分。']},
+ {st:'量一量',q:'拖動尺的兩端，對準學校和公園。圖上距離是幾公分？',type:'num',ans:6,unit:'公分',hints:['圓點靠近地點會自動對準。','看地圖下方的「圖上距離」。']},
+ {st:'算公分',q:'圖上 6 公分，比例尺 1：20000。實際是幾<b>公分</b>？',type:'num',ans:120000,unit:'公分',ok:'6 × 20000 = 120000 公分。',hints:['圖上 1 公分代表 20000 公分。','6 公分就是 6 個 20000。']},
+ {st:'換單位',q:'120000 公分是幾<b>公里</b>？',type:'num',ans:1.2,unit:'公里',ok:'120000 ÷ 100 = 1200 公尺，1200 ÷ 1000 = 1.2 公里，和剛才估的一樣！',hints:['先 ÷ 100 變成公尺。','再 ÷ 1000 變成公里。']},
+ {st:'換比例尺',q:'學校到公園實際 1.2 公里。如果畫在 <b>1：10000</b> 的地圖上，圖上會是幾公分？',type:'num',ans:12,unit:'公分',ok:'1.2 公里 = 120000 公分，÷ 10000 = 12 公分。分母變小，圖上距離變長。',hints:['實際距離沒有變，還是 120000 公分。','圖上距離 = 實際距離 ÷ 分母。']},
+ {st:'反過來',q:'比例尺 1：20000，<b>公園到家</b>實際是 1 公里。圖上應該是幾公分？算完拖尺驗證！',act:()=>setMap(1,3,20000),actTxt:'幫我放好尺',type:'num',ans:5,unit:'公分',ok:'1 公里 = 100000 公分，÷ 20000 = 5 公分。量量看是不是 5 公分？',hints:['先把 1 公里換成公分。','再 ÷ 20000。']},
+ {st:'重點整理',type:'sum',q:'實際距離 = 圖上距離 × [[比例尺的分母]]；圖上距離 = 實際距離 ÷ [[比例尺的分母]]。計算前，先把單位換成[[公分]]。'}
+],
+plan:[
+ {st:'試一次',q:'教室長 9 公尺，比例尺 1：100。圖上的長是幾公分？',act:()=>setPlan(9,8,100),actTxt:'幫我設定',type:'num',ans:9,unit:'公分',ok:'9 公尺 = 900 公分，900 ÷ 100 = 9 公分。',hints:['先把 9 公尺換成公分。','再 ÷ 100。']},
+ {st:'換比例尺',q:'改成 <b>1：200</b>，圖上的長是幾公分？',act:()=>{if(pl.L!==9||pl.W!==8||pl.d!==100)setPlan(9,8,100);planDen(200)},actTxt:'幫我換成 1：200',type:'num',ans:4.5,unit:'公分',ok:'900 ÷ 200 = 4.5 公分。',hints:['實際還是 900 公分。','900 ÷ 200 = ?']},
+ {st:'找規律',q:'分母從 100 變成 200（變 2 倍），圖上的長和寬變成原來的？',type:'choice',opts:[['2 倍',false,'比比看虛線和實線，圖是變大還是變小？'],[fr(1,2)+' 倍（一半）',true,'分母 ×2，圖上長度就變成 1/2。'],['不變',false,'虛線和實線大小不一樣喔。']],hints:['9 公分變成 4.5 公分，是幾倍？']},
+ {st:'選比例尺',q:'操場長 100 公尺、寬 60 公尺。紙上最多畫長 18 公分、寬 12 公分。哪一個比例尺<b>放得下</b>？',act:()=>setPlan(100,60,500),actTxt:'先試試 1：500',type:'choice',opts:[['1：200',false,'10000 ÷ 200 = 50 公分，太長了！'],['1：500',false,'10000 ÷ 500 = 20 公分，比 18 公分長，放不下。'],['1：1000',true,'長 10 公分、寬 6 公分，放得下又看得清楚。']],hints:['100 公尺 = 10000 公分。','每個分母都算算看：10000 ÷ 分母，有沒有超過 18？']},
+ {st:'挑戰',q:'籃球場長 28 公尺，畫在紙上是 14 公分。這張圖的比例尺是 1：？',act:()=>setPlan(28,15,200),actTxt:'畫出來驗證',type:'num',ans:200,unit:'',ok:'28 公尺 = 2800 公分，2800 ÷ 14 = 200，比例尺 1：200。',hints:['先把 28 公尺換成公分。','圖上 1 公分代表多少公分？2800 ÷ 14。']},
+ {st:'重點整理',type:'sum',q:'畫平面圖：先把實際長度換成[[公分]]，再除以比例尺的[[分母]]。分母越大，圖越[[小]]；要選紙[[放得下]]又看得清楚的比例尺。'}
+],
+prop:[
+ {st:'觀察',q:'選「買鉛筆」，拖到 <b>3 枝</b>。總價是幾元？',act:()=>setProp(0,3),actTxt:'幫我設定',type:'num',ans:24,unit:'元',hints:['一枝 8 元。','3 枝就是 3 個 8 元。']},
+ {st:'算比值',q:'看表格最右邊：每一列的「總價 ÷ 枝數」都是多少？',type:'num',ans:8,unit:'',ok:'不管買幾枝，總價 ÷ 枝數都是 8，<b>比值固定</b>！',hints:['24 ÷ 3 = ?','再算 16 ÷ 2，是不是一樣？']},
+ {st:'看倍數',q:'枝數從 2 枝變成 6 枝（×3），總價會怎麼變？',act:()=>setProp(0,6),actTxt:'拉到 6 枝看看',type:'choice',opts:[['也 ×3',true,'16 元變 48 元，也是 ×3。一個量變幾倍，另一個量也變幾倍。'],['多 4 元',false,'16 元變 48 元，多了 32 元，不是 4 元。'],['不一定',false,'看表格：2 枝 16 元、6 枝 48 元。']],hints:['2 枝是 16 元，6 枝是多少元？','48 ÷ 16 = ?']},
+ {st:'寫式子',q:'換成「加水」：每分鐘流 3 公升。寫成式子：水量 = ? × 時間',act:()=>setProp(1,5),actTxt:'幫我換成加水',type:'num',ans:3,unit:'',ok:'水量 = 3 × 時間。比值就是式子裡乘的那個數。',hints:['看表格最右邊的比值。']},
+ {st:'分辨',q:'下面哪一組的兩個量<b>成正比</b>？',type:'choice',opts:[['哥哥和弟弟的年齡（哥哥大 3 歲）',false,'弟弟 1 歲、哥哥 4 歲（4÷1=4）；弟弟 2 歲、哥哥 5 歲（5÷2=2.5）。比值不固定，固定的是「差」。'],['正方形的邊長和周長',true,'周長 = 4 × 邊長，比值永遠是 4，成正比。'],['一天中白天和晚上的時數（加起來 24）',false,'固定的是「和」。白天越長，晚上越短，不是正比。']],hints:['每一組都舉兩個例子，算算 y ÷ x 一不一樣。']},
+ {st:'重點整理',type:'sum',q:'兩個量 x 和 y，如果 y ÷ x 的[[比值固定]]，就說 y 和 x [[成正比]]，可以寫成 y = [[比值]] × x。x 變成幾倍，y 也變成[[同樣的倍數]]。'}
+],
+graph:[
+ {st:'猜猜看',q:'先不要連線。「買鉛筆」的點連起來，會是什麼樣子？',act:()=>setGraph(0,6,false),actTxt:'幫我畫 6 個點',type:'choice',opts:[['一條直線',true,'猜對了！按「把點連起來」驗證看看。'],['彎彎的曲線',false,'每多 1 枝都多 8 元，升高得一樣多，所以不會彎。'],['忽高忽低',false,'枝數越多，總價一定越多。']]},
+ {st:'看原點',q:'把點連起來。這條直線有沒有經過 <b>0</b>（左下角的原點）？',act:()=>setGraph(0,6,true),actTxt:'幫我連起來',type:'choice',opts:[['有',true,'買 0 枝付 0 元，所以直線通過 0。'],['沒有',false,'看紅圈的位置，再看一次。']],hints:['買 0 枝鉛筆，要付幾元？']},
+ {st:'讀圖',q:'在買鉛筆的圖上，枝數 x = 5 時，總價 y 是多少元？',type:'num',ans:40,unit:'元',ok:'從 x = 5 往上找到點，再往左看是 40。也可以算 8 × 5。',hints:['從 x = 5 往上找到直線。','再往左看 y 是多少。']},
+ {st:'比較',q:'右邊「存錢（原本有 20 元）」連起來也是直線，為什麼<b>不是正比</b>？',act:()=>setGraph(0,6,true,'save'),actTxt:'幫我切換',type:'choice',opts:[['直線沒有通過 0',true,'第 0 天就有 20 元，y ÷ x 是 30、20、約 16.7……不固定。'],['點太少',false,'點再多，直線也不會通過 0。'],['線太斜',false,'斜不斜只跟比值大小有關，不影響是不是正比。']],hints:['直線從哪裡開始？','看表格的 y ÷ x 一不一樣。']},
+ {st:'再比較',q:'「年齡和身高」為什麼不是正比？',act:()=>setGraph(0,10,true,'age'),actTxt:'幫我切換',type:'choice',opts:[['y ÷ x 的比值一直在變',true,'1 歲 75 公分、2 歲 87 公分，年齡 ×2，身高沒有 ×2。'],['身高的數字太大',false,'數字大小沒關係，要看比值固定不固定。']]},
+ {st:'重點整理',type:'sum',q:'正比的圖：所有的點連起來是一條[[直線]]，而且這條直線一定通過[[0]]（原點）。直線上每一點的 y ÷ x 都[[一樣]]。'}
+]};
+const GS={};
+function gRender(id){
+  const list=G[id],st=GS[id]||(GS[id]={i:0,h:0,done:new Set(),pick:null,msg:''}),s=list[st.i],el=$('#g-'+id);
+  let h=`<div class="gtop"><span class="ttl">任務卡</span><span class="gstage">${s.st}</span><span class="small">第 ${st.i+1} 步／共 ${list.length} 步</span></div>`;
+  h+=`<div class="gdots">${list.map((x,j)=>`<button data-go="${j}" class="${j===st.i?'cur':''} ${st.done.has(j)?'dn':''}" aria-label="第 ${j+1} 步：${x.st}">${j+1}</button>`).join('')}</div>`;
+  h+=`<p class="gq">${s.type==='sum'?s.q.replace(/\[\[(.+?)\]\]/g,(m,a)=>`<button class="bl" data-a="${a}">？</button>`):s.q}</p>`;
+  if(s.fig)h+=s.fig;
+  if(s.type==='num')h+=`<div class="ans"><input data-in inputmode="decimal" autocomplete="off" placeholder="答案" aria-label="答案"><span class="unit">${s.unit||''}</span><button class="btn pri" data-chk>確認</button></div>`;
+  if(s.type==='choice')h+=`<div class="opts">${s.opts.map((o,j)=>`<button data-op="${j}" class="${st.pick===j?(o[1]?'ok':'no'):''}">${o[0]}</button>`).join('')}</div>`;
+  if(s.type==='sum')h+=`<p class="small" style="margin:0">先全班說說看，再點「？」看答案。</p>`;
+  h+=st.msg;
+  if(s.hints&&st.h)h+=`<ol class="hints">${s.hints.slice(0,st.h).map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  h+=`<div class="row">`;
+  if(s.act)h+=`<button class="btn sm" data-act>${s.actTxt}</button>`;
+  if(s.hints&&st.h<s.hints.length)h+=`<button class="btn sm ghost" data-hint>給我提示（還有 ${s.hints.length-st.h} 個）</button>`;
+  if(s.type==='sum')h+=`<button class="btn sm" data-all>全部顯示</button>`;
+  h+=`</div><div class="gnav"><button class="btn" data-prev ${st.i?'':'disabled'}>上一步</button><button class="btn ${st.done.has(st.i)?'pri':''}" data-next ${st.i<list.length-1?'':'disabled'}>下一步</button></div>`;
+  el.innerHTML=h;
+}
+function gCheck(id){
+  const st=GS[id],s=G[id][st.i],inp=$(`#g-${id} [data-in]`),raw=inp.value,v=num(raw);
+  if(isNaN(v))st.msg='<p class="nom"><b>先輸入一個數字喔！</b></p>';
+  else if(same(v,s.ans)){st.done.add(st.i);st.msg=`<p class="okm"><b>答對了！</b>${s.ok||''}</p>`}
+  else st.msg=`<p class="nom"><b>還不對喔。</b>再看一次圖${s.hints&&st.h<s.hints.length?'，或按「給我提示」':''}。</p>`;
+  gRender(id);const ni=$(`#g-${id} [data-in]`);if(ni)ni.value=raw;
+}
+Object.keys(G).forEach(id=>{
+  const el=$('#g-'+id);
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;const st=GS[id],s=G[id][st.i];
+    const go=j=>{st.i=j;st.h=0;st.pick=null;st.msg='';gRender(id)};
+    if(b.dataset.go!=null)return go(+b.dataset.go);
+    if(b.hasAttribute('data-prev'))return go(st.i-1);
+    if(b.hasAttribute('data-next'))return go(st.i+1);
+    if(b.hasAttribute('data-act'))return s.act();
+    if(b.hasAttribute('data-hint')){st.h++;gRender(id);return}
+    if(b.hasAttribute('data-all')){el.querySelectorAll('.bl').forEach(x=>{x.textContent=x.dataset.a;x.classList.add('on')});st.done.add(st.i);return}
+    if(b.classList.contains('bl')){b.textContent=b.dataset.a;b.classList.add('on');if(!el.querySelector('.bl:not(.on)')){st.done.add(st.i)}return}
+    if(b.dataset.op!=null){const o=s.opts[+b.dataset.op];st.pick=+b.dataset.op;st.msg=`<p class="${o[1]?'okm':'nom'}"><b>${o[1]?'答對了！':'再想想～'}</b>${o[2]}</p>`;if(o[1])st.done.add(st.i);gRender(id);return}
+    if(b.hasAttribute('data-chk'))gCheck(id);
+  });
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-in]'))gCheck(id)});
+  gRender(id);
+});
+
+/* 7 練習闖關 */
+const QT={scale:'比例尺換算',judge:'判斷正比',table:'填正比表格',graph:'看圖找比值'};
+let qf='all',lv='base',q=null,qNo=0,done=false,cur=0,rot=true;
+let teams=(()=>{try{const t=JSON.parse(store.get('teams','null'));return Array.isArray(t)&&t.length>=2?t:[0,0,0,0]}catch(e){return[0,0,0,0]}})();
+const saveTeams=()=>store.set('teams',JSON.stringify(teams));
+function segBar(a,d){
+  const per=d/100,U=36,W=Math.ceil(a)*U+120;
+  let s=`<svg viewBox="0 0 ${W} 80" style="max-width:${W+10}px;width:100%"><g transform="translate(14 32)">`;
+  for(let i=0;i<Math.ceil(a);i++){const w=Math.min(1,a-i)*U;s+=`<rect x="${i*U}" y="0" width="${w}" height="16" style="fill:${i%2?'var(--sb)':'var(--blue)'};stroke:var(--ink)" stroke-width="1.5"/>`}
+  s+=`<text x="0" y="-9" class="t-s">每 1 公分 = ${per>=1000?nf(per/1000)+' 公里':nf(per)+' 公尺'}</text><text x="${a*U+8}" y="14" class="t-l" style="fill:var(--ink)">${nf(a)} 公分</text></g></svg>`;
+  return s;
+}
+function genScale(adv){
+  const d=adv?pick([500,1000,2000,5000,10000,20000,50000,100000,200000,500000]):pick([100,200,500,1000,2000]);
+  const a=adv?pick([1.5,2,2.5,3,3.5,4,4.5,5,6,7,8,9,10,12]):rnd(2,10);
+  const cm=a*d,m=cm/100,km=m>=1000,real=km?m/1000:m,u=km?'公里':'公尺',per=d/100,bar=adv&&Math.random()<.4;
+  const st=bar?'線段比例尺如圖':`比例尺是 1：${d}`,fig=bar?barSvg(d,2,90):'';
+  const head=bar?`<li>線段比例尺：圖上 1 公分代表 ${per>=1000?nf(per/1000)+' 公里':nf(per)+' 公尺'} = ${d} 公分，也就是 1：${d}。</li>`:`<li>1：${d} 表示圖上 1 公分代表實際 ${d} 公分。</li>`;
+  if(Math.random()<(adv?.5:.75))return{type:'scale',html:`一張地圖的${st}。兩地在圖上相距 <b>${nf(a)} 公分</b>，實際距離是多少${u}？`,fig,ans:real,unit:u,kind:'num',hint:`先想：圖上 1 公分代表實際幾公分？再乘以 ${nf(a)}，最後換成${u}。`,ex:()=>segBar(a,d)+`<ol class="steps">${head}<li>${nf(a)} × ${d} = ${nf(cm)} 公分</li><li>${nf(cm)} ÷ 100 = ${nf(m)} 公尺</li>${km?`<li>${nf(m)} ÷ 1000 = <b>${nf(real)} 公里</b></li>`:''}</ol>`};
+  return{type:'scale',html:`一張地圖的${st}。兩地實際相距 <b>${nf(real)} ${u}</b>，畫在地圖上是幾公分？`,fig,ans:a,unit:'公分',kind:'num',hint:'先把實際距離換成公分，再除以比例尺的分母。',ex:()=>`<ol class="steps">${head}${km?`<li>${nf(real)} 公里 × 1000 = ${nf(m)} 公尺</li>`:''}<li>${nf(m)} 公尺 × 100 = ${nf(cm)} 公分</li><li>${nf(cm)} ÷ ${d} = <b>${nf(a)} 公分</b></li></ol>`+segBar(a,d)};
+}
+function genJudge(){
+  const prop=Math.random()<.5;let c;
+  if(prop)c=pick([()=>{const k=pick([12,15,20,25]);return{x:'買的本數（本）',y:'總價（元）',f:x=>k*x}},()=>({x:'正方形邊長（公分）',y:'周長（公分）',f:x=>4*x}),()=>{const k=pick([3,4,5,6]);return{x:'時間（分鐘）',y:'印出的張數（張）',f:x=>k*x}},()=>{const k=pick([40,50,60]);return{x:'時間（小時）',y:'行駛距離（公里）',f:x=>k*x}}])();
+  else c=pick([()=>({x:'正方形邊長（公分）',y:'面積（平方公分）',f:x=>x*x,why:'面積是邊長 × 邊長，不是乘以固定的數。'}),()=>{const b=pick([2,3,4,5]);return{x:'弟弟的年齡（歲）',y:'哥哥的年齡（歲）',f:x=>x+b,why:`哥哥永遠大 ${b} 歲，固定的是「差」，不是比值。`}},()=>{const b=pick([20,30,50]),k=pick([10,20]);return{x:'存錢的天數（天）',y:'存款（元）',f:x=>b+k*x,why:`原本就有 ${b} 元，第 0 天不是 0 元。`}}])();
+  const xs=distinct(4,1,8),ys=xs.map(c.f);
+  const tb=`<table class="ht"><tr><th>${c.x}</th>${xs.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>${c.y}</th>${ys.map(v=>`<td>${v}</td>`).join('')}</tr></table>`;
+  return{type:'judge',html:`下表中，「${c.y}」和「${c.x}」成正比嗎？`,fig:tb,ans:prop,kind:'yn',hint:'每一組都算算看 y ÷ x，比值都一樣才是正比。',ex:()=>`<p style="margin:0">每一組都算 y ÷ x：</p><div class="scroll">${htab(c.x,c.y,xs,ys)}</div><p style="margin:0">${prop?'每一組的比值都一樣，所以<b>是正比</b>。':'比值不一樣，所以<b>不是正比</b>。'+(c.why||'')}</p>`};
+}
+function genTable(adv){
+  const c=pick([{x:'筆記本（本）',xu:'本',y:'總價（元）',yu:'元',ks:[15,20,25,30]},{x:'時間（分鐘）',xu:'分鐘',y:'印出的張數（張）',yu:'張',ks:[4,5,6,8,12]},{x:'時間（小時）',xu:'小時',y:'行駛距離（公里）',yu:'公里',ks:[40,50,60,80]},{x:'汽油（公升）',xu:'公升',y:'價錢（元）',yu:'元',ks:[30,32,35]}]);
+  const k=pick(c.ks),xs=distinct(4,1,10),ys=xs.map(x=>k*x),bi=rnd(adv?0:1,3),bx=adv&&Math.random()<.5,full=bi===0?1:0;
+  const cell=(v,on)=>on?`<td class="blank">?</td>`:`<td>${v}</td>`;
+  const tb=`<table class="ht"><tr><th>${c.x}</th>${xs.map((v,i)=>cell(v,bx&&i===bi)).join('')}</tr><tr><th>${c.y}</th>${ys.map((v,i)=>cell(v,!bx&&i===bi)).join('')}</tr></table>`;
+  return{type:'table',html:`「${c.y}」和「${c.x}」成正比。表格中的 ? 是多少？`,fig:tb,ans:bx?xs[bi]:ys[bi],unit:bx?c.xu:c.yu,kind:'num',hint:`先用一組完整的數算出比值：${ys[full]} ÷ ${xs[full]} = ?`,ex:()=>`<ol class="steps"><li>先用完整的一組找比值：${ys[full]} ÷ ${xs[full]} = <b>${k}</b>（每一組都一樣）</li><li>${bx?`? × ${k} = ${ys[bi]}，所以 ? = ${ys[bi]} ÷ ${k} = <b>${xs[bi]}</b>`:`? ÷ ${xs[bi]} = ${k}，所以 ? = ${k} × ${xs[bi]} = <b>${ys[bi]}</b>`}</li></ol>`};
+}
+function genGraph(adv){
+  const k=rnd(2,9),p=rnd(2,5),ext=adv&&Math.random()<.6,qx=rnd(8,12);
+  const base={xmax:6,ymax:6*k,yStep:k,xl:'x',yl:'y',line:'origin',to:[6,6*k],color:'var(--green)'};
+  const fig=`<svg viewBox="0 0 380 300">`+chart({...base,pts:[[p,k*p]],ring:[0,0]})+`</svg>`;
+  return{type:'graph',html:ext?`圖中的直線通過 0，y 和 x 成正比。照這樣下去，x 是 ${qx} 時，y 是多少？`:`圖中的直線通過 0，y 和 x 成正比。看圖上的點，y ÷ x 的比值是多少？`,fig,ans:ext?k*qx:k,unit:'',kind:'num',hint:'從點往下看 x，往左看 y，再算 y ÷ x。',
+    ex:()=>`<svg viewBox="0 0 380 300" style="max-width:400px;width:100%">`+chart({...base,pts:[[p,k*p]],guide:[p,k*p]})+`</svg><ol class="steps"><li>從點往下看 x = ${p}，往左看 y = ${k*p}。</li><li>比值 y ÷ x = ${k*p} ÷ ${p} = <b>${k}</b></li>${ext?`<li>x 是 ${qx} 時，y = ${k} × ${qx} = <b>${k*qx}</b></li>`:''}</ol>`};
+}
+const GEN={scale:genScale,judge:genJudge,table:genTable,graph:genGraph};
+function renderTeams(bump){
+  $('#teams').innerHTML=teams.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===cur}" class="${bump===i?'bump':''}"><span>第 ${i+1} 組</span><b>${s}</b></button>`).join('');
+  $('#qWho').textContent=`・輪到第 ${cur+1} 組`;
+  syncSeg('#tN',teams.length);
+}
+function newQ(){
+  const t=qf==='all'?pick(Object.keys(GEN)):qf;q=GEN[t](lv==='adv');qNo++;done=false;
+  $('#qTag').textContent=QT[t]+(lv==='adv'?'・進階':'・基礎');$('#qNo').textContent=`第 ${qNo} 題`;
+  $('#qText').innerHTML=q.html;$('#qFig').innerHTML=q.fig||'';
+  $('#qAns').innerHTML=(q.kind==='num'?`<input id="qIn" inputmode="decimal" autocomplete="off" placeholder="輸入答案" aria-label="答案"><span class="unit">${q.unit}</span><button class="btn pri" id="qGo">送出</button>`:`<button class="btn pri" data-yn="1">是正比</button><button class="btn" data-yn="0" style="border-color:var(--coral)">不是正比</button>`)+`<button class="btn ghost" id="qHint" style="border-style:dashed">給我提示</button>`;
+  $('#qFb').innerHTML='';$('#qNext').hidden=true;
+}
+function answer(v){
+  if(done)return;let ok;
+  if(q.kind==='num'){const u=num(v);if(isNaN(u)){$('#qFb').innerHTML='<p class="warn">請先輸入數字喔！</p>';return}ok=same(u,q.ans)}
+  else ok=v===q.ans;
+  done=true;
+  const ansTxt=q.kind==='yn'?(q.ans?'是正比':'不是正比'):`${nf(q.ans)} ${q.unit}`;
+  if(ok){teams[cur]++;saveTeams();$('#qFb').innerHTML=`<div class="fb ok"><div class="head">${pick(['答對了！','太厲害了！','完全正確！','好棒，就是這樣！'])} 第 ${cur+1} 組 +1</div><details><summary>看看算法</summary>${q.ex()}</details></div>`;renderTeams(cur)}
+  else $('#qFb').innerHTML=`<div class="fb no"><div class="head">再想想看～正確答案是 ${ansTxt}</div>${q.ex()}</div>`;
+  $$('#qAns button,#qAns input').forEach(x=>x.disabled=true);
+  $('#qNext').hidden=false;$('#qNext').focus();
+}
+$('#qAns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='qGo')answer($('#qIn').value);else if(b.id==='qHint'){$('#qFb').innerHTML=`<div class="fb hi"><b>提示</b>${q.hint}</div>`;b.disabled=true}else if(b.dataset.yn)answer(b.dataset.yn==='1')});
+$('#qAns').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qIn')answer(e.target.value)});
+$('#qNext').onclick=()=>{if(rot)cur=(cur+1)%teams.length;renderTeams();newQ()};
+$('#qSkip').onclick=()=>newQ();
+segBind('#qF',v=>{qf=v;newQ()});
+segBind('#qL',v=>{lv=v;newQ()});
+$('#teams').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;renderTeams()}});
+segBind('#tN',v=>{const n=+v;teams=Array.from({length:n},(_,i)=>teams[i]||0);cur=Math.min(cur,n-1);saveTeams();renderTeams()});
+$('#tRot').onclick=()=>{rot=!rot;const b=$('#tRot');b.setAttribute('aria-pressed',rot);b.textContent='輪流作答：'+(rot?'開':'關')};
+$('#tReset').onclick=()=>{teams=teams.map(()=>0);cur=0;saveTeams();renderTeams()};
+
+renderZoom();renderScale();renderMap();renderPlan();renderProp();renderGraph();renderTeams();newQ();
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

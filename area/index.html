@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面積拼拼看</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 面積拼拼看｜暖白方格紙 */
+:root {
+  --font: "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color-scheme: light;
+  --bg: #f6f3e9;
+  --paper: #fffefa;
+  --board-paper: #fffdf6;
+  --grid: #e9e2d0;
+  --ink: #292e35;
+  --muted: #595954;
+  --line: #ded6c4;
+  --blue: #295a8a;
+  --blue-soft: #eaf1f8;
+  --green: #246044;
+  --green-soft: #eaf4ec;
+  --red: #a63432;
+  --chip: #f2eee3;
+  --halo: #fffefa;
+  --cc: #295a8a;
+  --mc: #8f451f;
+  --onblue: #ffffff;
+  --shape-fill: #f4dfa0;
+  --shape-edge: #8e6b20;
+  --move-fill: #eeb690;
+  --move-edge: #a45630;
+  --copy-fill: #cadcf0;
+  --copy-edge: #456b95;
+  --cut-fill: #d7dee8;
+  --cut-edge: #64728a;
+  --overlap: #8c99ad;
+  --join-fill: #d7ebd9;
+  --join-edge: #367854;
+  --guide: #a59163;
+  --shadow: 0 2px 0 rgb(53 44 21 / 5%), 0 8px 20px rgb(53 44 21 / 5%);
+  --content-width: 1040px;
+  --gutter: clamp(12px, 3vw, 28px);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #191c1f;
+  --paper: #24282d;
+  --board-paper: #202429;
+  --grid: #333941;
+  --ink: #f4f0e8;
+  --muted: #c8c5bd;
+  --line: #454b53;
+  --blue: #a9cbed;
+  --blue-soft: #2a3c50;
+  --green: #a3d9b3;
+  --green-soft: #283e33;
+  --red: #f4a39a;
+  --chip: #30353a;
+  --halo: var(--board-paper);
+  --cc: var(--blue);
+  --mc: #f1b592;
+  --onblue: #16283b;
+  --shape-fill: #8b692c;
+  --shape-edge: #efd394;
+  --move-fill: #975635;
+  --move-edge: #f2b893;
+  --copy-fill: #415f7d;
+  --copy-edge: #a3c4e7;
+  --cut-fill: #4b5564;
+  --cut-edge: #b8c2d1;
+  --overlap: #8795a9;
+  --join-fill: #395e4a;
+  --join-edge: #a3d9b3;
+  --guide: #b7a17a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #191c1f;
+    --paper: #24282d;
+    --board-paper: #202429;
+    --grid: #333941;
+    --ink: #f4f0e8;
+    --muted: #c8c5bd;
+    --line: #454b53;
+    --blue: #a9cbed;
+    --blue-soft: #2a3c50;
+    --green: #a3d9b3;
+    --green-soft: #283e33;
+    --red: #f4a39a;
+    --chip: #30353a;
+    --halo: var(--board-paper);
+    --cc: var(--blue);
+    --mc: #f1b592;
+    --onblue: #16283b;
+    --shape-fill: #8b692c;
+    --shape-edge: #efd394;
+    --move-fill: #975635;
+    --move-edge: #f2b893;
+    --copy-fill: #415f7d;
+    --copy-edge: #a3c4e7;
+    --cut-fill: #4b5564;
+    --cut-edge: #b8c2d1;
+    --overlap: #8795a9;
+    --join-fill: #395e4a;
+    --join-edge: #a3d9b3;
+    --guide: #b7a17a;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+* {
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.65 var(--font);
+  overflow-x: clip;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+b {
+  font-weight: 800;
+}
+
+/* 頁首與分頁 */
+.top, .tabs div, main {
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.top {
+  padding-block: clamp(18px, 4vw, 34px) 16px;
+}
+
+.top h1 {
+  font-size: clamp(29px, 5vw, 46px);
+  font-weight: 800;
+  letter-spacing: .025em;
+}
+
+.top p {
+  max-width: 72ch;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: clamp(15px, 2vw, 17px);
+  text-wrap: pretty;
+}
+
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs div {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-block: 8px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.tabs button, .btn {
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 16px/1.3 var(--font);
+  cursor: pointer;
+}
+
+.tabs button {
+  flex: none;
+  min-width: 44px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tabs button[aria-selected="true"] {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+  box-shadow: inset 0 -2px 0 var(--blue);
+}
+
+main {
+  padding-block: 4px 56px;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.on {
+  display: block;
+}
+
+.card {
+  margin-block: 12px 16px;
+  padding: clamp(13px, 2.7vw, 25px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  font-size: clamp(23px, 3.5vw, 31px);
+  font-weight: 800;
+}
+
+.lead {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+/* 方格圖板、拉桿與算式 */
+.board, .mf {
+  border: 1px solid var(--line);
+  background-color: var(--board-paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.board {
+  margin: 13px 0 0;
+  border-radius: 11px;
+}
+
+.board svg, .mf svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.board svg {
+  max-height: min(55vh, 500px);
+}
+
+.board svg, .mf svg, .tabs button, .btn {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ctrl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: center;
+  margin-top: 11px;
+  padding: 2px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--chip);
+}
+
+.ctrl label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+input[type="range"]:disabled, .btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn.pri {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--onblue);
+}
+
+.btn.seg[aria-pressed="true"], .chips .btn[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+@media (hover: hover) {
+  .tabs button:not([aria-selected="true"]):hover,
+  .btn:not(:disabled):hover {
+    border-color: var(--blue);
+  }
+
+  .tabs button:not([aria-selected="true"]):hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .btn.pri:not(:disabled):hover {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+}
+
+.btn:focus-visible, .tabs button:focus-visible,
+input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.res {
+  min-height: 3em;
+  margin-top: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--line);
+  border-radius: 9px;
+  background: var(--chip);
+  color: var(--ink);
+  font-size: clamp(17px, 2.3vw, 21px);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.res.done {
+  border-inline-start-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 800;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 5px;
+  border: 2px solid;
+  border-radius: 3px;
+  vertical-align: -2px;
+}
+
+details {
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+summary {
+  min-height: 44px;
+  padding-block: 9px;
+  color: var(--blue);
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+details p {
+  margin: 4px 0 0;
+}
+
+details.cus {
+  padding: 3px 12px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+details.cus summary {
+  color: var(--ink);
+}
+
+/* SVG 圖形與數學標示 */
+.pc, .mv, .cp {
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.pc { fill: var(--shape-fill); stroke: var(--shape-edge); }
+.mv { fill: var(--move-fill); stroke: var(--move-edge); }
+.cp { fill: var(--copy-fill); stroke: var(--copy-edge); fill-opacity: .92; }
+.rd { fill: var(--cut-fill); stroke: var(--cut-edge); stroke-width: 2; stroke-dasharray: 6 4; }
+.ov { fill: var(--overlap); }
+.gh { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: .7; }
+.ol { fill: none; stroke: var(--green); stroke-width: 4; stroke-linejoin: round; }
+.fi { fill: var(--join-fill); stroke: var(--join-edge); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.hl { stroke: var(--blue); stroke-width: 2.5; stroke-dasharray: 6 5; }
+.hm { fill: none; stroke: var(--blue); stroke-width: 2; }
+.pv { fill: var(--red); }
+.olg { fill: none; stroke: var(--green); stroke-width: 3; stroke-dasharray: 8 5; }
+.cd { stroke: var(--shape-edge); stroke-width: 1.2; opacity: .55; }
+.wh { fill: var(--board-paper); stroke: var(--cut-edge); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ug { stroke: var(--guide); stroke-width: 1; opacity: .6; }
+.ho { fill: var(--board-paper); stroke: var(--shape-edge); stroke-width: 2.5; }
+.ext { stroke: var(--blue); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+
+text.l {
+  fill: var(--ink);
+  stroke: var(--halo);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 18px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+text.hc { fill: var(--blue); }
+text.cc { fill: var(--cc); }
+text.dm { fill: var(--muted); font-weight: 600; }
+text.mc { fill: var(--mc); }
+text.gc { fill: var(--green); }
+
+.figs, .ideas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.mf {
+  margin: 0;
+  padding: 6px;
+  border-radius: 10px;
+  background-size: 16px 16px;
+}
+
+.mf figcaption {
+  margin-top: 5px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 圖形選擇與自訂欄位 */
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+}
+
+.pick > span, .pick > label {
+  flex: none;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+select, .cg input[type="number"], .ans input {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+}
+
+.pick select {
+  flex: 1;
+  min-height: 48px;
+  max-width: 420px;
+  padding-inline: 12px;
+  border-color: var(--blue);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips .btn {
+  flex: none;
+  padding-inline: 12px;
+  font-size: 15px;
+}
+
+.seg2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--chip);
+}
+
+.seg2 .btn {
+  padding-inline: 12px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 15px;
+}
+
+.seg2 .btn[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.cg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr));
+  gap: 9px 12px;
+  margin-top: 5px;
+}
+
+.cg label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.cg select, .cg input[type="number"] {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.cg .ck {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--ink);
+}
+
+.cg .ck input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.cerr {
+  min-height: 1.2em;
+  margin: 6px 0 0;
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* 觀念整理與練習題 */
+.idea {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--board-paper);
+}
+
+.idea h3 { font-size: 19px; font-weight: 800; }
+.idea .f { margin: 6px 0 2px; color: var(--green); font-size: 18px; font-weight: 800; }
+.idea p { margin: 0; color: var(--muted); font-size: 15px; }
+.idea button { margin-top: 10px; }
+
+.tips { margin: 10px 0 0; padding-inline-start: 1.35em; }
+.tips li { margin-block: 4px; }
+
+.qhead, .qtop, .ans {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.qhead { justify-content: space-between; gap: 8px 14px; }
+.qtop { gap: 10px; }
+.score { color: var(--green); font-weight: 800; white-space: nowrap; }
+.qtext { margin: 12px 0 0; font-size: 19px; font-weight: 650; }
+.ans { gap: 8px; margin-top: 14px; }
+.ans input { width: 9em; max-width: 100%; font-size: 18px; font-weight: 800; }
+.ans span { font-weight: 650; white-space: nowrap; }
+.fb { min-height: 1.6em; margin-top: 10px; font-weight: 800; }
+.fb:empty { min-height: 0; margin: 0; }
+.fb.ok { color: var(--green); }
+.fb.no { color: var(--red); }
+
+@media (max-width: 480px) {
+  .ctrl {
+    gap: 4px 10px;
+    padding-inline: 9px;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 800px) {
+  .top { padding-block: 17px 9px; }
+  .card { padding-block: 15px; }
+  .board svg { max-height: min(46vh, 400px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* 精簡頁首、手機分頁、投影模式 */
+.toprow{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px}
+.toprow h1{flex:1 1 auto}
+@media (max-width:600px){.proj{display:none}}
+.tools{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+details.txt{position:relative;margin:0;padding:0;border:0}
+details.txt summary{list-style:none;display:inline-flex;align-items:center;gap:6px;color:var(--ink);padding-block:8px}
+details.txt summary::-webkit-details-marker{display:none}
+details.txt[open] summary{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.txt .aa{font-size:19px;font-weight:800;line-height:1}
+.txt .aa small{font-size:13px}
+.txtpanel{position:static;margin-top:8px;max-width:calc(100vw - 24px);display:grid;gap:12px;width:min(260px,86vw);padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:none}
+.txtpanel label{display:grid;gap:5px;color:var(--muted);font-size:14px;font-weight:700}
+.txtpanel select{width:100%}
+.fsrow{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.fsrow input[type="range"]{flex:1;width:auto;height:40px}
+.fsrow .a1{font-size:13px;font-weight:800}
+.fsrow .a2{font-size:22px;font-weight:800}
+body.proj details.txt{display:block}
+
+.proj{flex:none}
+.proj[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+body.compact .top{padding-block:10px 8px}
+body.compact .top h1{font-size:clamp(21px,3vw,27px)}
+body.compact .toprow{align-items:center}
+body.compact .sub1,body.compact .top p{display:none}
+@media (max-width:600px){
+  .tabs{position:static}
+  .tabs div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding-block:8px}
+  .tabs button{min-width:0;padding:6px 2px;font-size:14px;line-height:1.2;white-space:normal;border-color:var(--line);background:var(--paper)}
+}
+body.proj .lead,body.proj .legend,body.proj details,body.proj .top p,body.proj .sub1{display:none}
+body.proj .top,body.proj .tabs div,body.proj main{max-width:1440px}
+body.proj .board svg{max-height:min(72vh,780px)}
+body.proj .res{font-size:clamp(21px,2.5vw,30px)}
+body.proj .card h2{font-size:clamp(25px,3vw,36px)}
+body.proj .ctrl label{font-size:20px}
+body.proj .qtext{font-size:clamp(21px,2.4vw,28px)}
+@media (max-width:600px){body:not(.compact) .top{display:flex;flex-direction:column}body:not(.compact) .toprow{display:contents}body:not(.compact) .top h1{order:1}body:not(.compact) .top p{order:2}body:not(.compact) .tools{order:3;align-self:flex-start;margin-top:12px}}
+body.proj [id^="cu"]{display:none}
+@media (min-width:900px){
+  body.proj .card:not(.nogrid):has(> .board){display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);grid-template-rows:auto repeat(8,auto) 1fr;column-gap:24px;align-items:start}
+  body.proj .card:not(.nogrid):has(> .board)>*{grid-column:2;margin-top:10px}
+  body.proj .card:not(.nogrid):has(> .board)>h2,body.proj .card:not(.nogrid):has(> .board)>.qhead{grid-column:1 / -1;margin-top:0}
+  body.proj .card:not(.nogrid):has(> .board)>.board{grid-column:1;grid-row:2 / 11;margin-top:10px}
+  body.proj .board svg{max-height:min(78vh,820px)}
+}
+/* 少文字：步驟條、縮圖、算式卡 */
+.steprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;max-width:640px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 8px 6px 6px;border-radius:14px;background:var(--chip);color:var(--ink);font-size:15px;font-weight:700;line-height:1.25}
+.steps li::before{content:counter(st);flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:var(--onblue);font-size:13px;font-weight:800}
+.steps li+li::after{content:"";position:absolute;left:-13px;top:50%;width:7px;height:7px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:translateY(-50%) rotate(45deg)}
+@media (max-width:600px){.steps li{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;text-align:center;font-size:14px}}
+.unit{flex:none;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:14px;font-weight:700}
+.ideas{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))!important;gap:10px!important}
+.idea{position:relative;cursor:pointer;padding:10px!important}
+.idea h3{font-size:16px!important;line-height:1.3}
+.idea .f{font-size:15px!important}
+.idea button{position:absolute;inset:0;width:100%;height:100%;margin:0!important;opacity:0}
+.thumb{margin:0 0 8px;border-radius:8px;background-color:var(--board-paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px}
+.thumb svg{display:block;width:100%;height:auto}
+.thumb text{display:none}
+.tipd{margin:0;padding:0;border:0}
+.tipd summary{font-size:clamp(19px,3vw,24px);color:var(--ink)}
+.res .rl{display:block}
+.res .rl+.rl{margin-top:4px}
+.res .cap{display:block;font-size:.72em;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.res .tip{font-size:.9em;font-weight:600}
+.res .ans{display:inline-block;margin-inline-start:.15em;padding:0 .35em;border-radius:7px;background:var(--paper);border:2px solid currentColor;font-weight:800}
+.res .un{font-size:.75em;font-weight:700;opacity:.8;margin-inline-start:.2em}
+.res.done .tip{color:var(--ink);opacity:.85}
+.res.ask{border-inline-start-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.res.ask .tip{font-weight:800}
+.res.ask .tip::before{content:"?";display:inline-grid;place-items:center;width:1.45em;height:1.45em;margin-inline-end:.45em;border-radius:50%;background:var(--blue);color:var(--onblue);font-size:.85em;vertical-align:.05em}
+details.more{margin-top:8px;padding:0;border:0}
+details.more summary{min-height:44px;color:var(--muted);font-size:14px;font-weight:700}
+/* 分組比賽 */
+.gset{display:grid;gap:2px}
+.gset .pick>span{width:2.4em}
+.gnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin-top:14px}
+.gnames label{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border:2px solid var(--tc);border-radius:10px;background:var(--paper)}
+.gnames label i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--tc)}
+.gnames input{flex:1;min-width:0;min-height:40px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:17px}
+.gnote{margin:10px 0 0;color:var(--muted);font-size:15px}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gmap{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.gmap .lv{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
+.gmap .lv.on{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.gmap .lv.ok{color:var(--green);border-color:var(--green)}
+.gmap .dots{display:inline-flex;gap:3px}
+.gmap .dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3}
+.gmap .dots i.d{opacity:1}
+.gmap .sep{width:14px;height:2px;background:var(--line)}
+.gtime{min-width:3.2em;padding:2px 12px;border-radius:10px;background:var(--chip);font-size:28px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.gtime:empty{display:none}
+.gtime.warn{background:var(--red);color:var(--onblue)}
+.gboard{display:grid;gap:6px;margin-top:12px}
+.trow{display:grid;grid-template-columns:minmax(4.5em,auto) minmax(0,1fr) 3em;align-items:center;gap:10px;padding:4px 8px;border-radius:10px}
+.trow.cur{background:var(--chip);box-shadow:inset 4px 0 0 var(--tc)}
+.tname{font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar{position:relative;height:16px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.tbar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--tc);transition:width .5s}
+.tbar b{position:absolute;top:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--paper);border:4px solid var(--tc);transform:translateY(-50%);transition:left .5s}
+.tbar .flag{position:absolute;right:-2px;top:-9px;width:3px;height:32px;background:var(--ink);border-radius:2px}
+.tbar .flag::after{content:"";position:absolute;left:3px;top:0;border-left:14px solid var(--red);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.tscore{font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.gturn{margin-top:12px;font-size:clamp(20px,3vw,28px);font-weight:800}
+.gturn span{display:inline-block;padding:2px 14px;border-radius:999px;background:var(--tc);color:#fff}
+.gans{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--green-soft);color:var(--green);font-size:clamp(20px,3vw,28px);font-weight:800}
+.gact{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.gact .lab{width:100%;font-weight:800;color:var(--blue)}
+.gact .tb{border:2px solid var(--tc);color:var(--ink)}
+.gact .tb i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:50%;background:var(--tc)}
+.gact .ok{background:var(--green);border-color:var(--green);color:var(--onblue);font-size:18px}
+.gact .no{border-color:var(--red);color:var(--red);font-size:18px}
+.gfoot{justify-content:flex-end;margin-top:16px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:18px;min-height:220px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(30%,170px)}
+.pcol .nm{font-weight:800;font-size:18px;text-align:center;overflow-wrap:anywhere}
+.pcol .sc{font-size:22px;font-weight:800}
+.pcol .blk{width:100%;display:grid;place-items:center;border-radius:10px 10px 0 0;background:var(--tc);color:#fff;font-size:34px;font-weight:800}
+.granks{margin:16px 0 0;padding-left:1.4em;font-size:17px}
+.granks li{margin:4px 0}
+@media (max-width:600px){body:not(.compact) .top h1{font-size:clamp(24px,7vw,30px)}}
+.tools{align-items:flex-start}
+body.compact .tools{margin-left:auto;justify-content:flex-end}
+body.compact details.txt{display:flex;flex-direction:column;align-items:flex-end}
+/* 文字設定直接顯示 */
+.txtbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.fsel{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;font-weight:700}
+.fsel select{min-height:40px;padding:4px 8px;font-size:15px}
+.txtbar .fsrow input[type="range"]{flex:none;width:110px}
+body.compact .tools{flex-wrap:wrap}
+@media (max-width:600px){.tools,body.compact .tools{width:100%;margin-left:0}.txtbar{width:100%;flex-wrap:nowrap}.fsel{flex:1 1 0;min-width:0}.fsel select{flex:1;min-width:0;width:100%}.txtbar .fsrow{flex:1 1 0;min-width:0}.txtbar .fsrow input[type="range"]{flex:1;width:auto;min-width:0}}
+body.compact .txtbar{display:none}
+/* 課綱標示 */
+.cur{display:inline-block;margin:8px 0 0;padding:3px 10px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:13px;font-weight:700}
+.idea .gr{display:inline-block;margin-bottom:4px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--muted);font-size:12px;font-weight:700}
+.ctab{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.ctab th,.ctab td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.ctab th{background:var(--chip)}
+.trc{stroke:var(--red);stroke-width:5;stroke-linecap:round}
+.gl{stroke:var(--muted);stroke-width:1.5}
+.cnote{font-size:13px;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="toprow"><h1>面積拼拼看<span class="sub1">：<span style="display:inline-block">剪一剪、移一移、拼一拼</span></span></h1><div class="tools"><div class="txtbar"><label class="fsel"><span>字體</span><select id="fontSel"><option value="wenkai">霞鶩文楷</option><option value="huninn">粉圓體</option><option value="iansui">芫荽</option><option value="round">思源圓體</option><option value="noto">思源黑體（一般）</option></select></label><span class="fsrow" title="字的大小"><span class="a1" aria-hidden="true">A</span><input type="range" id="fsR" min="85" max="140" step="5" value="100" aria-label="字的大小"><span class="a2" aria-hidden="true">A</span></span></div><button class="btn proj" type="button" id="projBtn" aria-pressed="false">投影模式</button></div></div>
+  <p>不用撕附件！拖動拉桿，看圖形怎麼變成我們會算的形狀。剪下、移動、旋轉，<b>面積都不會變</b>。</p>
+</header>
+<nav class="tabs" aria-label="單元"><div id="tabs">
+  <button data-t="idea">觀念</button>
+  <button data-t="para">平行四邊形</button>
+  <button data-t="tri">三角形</button>
+  <button data-t="trap">梯形</button>
+  <button data-t="cir">圓形</button>
+  <button data-t="road">道路問題</button>
+  <button data-t="comp">複合圖形</button>
+  <button data-t="quiz">練習題</button>
+  <button data-t="game">分組比賽</button>
+</div></nav>
+
+<main>
+
+<section class="panel" id="s-idea">
+  <div class="card">
+    <h2>一個觀念就夠了：面積不會變</h2>
+    <p class="lead">剪一剪、移一移、轉一轉，<b>面積不會變</b>：把不會算的，變成會算的。</p>
+    <div class="ideas">
+      <div class="idea"><div class="thumb"></div><span class="gr">五年級</span><h3>平行四邊形 → 長方形</h3><div class="f">底 × 高</div><button class="btn" data-go="para">去看動畫</button></div>
+      <div class="idea"><div class="thumb"></div><span class="gr">五年級</span><h3>三角形 × 2 → 平行四邊形</h3><div class="f">底 × 高 ÷ 2</div><button class="btn" data-go="tri">去看動畫</button></div>
+      <div class="idea"><div class="thumb"></div><span class="gr">五年級</span><h3>梯形 × 2 → 平行四邊形</h3><div class="f">(上底＋下底) × 高 ÷ 2</div><button class="btn" data-go="trap">去看動畫</button></div>
+      <div class="idea"><div class="thumb"></div><span class="gr">六年級</span><h3>圓周長與圓面積</h3><div class="f">直徑 × 3.14、半徑 × 半徑 × 3.14</div><button class="btn" data-go="cir">去看動畫</button></div>
+      <div class="idea"><div class="thumb"></div><span class="gr">四、五年級</span><h3>道路問題</h3><div class="f">移走道路，再拼合</div><button class="btn" data-go="road">去看動畫</button></div>
+      <div class="idea"><div class="thumb"></div><span class="gr">四、五年級</span><h3>複合圖形</h3><div class="f">分割法／補全法</div><button class="btn" data-go="comp">去看動畫</button></div>
+      <div class="idea"><div class="thumb"></div><span class="gr">四～六年級</span><h3>練習題</h3><div class="f">隨機出題</div><button class="btn" data-go="quiz">開始練習</button></div>
+      <div class="idea"><div class="thumb"></div><span class="gr">四～六年級</span><h3>分組比賽</h3><div class="f">投影闖三關</div><button class="btn" data-go="game">開始</button></div>
+    </div>
+  </div>
+  <div class="card"><details class="tipd"><summary>給老師：上課這樣用</summary>
+    <ol class="tips">
+      <li><b>先猜再拉：</b>拉桿拉到一半先停，請學生預測「會拼成什麼形狀？」</li>
+      <li><b>說出對應：</b>拼好後問「新圖形的長，是原本的哪一條？」讓學生把公式說出來。</li>
+      <li><b>投影用自動播放；</b>學生用平板時讓他們自己拖，按「換一組數字」再驗證一次。</li>
+      <li><b>抓迷思：</b>平行四邊形的斜邊不是高；十字路交叉的小正方形不能扣兩次。</li>
+    </ol>
+    <h3 style="margin-top:14px">十二年國教數學領域對照</h3>
+    <div class="scroll"><table class="ctab"><thead><tr><th>年級</th><th>學習內容</th><th>學習表現</th><th>本網頁對應</th></tr></thead><tbody>
+    <tr><td>四年級</td><td>S-4-3 正方形與長方形的面積與周長：理解其公式與應用，簡單複合圖形</td><td>s-II-1</td><td>複合圖形（L 形、凸字形、凹字形、回字形、階梯形、十字形、兩個長方形重疊、凸凹形）、十字路、兩條平行的路</td></tr>
+    <tr><td>五年級</td><td>S-5-2 三角形與四邊形的面積：操作活動與推理，利用切割重組建立面積公式，並能應用</td><td>s-III-1</td><td>平行四邊形、三角形、梯形、道路（梯形、平行四邊形土地）、複合圖形（房子形、箭頭形、梯形切開、剪掉三角形、陰影三角形、方格紙斜四邊形）</td></tr>
+    <tr><td>六年級</td><td>S-6-3 圓周率、圓周長、圓面積、扇形面積：用分割說明圓面積公式，求扇形面積（應用題用圓心角：360）</td><td>s-III-2</td><td>圓周長與圓周率、圓面積、扇形面積與弧長</td></tr>
+    </tbody></table></div>
+    <p class="cnote">課綱備註：五年級面積題若用分數或小數的邊長，要在分數、小數乘法之後教。練習題與分組比賽都用整數；「用自己的數字」可以填小數，請依進度使用。</p></details>
+  </div>
+</section>
+
+<section class="panel" id="s-para">
+  <div class="card">
+    <h2>平行四邊形：剪一刀變長方形</h2>
+    <p class="cur" id="cur-para">五年級・S-5-2 三角形與四邊形的面積（切割重組）</p>
+    <div class="steprow"><ol class="steps"><li>沿著高剪一刀</li><li>移到右邊</li><li>變成長方形</li></ol><span class="unit">單位 <span class="u">cm</span></span></div>
+    <div class="board"><svg viewBox="0 0 420 280" id="svPara"></svg></div>
+    <div class="legend"><span><i style="background:var(--shape-fill);border-color:var(--shape-edge)"></i>不動的部分</span><span><i style="background:var(--move-fill);border-color:var(--move-edge)"></i>剪下來移動的三角形</span></div>
+    <div class="ctrl"><label for="pa1">① 剪下並移過去</label><input type="range" id="pa1" min="0" max="100" value="0"></div>
+    <div class="btns"><button class="btn pri play">▶ 自動播放</button><button class="btn reset">↺ 重置</button><button class="btn next">換一組數字</button></div>
+    <div class="res" id="rsPara"></div>
+    <div id="cuPara"></div>
+    <details><summary>想一想：為什麼不是「底 × 斜邊」？</summary><div class="figs" data-fig="para"></div><details class="more"><summary>看完整說明</summary><p>斜邊是斜的，拼成長方形後，長方形的寬是那條藍色的<b>高</b>，不是斜邊。斜邊比高還長，用斜邊算會算得太大。</p></details></details>
+  </div>
+</section>
+
+<section class="panel" id="s-tri">
+  <div class="card">
+    <h2>三角形：兩個一樣的拼成平行四邊形</h2>
+    <p class="cur" id="cur-tri">五年級・S-5-2 三角形與四邊形的面積（切割重組）</p>
+    <div class="steprow"><ol class="steps"><li>複製一個</li><li>繞紅點轉半圈</li><li>變平行四邊形</li></ol><span class="unit">單位 <span class="u">cm</span></span></div>
+    <div class="board"><svg viewBox="0 0 420 280" id="svTri"></svg></div>
+    <div class="legend"><span><i style="background:var(--shape-fill);border-color:var(--shape-edge)"></i>原來的三角形</span><span><i style="background:var(--copy-fill);border-color:var(--copy-edge)"></i>複製的三角形</span></div>
+    <div class="ctrl"><label for="tr1">① 轉半圈拼上去</label><input type="range" id="tr1" min="0" max="100" value="0"></div>
+    <div class="btns"><button class="btn pri play">▶ 自動播放</button><button class="btn reset">↺ 重置</button><button class="btn next">換一組數字</button></div>
+    <div class="res" id="rsTri"></div>
+    <div id="cuTri"></div>
+    <details><summary>想一想：為什麼要「÷ 2」？</summary><div class="figs" data-fig="tri"></div><details class="more"><summary>看完整說明</summary><p>拼出來的平行四邊形是由<b>兩個</b>一樣的三角形組成，底 × 高算的是兩個三角形，一個三角形就是它的一半。</p></details></details>
+  </div>
+</section>
+
+<section class="panel" id="s-trap">
+  <div class="card">
+    <h2>梯形：兩個一樣的拼成平行四邊形</h2>
+    <p class="cur" id="cur-trap">五年級・S-5-2 三角形與四邊形的面積（切割重組）</p>
+    <div class="steprow"><ol class="steps"><li>複製一個</li><li>繞紅點轉半圈</li><li>變平行四邊形</li></ol><span class="unit">單位 <span class="u">cm</span></span></div>
+    <div class="board"><svg viewBox="0 0 420 280" id="svTrap"></svg></div>
+    <div class="legend"><span><i style="background:var(--shape-fill);border-color:var(--shape-edge)"></i>原來的梯形</span><span><i style="background:var(--copy-fill);border-color:var(--copy-edge)"></i>複製的梯形</span></div>
+    <div class="ctrl"><label for="tp1">① 轉半圈拼上去</label><input type="range" id="tp1" min="0" max="100" value="0"></div>
+    <div class="btns"><button class="btn pri play">▶ 自動播放</button><button class="btn reset">↺ 重置</button><button class="btn next">換一組數字</button></div>
+    <div class="res" id="rsTrap"></div>
+    <div id="cuTrap"></div>
+    <details><summary>想一想：拼好後，平行四邊形的底是哪兩段？</summary><div class="figs" data-fig="trap"></div><details class="more"><summary>看完整說明</summary><p>下面那一排：原本梯形的<b>下底</b>，接著複製梯形轉過來的<b>上底</b>。所以底 = 上底＋下底，高不變。</p></details></details>
+  </div>
+</section>
+
+<section class="panel" id="s-cir">
+  <div class="card" id="rollCard">
+    <h2>圓周長：圓滾一圈有多長？</h2>
+    <p class="cur">六年級・S-6-3 圓周率、圓周長</p>
+    <div class="steprow"><ol class="steps"><li>滾一圈</li><li>用直徑量</li><li>約 3.14 倍</li></ol><span class="unit">單位 <span class="u">cm</span></span></div>
+    <div class="board"><svg viewBox="0 55 420 170" id="svRoll"></svg></div>
+    <div class="legend"><span><i style="background:var(--red);border-color:var(--red)"></i>圓周長（滾過的長度）</span><span><i style="background:var(--copy-fill);border-color:var(--copy-edge)"></i>一個直徑</span></div>
+    <div class="ctrl"><label for="ro1">① 滾一圈</label><input type="range" id="ro1" min="0" max="100" value="0"><label for="ro2">② 用直徑量量看</label><input type="range" id="ro2" min="0" max="100" value="0" disabled></div>
+    <div class="btns"><button class="btn pri play">▶ 自動播放</button><button class="btn reset">↺ 重置</button><button class="btn next">換一個大小的圓</button></div>
+    <div class="res" id="rsRoll"></div>
+    <details><summary>想一想：大圓、小圓都是 3.14 倍嗎？</summary><div class="figs" data-fig="roll"></div><details class="more"><summary>看完整說明</summary><p>不管圓多大，圓周長都是直徑的 3 倍多一點，大約 <b>3.14</b> 倍，這個固定的倍數叫做<b>圓周率</b>。所以：圓周長 ＝ 直徑 × 3.14 ＝ 半徑 × 2 × 3.14。反過來，直徑 ＝ 圓周長 ÷ 3.14。</p></details></details>
+  </div>
+  <div class="card" id="cirCard">
+    <h2>圓形：切成很多片，排成長方形</h2>
+    <p class="cur" id="cur-cir">六年級・S-6-3 圓面積、扇形面積（用分割說明）</p>
+    <div class="steprow"><ol class="steps"><li>切成很多片</li><li>上下交錯排好</li><li>變成長方形</li></ol><span class="unit">單位 <span class="u">cm</span></span></div>
+    <div class="pick"><span>片數</span><div class="seg2" role="group" aria-label="切成幾片" id="cirN"><button class="btn seg" data-n="4" aria-pressed="false">4</button><button class="btn seg" data-n="8" aria-pressed="true">8</button><button class="btn seg" data-n="16" aria-pressed="false">16</button><button class="btn seg" data-n="32" aria-pressed="false">32</button><button class="btn seg" data-n="64" aria-pressed="false">64</button></div></div>
+    <div class="board"><svg viewBox="0 0 420 280" id="svCir"></svg></div>
+    <div class="legend"><span><i style="background:var(--copy-fill);border-color:var(--copy-edge)"></i>上半圈</span><span><i style="background:var(--shape-fill);border-color:var(--shape-edge)"></i>下半圈</span></div>
+    <div class="ctrl"><label for="ci1">① 攤開排好</label><input type="range" id="ci1" min="0" max="100" value="0"></div>
+    <div class="btns"><button class="btn pri play">▶ 自動播放</button><button class="btn reset">↺ 重置</button><button class="btn next">換一組數字</button></div>
+    <div class="res" id="rsCir"></div>
+    <div id="cuCir"></div>
+    <details><summary>想一想：為什麼長是「圓周長的一半」？</summary><div class="figs" data-fig="cir1"></div><details class="more"><summary>看完整說明</summary><p>圓周被切成很多小弧，上半圈的弧排在一邊，下半圈的弧排在另一邊，所以每一邊各用掉<b>一半</b>的圓周。寬就是每一片的邊，也就是<b>半徑</b>。長 × 寬 = 圓周的一半 × 半徑 = 半徑 × 3.14 × 半徑。</p></details></details>
+    <details><summary>想一想：切 4 片和切 64 片差在哪？</summary><div class="figs" data-fig="cir2"></div><details class="more"><summary>看完整說明</summary><p>片數越多，每片的弧越接近直線，排出來的上下邊越平，越像真的長方形。數學家想像切成「無限多片」，就剛好是長方形。</p></details></details>
+  </div>
+  <div class="card" id="secCard">
+    <h2>扇形：圓的一部分</h2>
+    <p class="cur">六年級・S-6-3 圓心角：360 ＝ 扇形面積：圓面積</p>
+    <div class="steprow"><ol class="steps"><li>先算圓面積</li><li>看占一圈多少</li><li>乘起來</li></ol><span class="unit">單位 <span class="u">cm</span></span></div>
+    <div class="pick"><span>角度</span><div class="seg2" role="group" aria-label="常用圓心角" id="secPre"></div></div>
+    <div class="board"><svg viewBox="0 0 420 280" id="svSec"></svg></div>
+    <div class="ctrl"><label for="secA">圓心角</label><input type="range" id="secA" min="0" max="360" step="15" value="90"></div>
+    <div class="res" id="rsSec"></div>
+  </div>
+</section>
+
+<section class="panel" id="s-road">
+  <div class="card">
+    <h2>道路問題：移走道路，把剩下的拼起來</h2>
+    <p class="cur" id="cur-road">五年級・S-5-2 三角形與四邊形的面積（切割重組）</p>
+    <div class="steprow"><ol class="steps"><li>移走道路</li><li>剩下的靠攏</li><li>算小圖形</li></ol><span class="unit">單位 <span class="u">m</span></span></div>
+    <div class="pick"><label for="roadSel">題目</label><select id="roadSel"><option value="trap">斜斜的道路（梯形土地）</option><option value="para">斜路（平行四邊形土地）</option><option value="cross">十字路（長方形土地）</option><option value="two">兩條平行的路（長方形土地）</option></select></div>
+    <div class="board"><svg viewBox="0 0 420 280" id="svRoad"></svg></div>
+    <div class="ctrl">
+      <label for="rd1">① 移走道路</label><input type="range" id="rd1" min="0" max="100" value="0">
+      <label for="rd2">② 把剩下的拼合</label><input type="range" id="rd2" min="0" max="100" value="0" disabled>
+    </div>
+    <div class="btns"><button class="btn pri play">▶ 自動播放</button><button class="btn reset">↺ 重置</button></div>
+    <div class="res" id="rsRoad"></div>
+    <div id="cuRoad"></div>
+    <details><summary>想一想：道路是斜的，為什麼還是直接減掉路寬？</summary><div class="figs" data-fig="road"></div><details class="more"><summary>看完整說明</summary><p>道路兩邊互相平行，不管在哪個高度橫著量，寬都一樣。所以拿掉道路後，上下兩條底都各少一個路寬，高不變。十字路要小心：交叉的地方只有一塊，不能扣兩次。</p></details></details>
+  </div>
+</section>
+
+<section class="panel" id="s-comp">
+  <div class="card">
+    <h2>複合圖形：分割法與補全法</h2>
+    <p class="cur" id="cur-comp">四年級・S-4-3 長方形與正方形的面積（簡單複合圖形）</p>
+    <div class="steprow"><ol class="steps"><li>選圖形</li><li>切開或補上</li><li>變成長方形算</li></ol><span class="unit">單位 <span class="u">cm</span></span></div>
+    <div class="pick"><label for="shapeSel">圖形</label><select id="shapeSel"></select></div>
+    <div class="pick"><span>方法</span><div class="seg2" role="group" aria-label="選擇方法" id="methodBtns"></div></div>
+    <div class="board"><svg viewBox="0 0 420 280" id="svComp"></svg></div>
+    <div class="ctrl"><label for="cm1" id="cmLab">① 切開</label><input type="range" id="cm1" min="0" max="100" value="0"></div>
+    <div class="btns"><button class="btn pri play">▶ 自動播放</button><button class="btn reset">↺ 重置</button></div>
+    <div class="res" id="rsComp"></div>
+    <div id="cuComp"></div>
+    <details><summary>想一想：同一個圖形，兩種方法答案一樣嗎？</summary><div class="figs" data-fig="comp"></div><details class="more"><summary>看完整說明</summary><p>一定一樣！剪開、補上都不會改變原來圖形的大小。缺的地方很小時用<b>補全法</b>常常比較快；容易切成長方形時用<b>分割法</b>。回字形最容易錯：洞的長、寬要減掉<b>兩個</b>框寬。</p></details></details>
+  </div>
+</section>
+
+<section class="panel" id="s-game">
+  <div class="card" id="gSetup">
+    <h2>分組比賽：面積闖關</h2>
+    <div class="steprow"><ol class="steps"><li>分組取隊名</li><li>輪流闖三關</li><li>分數最高獲勝</li></ol></div>
+    <div class="gset">
+      <div class="pick"><span>年級</span><div class="seg2" role="group" aria-label="年級" id="gGradeN"></div></div>
+      <div class="pick"><span>組數</span><div class="seg2" role="group" aria-label="組數" id="gTeamsN"></div></div>
+      <div class="pick"><span>題數</span><div class="seg2" role="group" aria-label="題數" id="gQN"></div></div>
+      <div class="pick"><span>計時</span><div class="seg2" role="group" aria-label="每題時間" id="gTimeN"></div></div>
+      <div class="pick"><span>玩法</span><div class="seg2" role="group" aria-label="玩法" id="gModeN"></div></div>
+    </div>
+    <div class="gnames" id="gNames"></div>
+    <div class="btns"><button class="btn pri" type="button" id="gStart">開始比賽</button><button class="btn" type="button" id="gResume" hidden>繼續上次的比賽</button></div>
+    <p class="gnote" id="gModeNote"></p>
+  </div>
+
+  <div class="card nogrid" id="gPlay" hidden>
+    <div class="ghead">
+      <div class="gmap" id="gMap"></div>
+      <div class="gtime" id="gTime" aria-live="polite"></div>
+    </div>
+    <div class="gboard" id="gScore"></div>
+    <div class="gturn" id="gTurn"></div>
+    <p class="qtext" id="gQ"></p>
+    <div class="board"><svg viewBox="0 0 420 280" id="svGame"></svg></div>
+    <div class="gans" id="gAns" hidden></div>
+    <div class="gact" id="gAct"></div>
+    <div id="gSol">
+      <div class="ctrl"><label for="gs1">動動看</label><input type="range" id="gs1" min="0" max="100" value="0"></div>
+      <div class="btns"><button class="btn play" type="button">▶ 播放動畫</button><button class="btn reset" type="button">↺ 重置</button></div>
+      <div class="res" id="rsGame"></div>
+    </div>
+    <div class="btns gfoot"><button class="btn" type="button" id="gQuit">結束比賽</button></div>
+  </div>
+
+  <div class="card" id="gEnd" hidden>
+    <h2>比賽結果</h2>
+    <div class="podium" id="gPodium"></div>
+    <ol class="granks" id="gRanks"></ol>
+    <div class="btns"><button class="btn pri" type="button" id="gAgain">同樣的隊伍再玩一次</button><button class="btn" type="button" id="gNew">重新分組</button></div>
+  </div>
+</section>
+
+<section class="panel" id="s-quiz">
+  <div class="card">
+    <div class="qhead"><h2>練習題</h2><div class="qtop"><span class="score" id="score">答對 0／0 題</span><button class="btn" type="button" id="qZero">歸零</button><button class="btn" type="button" id="qNext">下一題 →</button></div></div>
+    <div class="ans"><label for="qGrade">年級</label><select id="qGrade"><option value="all">全部</option><option value="4">四年級</option><option value="5">五年級</option><option value="6">六年級</option></select><label for="qType">題型</label><select id="qType">
+      <option value="any">隨機</option><option value="para">平行四邊形</option><option value="tri">三角形</option><option value="trap">梯形</option><option value="circum">圓周長</option><option value="cir">圓面積</option><option value="sector">扇形</option><option value="road">道路（梯形）</option><option value="roadP">道路（平行四邊形）</option><option value="cross">十字路</option><option value="two">兩條平行的路</option><option value="L">複合圖形</option>
+    </select></div>
+    <p class="qtext" id="qText"></p>
+    <div class="board"><svg viewBox="0 0 420 280" id="svQuiz"></svg></div>
+    <form class="ans" id="qForm"><input id="qIn" inputmode="decimal" autocomplete="off" aria-label="你的答案" placeholder="答案"><span id="qUnit"></span><button class="btn pri" type="submit">檢查</button></form>
+    <div class="fb" id="qFb" aria-live="polite"></div>
+    <div class="ctrl"><label for="qz1">看解法</label><input type="range" id="qz1" min="0" max="100" value="0"></div>
+    <div class="btns"><button class="btn play">▶ 播放解法</button><button class="btn reset">↺ 重置</button></div>
+    <div class="res" id="rsQuiz">卡住了嗎？拖「看解法」拉桿，看圖形怎麼變。</div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ease=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2;
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const VW=420,VH=280;
+
+/* ---------- SVG helpers (math coords, y up) ---------- */
+function fit(w,h){const k=Math.min((VW-100)/w,(VH-90)/h);const f=(x,y)=>[+((VW-w*k)/2+x*k).toFixed(1),+((VH+h*k)/2-y*k).toFixed(1)];f.k=k;return f;}
+const pts=(a,p)=>a.map(q=>p(q[0],q[1]).join(',')).join(' ');
+const poly=(a,p,c)=>`<polygon class="${c}" points="${pts(a,p)}"/>`;
+const rect=(x0,y0,x1,y1,p,c)=>poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],p,c);
+function lab(p,x,y,s,dx=0,dy=0,c=''){if(typeof s==='number')s=+s.toFixed(2);const [X,Y]=p(x,y);return `<text class="l ${c}" x="${X+dx}" y="${Y+dy}">${s}</text>`;}
+function hgt(p,x,y0,y1){const [a,b]=p(x,y0),[,d]=p(x,y1);return `<line class="hl" x1="${a}" y1="${b}" x2="${a}" y2="${d}"/><path class="hm" d="M${a+9} ${b}V${b-9}H${a}"/>`;}
+const g=(tr,inner,op=1)=>`<g transform="${tr}" opacity="${op}">${inner}</g>`;
+
+/* ---------- drawings ---------- */
+function drawPara(q,t){
+  const {b,h,s}=q,side=Math.hypot(s,h);
+  if(s>=b){const p=fit(b+s,h),st=s*(1-t);let o='';
+    if(t>0.001)o+=poly([[0,0],[b,0],[b+s,h],[s,h]],p,'gh');
+    if(st>b){const [x1,y1]=p(b,0),[x2]=p(st,0);o+=`<line class="ext" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y1}"/>`;}
+    o+=poly([[0,0],[b,0],[b+st,h],[st,h]],p,'pc');
+    for(let i=1;i<6;i++){const y=h*i/6,[x1,y1]=p(st*i/6,y),[x2]=p(st*i/6+b,y);o+=`<line class="cd" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y1}"/>`;}
+    if(t>0.999)o+=rect(0,0,b,h,p,'ol');
+    o+=hgt(p,st,0,h)+lab(p,b/2,0,b,0,22)+lab(p,st,h/2,h,18,0,'hc');
+    if(t<0.02&&Number.isInteger(side))o+=lab(p,s/2,h/2,side,-20,0,'dm');
+    return o;}
+  const p=fit(b+s,h);let o='';
+  if(t>0.001)o+=poly([[0,0],[b,0],[b+s,h],[s,h]],p,'gh');
+  o+=poly([[s,0],[b,0],[b+s,h],[s,h]],p,'pc');
+  const dx=b*t;o+=poly([[dx,0],[s+dx,0],[s+dx,h]],p,'mv');
+  if(t>0.999)o+=rect(s,0,b+s,h,p,'ol');
+  o+=hgt(p,s,0,h);
+  o+=lab(p,b/2+s*t,0,b,0,22)+lab(p,s,h/2,h,20,0,'hc');
+  if(t<0.02&&Number.isInteger(side))o+=lab(p,s/2,h/2,side,-20,0,'dm');
+  return o;
+}
+function drawTri(q,t){
+  const {b,h,c}=q,p=fit(b+c,h),T=[[0,0],[b,0],[c,h]],[mx,my]=p((b+c)/2,h/2);
+  let o='';
+  if(c>b){const [x1,y1]=p(b,0),[x2]=p(c,0);o+=`<line class="ext" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y1}"/>`;}
+  o+=poly(T,p,'pc');
+  if(t>0.001)o+=g(`rotate(${(180*t).toFixed(2)} ${mx} ${my})`,poly(T,p,'cp'));
+  if(t>0.999)o+=poly([[0,0],[b,0],[b+c,h],[c,h]],p,'ol');
+  o+=hgt(p,c,0,h)+`<circle class="pv" cx="${mx}" cy="${my}" r="5"/>`;
+  return o+lab(p,b/2,0,b,0,22)+lab(p,c,h*.45,h,c>b?18:-18,0,'hc');
+}
+function drawTrap(q,t){
+  const {a,B,h,o:s}=q,p=fit(B+s+a,h),T=[[0,0],[B,0],[s+a,h],[s,h]],[mx,my]=p((B+s+a)/2,h/2);
+  let o=poly(T,p,'pc');
+  if(t>0.001)o+=g(`rotate(${(180*t).toFixed(2)} ${mx} ${my})`,poly(T,p,'cp'));
+  if(t>0.999)o+=poly([[0,0],[B+a,0],[B+s+a,h],[s,h]],p,'ol');
+  o+=hgt(p,s,0,h)+`<circle class="pv" cx="${mx}" cy="${my}" r="5"/>`;
+  o+=lab(p,s+a/2,h,a,0,-14)+lab(p,B/2,0,B,0,22)+lab(p,s,h/2,h,18,0,'hc');
+  if(t>0.999)o+=lab(p,B+a/2,0,a,0,22,'cc')+lab(p,s+a+B/2,h,B,0,-14,'cc');
+  return o;
+}
+function drawCircle(q,t,n=8,opt={}){
+  const r=q.r,PI=Math.PI,W=PI*r,p=fit(W,2*r),k=p.k,d=PI/n,w=2*r*Math.sin(d),H=r*Math.cos(d),L=n/2*w,cx=W/2,cy=r,x0=(W-L)/2+w/4,y0=r-H/2,R=(r*k).toFixed(1);
+  let o='';
+  for(let i=0;i<n;i++){
+    const a0=(i+.5)*2*d,top=i<n/2,j=top?n/2-1-i:i-n/2;
+    const ax=top?x0+j*w:x0+j*w+w/2,ay=top?y0:y0+H,af=top?PI/2:-PI/2;
+    let df=af-a0;while(df<=-PI)df+=2*PI;while(df>PI)df-=2*PI;
+    const t1=Math.min(1,t/.3),t2=Math.max(0,(t-.3)/.7),sy=cy+(top?.35:-.35)*r*t1;
+    const ang=a0+df*t2,px=cx+(ax-cx)*t2,py=sy+(ay-sy)*t2;
+    const [X0,Y0]=p(px,py),[X1,Y1]=p(px+r*Math.cos(ang-d),py+r*Math.sin(ang-d)),[X2,Y2]=p(px+r*Math.cos(ang+d),py+r*Math.sin(ang+d));
+    o+=`<path class="${top?'cp':'pc'}" d="M${X0} ${Y0}L${X1} ${Y1}A${R} ${R} 0 0 0 ${X2} ${Y2}Z"/>`;
+  }
+  if(t<0.02){
+    if(opt.d){const [a,b]=p(cx-r,cy),[c]=p(cx+r,cy);o+=`<line class="hl" x1="${a}" y1="${b}" x2="${c}" y2="${b}"/>`+lab(p,cx,cy,`直徑 ${2*r}`,0,-14,'hc');}
+    else{const [a,b]=p(cx,cy),[c]=p(cx+r,cy);o+=`<line class="hl" x1="${a}" y1="${b}" x2="${c}" y2="${b}"/>`+lab(p,cx+r/2,cy,`半徑 ${r}`,0,-14,'hc');}
+    const [a,b]=p(cx,cy);o+=`<circle class="pv" cx="${a}" cy="${b}" r="4"/>`;
+  }
+  if(t>0.999){
+    const xl=x0-w/4,xr=x0+L-w/4;
+    o+=rect(xl,y0,xr,y0+r,p,'olg');
+    o+=lab(p,(xl+xr)/2,y0,`圓周的一半 ≈ ${+(r*3.14).toFixed(2)}`,0,24,'gc')+lab(p,xl,y0+r/2,`半徑 ${r}`,-34,0,'hc');
+  }
+  return o;
+}
+const CUR={4:'四年級・S-4-3 長方形與正方形的面積（簡單複合圖形）',5:'五年級・S-5-2 三角形與四邊形的面積（切割重組）',6:'六年級・S-6-3 圓面積、扇形面積（用分割說明）'};
+function drawSector(r,deg){
+  const W=2*r*1.45,p=fit(W,2*r),cx=W/2,cy=r,R=(r*p.k).toFixed(1),a=deg*Math.PI/180;
+  const [X0,Y0]=p(cx,cy),[X1,Y1]=p(cx+r,cy),[X2,Y2]=p(cx+r*Math.cos(a),cy+r*Math.sin(a));
+  let o=`<circle cx="${X0}" cy="${Y0}" r="${R}" class="pc" style="fill-opacity:.35"/>`;
+  if(deg>=360)o+=`<circle cx="${X0}" cy="${Y0}" r="${R}" class="cp"/>`;
+  else if(deg>0)o+=`<path class="cp" d="M${X0} ${Y0}L${X1} ${Y1}A${R} ${R} 0 ${deg>180?1:0} 0 ${X2} ${Y2}Z"/>`;
+  if(deg>0&&deg<360){const rr=(r*.22*p.k).toFixed(1),[A1,B1]=p(cx+r*.22,cy),[A2,B2]=p(cx+r*.22*Math.cos(a),cy+r*.22*Math.sin(a));
+    o+=`<path class="hm" d="M${A1} ${B1}A${rr} ${rr} 0 ${deg>180?1:0} 0 ${A2} ${B2}"/>`;}
+  o+=`<circle class="pv" cx="${X0}" cy="${Y0}" r="4"/>`+lab(p,cx+r/2,cy,`半徑 ${r}`,0,14,'hc');
+  if(deg>0&&deg<360)o+=lab(p,cx+r*.42*Math.cos(a/2),cy+r*.42*Math.sin(a/2),deg+'°',0,0,'gc');
+  return o;
+}
+function drawRoll(r,t1,t2,lb='d'){
+  const PI=Math.PI,d=2*r,C=PI*d,W=d+C+r*.3,g=r*.95,p=fit(W,g+d),R=(r*p.k).toFixed(1),x0=r,cx=x0+C*t1,cy=g+r;
+  const ln=(a,b,c,e,cl)=>{const [X1,Y1]=p(a,b),[X2,Y2]=p(c,e);return `<line class="${cl}" x1="${X1}" y1="${Y1}" x2="${X2}" y2="${Y2}"/>`;};
+  let o=ln(0,g,W,g,'gl');
+  if(t1>0.001)o+=ln(x0,g,cx,g,'trc');
+  for(let k=0;k<4;k++){const f=Math.max(0,Math.min(1,t2*PI-k));if(f<=0)continue;const y0=g-r*.62,y1=g-r*.22;
+    o+=rect(x0+k*d,y0,x0+k*d+f*d,y1,p,k%2?'mv':'cp');if(f>=1)o+=lab(p,x0+k*d+d/2,(y0+y1)/2,k+1,0,0,k%2?'mc':'cc');}
+  const [X,Y]=p(cx,cy),ph=-PI/2-2*PI*t1,[PX,PY]=p(cx+r*Math.cos(ph),cy+r*Math.sin(ph));
+  o+=`<circle cx="${X}" cy="${Y}" r="${R}" class="pc"/><line class="hl" x1="${X}" y1="${Y}" x2="${PX}" y2="${PY}"/><circle class="pv" cx="${PX}" cy="${PY}" r="6"/>`;
+  if(t1<0.02&&lb==='d')o+=ln(cx-r,cy,cx+r,cy,'hl')+lab(p,cx,cy,`直徑 ${d}`,0,-14,'hc');
+  if(t1<0.02&&lb==='r')o+=ln(cx,cy,cx+r,cy,'hl')+lab(p,cx+r/2,cy,`半徑 ${r}`,0,-14,'hc');
+  if(t1>0.999&&lb!=='none')o+=lab(p,x0+C/2,g,`圓周長 ≈ ${+(d*3.14).toFixed(2)}`,0,-14,'gc');
+  if(t2>0.999)o+=lab(p,x0+3*d+0.07*d,g-r*.42,'多一點',0,22,'dm');
+  return o;
+}
+function drawRoad(q,t1,t2){
+  const {B,a,h,o:s,r,x0,sh}=q,p=fit(B,h),done=t2>0.999;
+  const L=[[0,0],[x0,0],[x0+sh,h],[s,h]],Rt=[[x0+r,0],[B,0],[s+a,h],[x0+sh+r,h]],Rd=[[x0,0],[x0+r,0],[x0+sh+r,h],[x0+sh,h]];
+  let o='';
+  if(t2>0.001)o+=poly([[0,0],[B,0],[s+a,h],[s,h]],p,'gh');
+  o+=g(`translate(0 ${(60*t1).toFixed(1)})`,poly(Rd,p,'rd')+lab(p,x0+r/2+sh*.12,h*.12,r,0,0,'dm'),(1-t1).toFixed(2));
+  o+=poly(L,p,'pc')+g(`translate(${(-r*p.k*t2).toFixed(1)} 0)`,poly(Rt,p,'pc'));
+  if(done)o+=poly([[0,0],[B-r,0],[s+a-r,h],[s,h]],p,'ol');
+  o+=hgt(p,s,0,h)+lab(p,s,h/2,h,20,0,'hc');
+  o+=done?lab(p,s+(a-r)/2,h,a-r,0,-14,'gc')+lab(p,(B-r)/2,0,B-r,0,22,'gc'):lab(p,s+a/2,h,a,0,-14)+lab(p,B/2,0,B,0,22);
+  return o;
+}
+function drawCross(q,t1,t2){
+  const {W,H,r,vx,hy}=q,p=fit(W,H),k=p.k,dx=-r*k*t2,dy=r*k*t2,done=t2>0.999;
+  let o='';
+  if(t2>0.001)o+=rect(0,0,W,H,p,'gh');
+  o+=g('translate(0 0)',rect(vx,0,vx+r,H,p,'rd')+rect(0,hy,W,hy+r,p,'rd')+rect(vx,hy,vx+r,hy+r,p,'ov'),(1-t1).toFixed(2));
+  o+=rect(0,0,vx,hy,p,'pc')+g(`translate(${dx.toFixed(1)} 0)`,rect(vx+r,0,W,hy,p,'pc'))+g(`translate(0 ${dy.toFixed(1)})`,rect(0,hy+r,vx,H,p,'pc'))+g(`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`,rect(vx+r,hy+r,W,H,p,'pc'));
+  if(done)o+=rect(0,0,W-r,H-r,p,'ol');
+  if(t1<0.5)o+=lab(p,vx+r/2,H,r,0,-14,'dm')+lab(p,W,hy+r/2,r,18,0,'dm');
+  o+=done?lab(p,(W-r)/2,0,W-r,0,22,'gc')+lab(p,0,(H-r)/2,H-r,-22,0,'gc'):lab(p,W/2,0,W,0,22)+lab(p,0,H/2,H,-22,0);
+  return o;
+}
+function drawRoadPara(q,t1,t2){
+  const {B,h,s,r,x0}=q,p=fit(B+s,h),done=t2>0.999;
+  const L=[[0,0],[x0,0],[x0+s,h],[s,h]],Rt=[[x0+r,0],[B,0],[B+s,h],[x0+r+s,h]],Rd=[[x0,0],[x0+r,0],[x0+r+s,h],[x0+s,h]];
+  let o='';
+  if(t2>0.001)o+=poly([[0,0],[B,0],[B+s,h],[s,h]],p,'gh');
+  o+=g(`translate(0 ${(60*t1).toFixed(1)})`,poly(Rd,p,'rd')+lab(p,x0+r/2+s*.12,h*.12,r,0,0,'dm'),(1-t1).toFixed(2));
+  o+=poly(L,p,'pc')+g(`translate(${(-r*p.k*t2).toFixed(1)} 0)`,poly(Rt,p,'pc'));
+  if(done)o+=poly([[0,0],[B-r,0],[B-r+s,h],[s,h]],p,'ol');
+  o+=hgt(p,s,0,h)+lab(p,s,h/2,h,20,0,'hc');
+  return o+(done?lab(p,(B-r)/2,0,B-r,0,22,'gc'):lab(p,B/2,0,B,0,22));
+}
+function drawTwo(q,t1,t2){
+  const {W,H,r,x1,x2}=q,p=fit(W,H),k=p.k,done=t2>0.999;let o='';
+  if(t2>0.001)o+=rect(0,0,W,H,p,'gh');
+  o+=g('translate(0 0)',rect(x1,0,x1+r,H,p,'rd')+rect(x2,0,x2+r,H,p,'rd'),(1-t1).toFixed(2));
+  o+=rect(0,0,x1,H,p,'pc')+g(`translate(${(-r*k*t2).toFixed(1)} 0)`,rect(x1+r,0,x2,H,p,'pc'))+g(`translate(${(-2*r*k*t2).toFixed(1)} 0)`,rect(x2+r,0,W,H,p,'pc'));
+  if(done)o+=rect(0,0,W-2*r,H,p,'ol');
+  if(t1<0.5)o+=lab(p,x1+r/2,H,r,0,-14,'dm')+lab(p,x2+r/2,H,r,0,-14,'dm');
+  o+=done?lab(p,(W-2*r)/2,0,W-2*r,0,22,'gc'):lab(p,W/2,0,W,0,22);
+  return o+lab(p,0,H/2,H,-22,0);
+}
+function fitB(x0,y0,x1,y1){const w=x1-x0,h=y1-y0,k=Math.min((VW-100)/w,(VH-90)/h);const f=(x,y)=>[+((VW-w*k)/2+(x-x0)*k).toFixed(1),+((VH+h*k)/2-(y-y0)*k).toFixed(1)];f.k=k;return f;}
+const RR=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+const SH={
+  L:{g:4,name:'L 形',hint:'試試補全法：先算大長方形，再減掉缺角。',def:{W:10,H:8,nw:4,nh:3},
+    fields:[['W','大長方形的長'],['H','大長方形的寬'],['nw','缺角的長'],['nh','缺角的寬']],
+    check:v=>v.nw>=v.W||v.nh>=v.H?'缺角要比大長方形小喔。':null,
+    area:q=>q.W*q.H-q.nw*q.nh,rand:()=>{const W=R(8,14),H=R(6,12);return {W,H,nw:R(2,W-3),nh:R(2,H-3)};},
+    build(q,m){const {W,H,nw,nh}=q,wl=W-nw,A=W*H-nw*nh,shape=[[0,0],[W,0],[W,H-nh],[wl,H-nh],[wl,H],[0,H]];
+      if(m==='split')return {shape,parts:[{pts:RR(0,0,wl,H),c:'pc'},{pts:RR(wl,0,W,H-nh),c:'cp',mv:[1.5,0]}],
+        lab:[[wl/2,H,wl,0,-14],[0,H/2,H,-20,0],[wl+nw/2,H-nh,nw,0,-14,'cc',1],[W,(H-nh)/2,H-nh,20,0,'cc',1],[W/2,0,W,0,22,'dm',null,'start']],
+        lead:`沿著虛線切開，變成兩個長方形。藍色那塊的寬要算：${H} − ${nh} = ${H-nh}。`,res:`切成兩個長方形相加：<br>${wl} × ${H} ＋ ${nw} × ${H-nh} = ${wl*H} ＋ ${nw*(H-nh)} = ${A}（平方公分）`};
+      return {shape,adds:[RR(wl,H-nh,W,H)],big:RR(0,0,W,H),lab:[[W/2,0,W,0,22],[0,H/2,H,-20,0],[wl+nw/2,H,nw,0,-14],[W,H-nh/2,nh,18,0]],
+        lead:'把缺的那一角補起來，變成一個大長方形。',f:`${W} × ${H} − ${nw} × ${nh} = ${A}`,res:`補成大長方形再減掉缺角：<br>${W} × ${H} − ${nw} × ${nh} = ${W*H} − ${nw*nh} = ${A}（平方公分）`};}},
+  T:{g:4,name:'凸字形',hint:'把上面兩個角補起來變成大長方形，再減掉兩個角；或切成上下兩個長方形。',def:{W:12,h1:4,tw:4,h2:5},
+    fields:[['W','下面的長'],['h1','下面的寬'],['tw','上面凸出的長'],['h2','上面凸出的高']],
+    check:v=>v.tw>=v.W?'上面凸出的部分要比下面短喔。':null,
+    area:q=>q.W*q.h1+q.tw*q.h2,rand:()=>{const W=R(4,7)*2,x1=R(1,W/2-2);return {W,h1:R(3,6),tw:W-2*x1,h2:R(2,6)};},
+    build(q,m){const {W,h1,tw,h2}=q,x1=(W-tw)/2,H=h1+h2,A=W*h1+tw*h2,shape=[[0,0],[W,0],[W,h1],[x1+tw,h1],[x1+tw,H],[x1,H],[x1,h1],[0,h1]];
+      if(m==='split')return {shape,parts:[{pts:RR(0,0,W,h1),c:'pc'},{pts:RR(x1,h1,x1+tw,H),c:'cp',mv:[0,1.5]}],
+        lab:[[W/2,0,W,0,22],[0,h1/2,h1,-20,0],[x1+tw/2,H,tw,0,-14,'cc',1],[x1+tw,h1+h2/2,h2,20,0,'cc',1]],
+        lead:'橫著切一刀，變成下面的大長方形和上面的小長方形。',res:`切成兩個長方形相加：<br>${W} × ${h1} ＋ ${tw} × ${h2} = ${W*h1} ＋ ${tw*h2} = ${A}（平方公分）`};
+      return {shape,adds:[RR(0,h1,x1,H),RR(x1+tw,h1,W,H)],big:RR(0,0,W,H),lab:[[W/2,0,W,0,22],[0,H/2,H,-20,0],[x1+tw/2,H,tw,0,-14],[x1/2,H,x1,0,-14,'dm'],[W,h1+h2/2,h2,18,0]],
+        lead:`把兩邊的角補起來。大長方形的寬 = ${h1} ＋ ${h2} = ${H}；每個角的長 = (${W} − ${tw}) ÷ 2 = ${x1}。`,f:`${W} × ${H} − ${x1} × ${h2} × 2 = ${A}`,
+        res:`補成大長方形：${W} × ${H} = ${W*H}<br>兩個角各是 ${x1} × ${h2} = ${x1*h2}<br>${W*H} − ${x1*h2} × 2 = ${A}（平方公分）`};}},
+  U:{g:4,name:'凹字形',hint:'把中間凹下去的地方補起來，大長方形減掉凹洞就好。',def:{W:12,H:8,nw:4,nh:5},
+    fields:[['W','大長方形的長'],['H','大長方形的寬'],['nw','凹洞的長'],['nh','凹洞的深']],
+    check:v=>v.nw>=v.W||v.nh>=v.H?'凹洞要比大長方形小喔。':null,
+    area:q=>q.W*q.H-q.nw*q.nh,rand:()=>{const W=R(4,7)*2,x1=R(1,W/2-2),H=R(6,12);return {W,H,nw:W-2*x1,nh:R(2,H-2)};},
+    build(q,m){const {W,H,nw,nh}=q,x1=(W-nw)/2,A=W*H-nw*nh,shape=[[0,0],[W,0],[W,H],[x1+nw,H],[x1+nw,H-nh],[x1,H-nh],[x1,H],[0,H]];
+      if(m==='split')return {shape,parts:[{pts:RR(0,0,x1,H),c:'pc',mv:[-1.2,0]},{pts:RR(x1,0,x1+nw,H-nh),c:'cp'},{pts:RR(x1+nw,0,W,H),c:'pc',mv:[1.2,0]}],
+        lab:[[x1/2,H,x1,0,-14,'',0],[0,H/2,H,-20,0,'',0],[x1+nw/2,0,nw,0,22,'cc'],[x1+nw/2,(H-nh)/2,H-nh,0,0,'cc'],[x1+nw+x1/2,H,x1,0,-14,'',2]],
+        lead:`直直切成三塊。兩邊的長 = (${W} − ${nw}) ÷ 2 = ${x1}，中間的寬 = ${H} − ${nh} = ${H-nh}。`,
+        res:`兩邊各是 ${x1} × ${H} = ${x1*H}，中間是 ${nw} × ${H-nh} = ${nw*(H-nh)}<br>${x1*H} × 2 ＋ ${nw*(H-nh)} = ${A}（平方公分）`};
+      return {shape,adds:[RR(x1,H-nh,x1+nw,H)],big:RR(0,0,W,H),lab:[[W/2,0,W,0,22],[0,H/2,H,-20,0],[x1+nw/2,H,nw,0,-14],[x1+nw,H-nh/2,nh,18,0]],
+        lead:'把中間凹下去的洞補起來，變成大長方形。',f:`${W} × ${H} − ${nw} × ${nh} = ${A}`,res:`補成大長方形再減掉凹洞：<br>${W} × ${H} − ${nw} × ${nh} = ${W*H} − ${nw*nh} = ${A}（平方公分）`};}},
+  frame:{g:4,name:'回字形（相框）',hint:'大長方形減掉中間的洞。洞的長、寬都要減掉「兩個」框寬！',def:{W:12,H:9,f:2},
+    fields:[['W','外框的長'],['H','外框的寬'],['f','框的寬度']],
+    check:v=>2*v.f>=v.W||2*v.f>=v.H?'框太寬了，中間要留洞喔。':null,
+    area:q=>q.W*q.H-(q.W-2*q.f)*(q.H-2*q.f),rand:()=>({W:R(8,14),H:R(6,12),f:R(1,2)}),
+    build(q,m){const {W,H,f}=q,iw=W-2*f,ih=H-2*f,A=W*H-iw*ih,shape=RR(0,0,W,H),I=RR(f,f,W-f,H-f);
+      if(m==='split')return {shape,parts:[{pts:RR(0,H-f,W,H),c:'pc',mv:[0,1]},{pts:RR(0,0,W,f),c:'pc',mv:[0,-1]},{pts:RR(0,f,f,H-f),c:'cp',mv:[-1,0]},{pts:RR(W-f,f,W,H-f),c:'cp',mv:[1,0]}],
+        lab:[[W/2,H,W,0,-14,'',0],[W/2,0,W,0,22,'',1],[0,H/2,ih,-20,0,'cc',2],[W,H-f/2,f,18,0,'dm',0]],
+        lead:`切成四條：上下兩條長 ${W}，左右兩條的長 = ${H} − ${f} × 2 = ${ih}。`,
+        res:`上下兩條：${W} × ${f} × 2 = ${2*W*f}<br>左右兩條：${ih} × ${f} × 2 = ${2*ih*f}<br>合起來：${2*W*f} ＋ ${2*ih*f} = ${A}（平方公分）`};
+      return {shape,holes:[I],adds:[I],big:shape,lab:[[W/2,0,W,0,22],[0,H/2,H,-20,0],[W/2,H-f/2,f,0,0,'dm'],[W/2,f,iw,0,-16,'gc',null,'end'],[f,H/2,ih,20,0,'gc',null,'end']],
+        lead:'先把中間的洞補起來算大長方形，再把洞減掉。洞的長、寬都要減掉兩個框寬！',f:`${W} × ${H} − ${iw} × ${ih} = ${A}`,
+        res:`大長方形：${W} × ${H} = ${W*H}<br>中間的洞：長 ${W} − ${f}×2 = ${iw}，寬 ${H} − ${f}×2 = ${ih}<br>${W*H} − ${iw} × ${ih} = ${W*H} − ${iw*ih} = ${A}（平方公分）`};}},
+  house:{g:5,name:'房子形',hint:'切成下面的長方形和上面的三角形，三角形要 ÷ 2。',def:{W:10,h1:6,h2:4},
+    fields:[['W','底'],['h1','牆的高'],['h2','屋頂的高']],check:()=>null,
+    area:q=>q.W*q.h1+q.W*q.h2/2,rand:()=>({W:R(4,7)*2,h1:R(3,8),h2:R(2,6)}),
+    build(q,m){const {W,h1,h2}=q,H=h1+h2,A=W*h1+W*h2/2,shape=[[0,0],[W,0],[W,h1],[W/2,H],[0,h1]];
+      if(m==='split')return {shape,parts:[{pts:RR(0,0,W,h1),c:'pc'},{pts:[[0,h1],[W,h1],[W/2,H]],c:'cp',mv:[0,1.5]}],hs:[[W/2,h1,H,1]],
+        lab:[[W/2,0,W,0,22],[0,h1/2,h1,-20,0],[W/2,h1+h2/2,h2,16,0,'hc',1]],
+        lead:'切成下面的長方形和上面的三角形（屋頂）。',res:`長方形：${W} × ${h1} = ${W*h1}<br>三角形：${W} × ${h2} ÷ 2 = ${W*h2/2}<br>合起來：${W*h1} ＋ ${W*h2/2} = ${A}（平方公分）`};
+      return {shape,adds:[[[0,h1],[W/2,H],[0,H]],[[W,h1],[W,H],[W/2,H]]],big:RR(0,0,W,H),lab:[[W/2,0,W,0,22],[0,H/2,H,-20,0],[W,h1/2,h1,18,0],[W,h1+h2/2,h2,18,0,'dm']],
+        lead:`把屋頂兩邊的角補起來，變成 ${W} × ${H} 的大長方形。補上的兩個三角形合起來，剛好是 ${W/2} × ${h2} 的長方形。`,f:`${W} × ${H} − ${W/2} × ${h2} = ${A}`,
+        res:`大長方形：${W} × ${H} = ${W*H}<br>補上的兩個三角形：${W/2} × ${h2} ÷ 2 × 2 = ${W*h2/2}<br>${W*H} − ${W*h2/2} = ${A}（平方公分）`};}},
+  stair:{g:4,name:'階梯形',hint:'直直切成三個長方形相加，或補成大長方形再減掉缺的兩塊。',def:{a:4,b:3},
+    fields:[['a','每一階的寬'],['b','每一階的高']],check:()=>null,
+    area:q=>6*q.a*q.b,rand:()=>({a:R(2,5),b:R(2,4)}),
+    build(q,m){const {a,b}=q,A=6*a*b,shape=[[0,0],[3*a,0],[3*a,b],[2*a,b],[2*a,2*b],[a,2*b],[a,3*b],[0,3*b]];
+      if(m==='split')return {shape,parts:[{pts:RR(0,0,a,3*b),c:'pc',mv:[-1,0]},{pts:RR(a,0,2*a,2*b),c:'cp'},{pts:RR(2*a,0,3*a,b),c:'mv',mv:[1,0]}],
+        lab:[[a/2,3*b,a,0,-14,'',0],[0,1.5*b,3*b,-20,0,'',0],[1.5*a,b,2*b,0,0,'cc'],[2.5*a,b/2,b,0,0,'mc',2],[2.5*a,0,a,0,22,'mc',2]],
+        lead:'直直切成三塊長方形：一樣寬，高度分別是 3 階、2 階、1 階。',res:`${a} × ${3*b} ＋ ${a} × ${2*b} ＋ ${a} × ${b} = ${3*a*b} ＋ ${2*a*b} ＋ ${a*b} = ${A}（平方公分）`};
+      return {shape,adds:[RR(a,2*b,3*a,3*b),RR(2*a,b,3*a,2*b)],big:RR(0,0,3*a,3*b),lab:[[1.5*a,0,3*a,0,22],[0,1.5*b,3*b,-20,0],[a/2,3*b,a,0,-14],[3*a,b/2,b,18,0]],
+        lead:`補成 ${3*a} × ${3*b} 的大長方形，再減掉補上的兩塊。`,f:`${3*a} × ${3*b} − (${2*a} × ${b} ＋ ${a} × ${b}) = ${A}`,
+        res:`大長方形：${3*a} × ${3*b} = ${9*a*b}<br>補上的兩塊：${2*a} × ${b} ＋ ${a} × ${b} = ${3*a*b}<br>${9*a*b} − ${3*a*b} = ${A}（平方公分）`};}},
+  plus:{g:4,name:'十字形',hint:'補成大正方形，再減掉四個角的小正方形；或切成直的一條加左右兩塊。',def:{S:12,w:4},
+    fields:[['S','整個十字的長'],['w','每一條的寬']],check:v=>v.w>=v.S?'每一條的寬要比整個十字短喔。':null,
+    area:q=>q.S*q.S-4*((q.S-q.w)/2)**2,rand:()=>{const S=R(4,8)*2,e=R(1,S/2-1);return {S,w:S-2*e};},
+    build(q,m){const {S,w}=q,e=(S-w)/2,A=S*S-4*e*e,shape=[[e,0],[e+w,0],[e+w,e],[S,e],[S,e+w],[e+w,e+w],[e+w,S],[e,S],[e,e+w],[0,e+w],[0,e],[e,e]];
+      if(m==='split')return {shape,parts:[{pts:RR(e,0,e+w,S),c:'pc'},{pts:RR(0,e,e,e+w),c:'cp',mv:[-1.2,0]},{pts:RR(e+w,e,S,e+w),c:'cp',mv:[1.2,0]}],
+        lab:[[e+w/2,0,w,0,22],[e,(e+w+S)/2,S,-20,0],[e/2,e+w,e,0,-14,'cc',1],[e+w+e/2,e+w,e,0,-14,'cc',2],[0,e+w/2,w,-18,0,'cc',1]],
+        lead:`切成直的一條和左右兩塊。左右兩塊的長 = (${S} − ${w}) ÷ 2 = ${e}。`,res:`直的一條：${w} × ${S} = ${w*S}<br>左右兩塊：${e} × ${w} × 2 = ${2*e*w}<br>合起來：${w*S} ＋ ${2*e*w} = ${A}（平方公分）`};
+      return {shape,adds:[RR(0,0,e,e),RR(e+w,0,S,e),RR(0,e+w,e,S),RR(e+w,e+w,S,S)],big:RR(0,0,S,S),lab:[[S/2,0,S,0,22],[0,S/2,S,-20,0],[e+w/2,S,w,0,-14],[e/2,S,e,0,-14,'dm']],
+        lead:`把四個角補起來，變成 ${S} × ${S} 的大正方形。每個角是 ${e} × ${e} 的小正方形。`,f:`${S} × ${S} − ${e} × ${e} × 4 = ${A}`,res:`${S} × ${S} − ${e} × ${e} × 4 = ${S*S} − ${4*e*e} = ${A}（平方公分）`};}},
+  arrow:{g:5,name:'箭頭形',qm:'split',hint:'箭頭 = 長方形＋三角形。三角形躺著，底是直的那條。',def:{L:8,sw:4,hb:8,hh:4},
+    fields:[['L','長方形的長'],['sw','長方形的寬'],['hb','三角形的底'],['hh','三角形的高']],check:v=>v.sw>=v.hb?'長方形的寬要比三角形的底短喔。':null,
+    area:q=>q.L*q.sw+q.hb*q.hh/2,rand:()=>{const hb=R(3,5)*2;return {L:R(5,10),hb,sw:hb-2*R(1,hb/2-1),hh:R(2,6)};},
+    build(q,m){const {L,sw,hb,hh}=q,y0=(hb-sw)/2,y1=y0+sw,A=L*sw+hb*hh/2,shape=[[0,y0],[L,y0],[L,0],[L+hh,hb/2],[L,hb],[L,y1],[0,y1]];
+      if(m==='split')return {shape,parts:[{pts:RR(0,y0,L,y1),c:'pc'},{pts:[[L,0],[L+hh,hb/2],[L,hb]],c:'cp',mv:[1.5,0]}],lines:[[L,hb/2,L+hh,hb/2,1]],
+        lab:[[L/2,y0,L,0,22],[0,hb/2,sw,-20,0],[L,hb*.8,hb,16,0,'cc',1],[L+hh/2,hb/2,hh,0,-13,'hc',1]],
+        lead:`箭頭 = 長方形＋三角形。三角形躺著：底是直的 ${hb}，高是橫的 ${hh}。`,f:`${L} × ${sw} ＋ ${hb} × ${hh} ÷ 2 = ${A}`,
+        res:`長方形：${L} × ${sw} = ${L*sw}<br>三角形：${hb} × ${hh} ÷ 2 = ${hb*hh/2}<br>合起來：${L*sw} ＋ ${hb*hh/2} = ${A}（平方公分）`};
+      const B=(L+hh)*hb;return {shape,adds:[RR(0,0,L,y0),RR(0,y1,L,hb),[[L,0],[L+hh,0],[L+hh,hb/2]],[[L,hb],[L+hh,hb/2],[L+hh,hb]]],big:RR(0,0,L+hh,hb),
+        lab:[[(L+hh)/2,0,L+hh,0,22],[0,hb/2,hb,-20,0],[L/2,hb,L,0,-14,'dm'],[0,y0/2,y0,-18,0,'dm']],
+        lead:`補成 ${L+hh} × ${hb} 的大長方形。補上的有兩個小長方形（${L} × ${y0}），和兩個三角形（合起來是 ${hh} × ${hb} ÷ 2）。`,f:`${L+hh} × ${hb} − ${L} × ${y0} × 2 − ${hh} × ${hb} ÷ 2 = ${A}`,
+        res:`大長方形：${L+hh} × ${hb} = ${B}<br>兩個小長方形：${L} × ${y0} × 2 = ${2*L*y0}<br>兩個三角形：${hh} × ${hb} ÷ 2 = ${hh*hb/2}<br>${B} − ${2*L*y0} − ${hh*hb/2} = ${A}（平方公分）`};}},
+  trapSplit:{g:5,name:'梯形（切成長方形＋三角形）',hint:'梯形 = (上底＋下底) × 高 ÷ 2；也可以切成中間長方形和兩邊三角形。',def:{a:4,B:10,h:5},
+    fields:[['a','上底'],['B','下底'],['h','高']],check:v=>v.a>=v.B?'上底要比下底短喔。':null,
+    area:q=>(q.a+q.B)*q.h/2,rand:()=>{const a=R(2,8);return {a,B:a+2*R(1,4),h:R(3,8)};},
+    build(q,m){const {a,B,h}=q,o=(B-a)/2,A=(a+B)*h/2,shape=[[0,0],[B,0],[o+a,h],[o,h]];
+      if(m==='split')return {shape,parts:[{pts:[[0,0],[o,0],[o,h]],c:'mv',mv:[-1,0]},{pts:RR(o,0,o+a,h),c:'pc'},{pts:[[o+a,0],[B,0],[o+a,h]],c:'mv',mv:[1,0]}],hs:[[o,0,h,1]],
+        lab:[[o+a/2,h,a,0,-14],[o,h/2,h,18,0,'hc',1],[o/2,0,o,0,22,'mc',0],[o+a+o/2,0,o,0,22,'mc',2],[o+a/2,0,a,0,22]],
+        lead:`沿著兩條高切開，變成中間的長方形和兩邊的三角形。三角形的底各是 (${B} − ${a}) ÷ 2 = ${o}。`,
+        res:`兩個三角形：${o} × ${h} ÷ 2 × 2 = ${o*h}<br>中間長方形：${a} × ${h} = ${a*h}<br>合起來：${o*h} ＋ ${a*h} = ${A}，和 (${a}＋${B}) × ${h} ÷ 2 = ${A} 一樣 ✓`};
+      return {shape,adds:[[[0,0],[o,h],[0,h]],[[B,0],[B,h],[o+a,h]]],big:RR(0,0,B,h),hs:[[o,0,h,null]],lab:[[o+a/2,h,a,0,-14],[B/2,0,B,0,22],[o,h/2,h,18,0,'hc']],
+        lead:`把兩邊的角補起來，變成 ${B} × ${h} 的長方形。補上的兩個三角形，底各是 ${o}。`,f:`${B} × ${h} − ${o} × ${h} ÷ 2 × 2 = ${A}`,
+        res:`${B} × ${h} − ${o} × ${h} ÷ 2 × 2 = ${B*h} − ${o*h} = ${A}（平方公分）`};}},
+  cutTri:{g:5,name:'長方形剪掉三角形',hint:'長方形減掉剪掉的三角形，三角形要 ÷ 2。',def:{W:10,H:8,cw:4,ch:3},
+    fields:[['W','長方形的長'],['H','長方形的寬'],['cw','剪掉三角形的底'],['ch','剪掉三角形的高']],check:v=>v.cw>=v.W||v.ch>=v.H?'剪掉的三角形要比長方形小喔。':null,
+    area:q=>q.W*q.H-q.cw*q.ch/2,rand:()=>{let W,H,cw,ch;do{W=R(8,14);H=R(6,12);cw=R(2,W-3);ch=R(2,H-3);}while(cw*ch%2);return {W,H,cw,ch};},
+    build(q,m){const {W,H,cw,ch}=q,A=W*H-cw*ch/2,shape=[[0,0],[W,0],[W,H-ch],[W-cw,H],[0,H]];
+      if(m==='split')return {shape,parts:[{pts:RR(0,0,W-cw,H),c:'pc'},{pts:[[W-cw,0],[W,0],[W,H-ch],[W-cw,H]],c:'cp',mv:[1.5,0]}],
+        lab:[[(W-cw)/2,H,W-cw,0,-14],[0,H/2,H,-20,0],[W-cw/2,0,cw,0,22,'cc',1],[W,(H-ch)/2,H-ch,20,0,'cc',1]],
+        lead:`切成一個長方形和一個躺著的梯形：梯形的上底 ${H-ch}、下底 ${H}、高 ${cw}。`,
+        res:`長方形：${W-cw} × ${H} = ${(W-cw)*H}<br>梯形：(${H-ch} ＋ ${H}) × ${cw} ÷ 2 = ${(2*H-ch)*cw/2}<br>合起來：${(W-cw)*H} ＋ ${(2*H-ch)*cw/2} = ${A}（平方公分）`};
+      return {shape,adds:[[[W-cw,H],[W,H-ch],[W,H]]],big:RR(0,0,W,H),lab:[[W/2,0,W,0,22],[0,H/2,H,-20,0],[W-cw/2,H,cw,0,-14],[W,H-ch/2,ch,18,0]],
+        lead:'把剪掉的三角形補回去，變成完整的長方形。',f:`${W} × ${H} − ${cw} × ${ch} ÷ 2 = ${A}`,res:`${W} × ${H} − ${cw} × ${ch} ÷ 2 = ${W*H} − ${cw*ch/2} = ${A}（平方公分）`};}},
+  overlap:{g:4,name:'兩個長方形重疊',qm:'split',qtxt:'兩張長方形紙疊在一起，蓋住桌面的面積是多少？（單位：cm，深灰色是重疊的部分）',hint:'甲＋乙，再扣掉一次重疊的部分（重疊的地方被算了兩次）。',
+    ml:{split:'相加再扣重疊',fill:'補全法（相減）'},sl:{split:'① 把乙拉開'},def:{w1:8,h1:6,w2:7,h2:5,ow:3,oh:2},
+    fields:[['w1','甲的長'],['h1','甲的寬'],['w2','乙的長'],['h2','乙的寬'],['ow','重疊的長'],['oh','重疊的寬']],
+    check:v=>v.ow>=Math.min(v.w1,v.w2)||v.oh>=Math.min(v.h1,v.h2)?'重疊的部分要比甲、乙都小喔。':null,
+    area:q=>q.w1*q.h1+q.w2*q.h2-q.ow*q.oh,rand:()=>{const w1=R(5,9),h1=R(4,8),w2=R(5,9),h2=R(4,8);return {w1,h1,w2,h2,ow:R(1,Math.min(w1,w2)-2),oh:R(1,Math.min(h1,h2)-2)};},
+    build(q,m){const {w1,h1,w2,h2,ow,oh}=q,ox=w1-ow,oy=h1-oh,X=ox+w2,Y=oy+h2,O=ow*oh,A=w1*h1+w2*h2-O,shape=[[0,0],[w1,0],[w1,oy],[X,oy],[X,Y],[ox,Y],[ox,h1],[0,h1]];
+      if(m==='split')return {shape,noGhost:true,parts:[{pts:RR(0,0,w1,h1),c:'pc'},{pts:RR(ox,oy,w1,h1),c:'ov'},{pts:RR(ox,oy,X,Y),c:'cp',mv:[2,1.5]},{pts:RR(ox,oy,w1,h1),c:'ov',mv:[2,1.5]}],
+        lab:[[w1/2,0,w1,0,22],[0,h1/2,h1,-20,0],[ox+w2/2,Y,w2,0,-14,'cc',2],[X,oy+h2/2,h2,20,0,'cc',2],[ox+ow/2,oy+oh/2,`${ow}×${oh}`,0,0,'',3]],
+        lead:'把乙拉開看看：深灰色重疊的地方，甲和乙都有算到。',f:`${w1} × ${h1} ＋ ${w2} × ${h2} − ${ow} × ${oh} = ${A}`,
+        res:`甲：${w1} × ${h1} = ${w1*h1}，乙：${w2} × ${h2} = ${w2*h2}<br>重疊的部分 ${ow} × ${oh} = ${O} 被算了兩次，要扣掉一次<br>${w1*h1} ＋ ${w2*h2} − ${O} = ${A}（平方公分）`};
+      const C=ox*(Y-h1)+(X-w1)*oy;return {shape,adds:[RR(0,h1,ox,Y),RR(w1,0,X,oy)],big:RR(0,0,X,Y),lab:[[X/2,0,X,0,22],[0,Y/2,Y,-20,0]],
+        lead:`把兩個空的角補起來。大長方形的長 = ${w1} ＋ ${w2} − ${ow} = ${X}，寬 = ${h1} ＋ ${h2} − ${oh} = ${Y}。`,f:`${X} × ${Y} − ${C} = ${A}`,
+        res:`大長方形：${X} × ${Y} = ${X*Y}<br>補上的兩塊：${ox} × ${Y-h1} ＋ ${X-w1} × ${oy} = ${C}<br>${X*Y} − ${C} = ${A}（平方公分）`};}},
+  shade:{g:5,name:'陰影三角形',qm:'split',qtxt:'長方形裡藍色陰影三角形的面積是多少？（單位：cm）',hint:'陰影三角形的底和高，就是長方形的長和寬：長 × 寬 ÷ 2。',
+    ml:{split:'剪開比一比',fill:'拖動頂點'},sl:{split:'① 把陰影轉過去',fill:'① 移動頂點'},def:{W:10,H:6,c:3},
+    fields:[['W','長方形的長'],['H','長方形的寬'],['c','頂點離左邊多遠']],check:v=>v.c>v.W?'頂點要在長方形的上邊喔。':null,
+    area:q=>q.W*q.H/2,rand:()=>{let W,H;do{W=R(6,14);H=R(4,10);}while(W*H%2);return {W,H,c:R(1,W-1)};},
+    build(q,m,t=0){const {W,H}=q,A=W*H/2,c=m==='fill'?q.c+((q.c<W/2?W*.92:W*.08)-q.c)*t:q.c;
+      const parts=[{pts:[[0,0],[c,H],[0,H]],c:'wh'},{pts:[[W,0],[W,H],[c,H]],c:'wh'},{pts:[[0,0],[W,0],[c,H]],c:'cp'}];
+      if(m==='split')parts.push({pts:[[0,0],[c,0],[c,H]],c:'mv',rot:[c/2,H/2],op:t>0.001?1:0},{pts:[[c,0],[W,0],[c,H]],c:'mv',rot:[(W+c)/2,H/2],op:t>0.001?1:0});
+      return {shape:RR(0,0,W,H),noGhost:true,parts,big:m==='split'?RR(0,0,W,H):null,hs:[[c,0,H,null]],dots:[[c,H]],lab:[[W/2,0,W,0,22],[c,H/2,H,18,0,'hc']],
+        lead:m==='split'?'陰影三角形的底就是長方形的長，高就是長方形的寬。沿著高剪開，把陰影的兩半轉過去看看！':'拖拉桿移動頂點，陰影的面積會不會變？',f:`${W} × ${H} ÷ 2 = ${A}`,
+        res:m==='split'?`兩塊陰影轉過去，剛好填滿空白的地方，所以陰影是長方形的一半：<br>${W} × ${H} ÷ 2 = ${A}（平方公分）`:`頂點移到哪裡，底都是 ${W}、高都是 ${H}，面積都一樣：<br>${W} × ${H} ÷ 2 = ${A}（平方公分）`};}},
+  shift:{g:4,name:'凸凹形（平移）',qm:'split',hint:'凸出去的那塊移到凹進來的地方，就變成長方形了。',ml:{split:'平移法（移一移）'},sl:{split:'① 移過去'},def:{W:10,H:8,nd:2,nl:3},
+    fields:[['W','長方形的長'],['H','長方形的寬'],['nd','凸出去的寬'],['nl','凸出去的長']],check:v=>v.nl>=v.H||v.nd>=v.W?'凸出去的部分要比長方形小喔。':null,
+    area:q=>q.W*q.H,rand:()=>{const H=R(6,10);return {W:R(8,14),H,nd:R(1,3),nl:R(2,H-3)};},
+    build(q){const {W,H,nd,nl}=q,y1=(H-nl)*.3,y2=(H-nl)*.75,A=W*H;
+      return {shape:[[0,0],[W,0],[W,y2],[W+nd,y2],[W+nd,y2+nl],[W,y2+nl],[W,H],[0,H],[0,y1+nl],[nd,y1+nl],[nd,y1],[0,y1]],
+        parts:[{pts:[[0,0],[W,0],[W,H],[0,H],[0,y1+nl],[nd,y1+nl],[nd,y1],[0,y1]],c:'pc'},{pts:RR(W,y2,W+nd,y2+nl),c:'mv',mv:[-W,y1-y2]}],big:RR(0,0,W,H),
+        lab:[[W/2,0,W,0,22],[0,H*.85,H,-20,0],[W+nd/2,y2+nl,nd,0,-12,'mc',1,'start'],[W+nd,y2+nl/2,nl,16,0,'mc',1,'start']],
+        lead:'右邊凸出去的一塊，和左邊凹進來的一樣大。移過去看看！',f:`${W} × ${H} = ${A}`,res:`凸出去的那塊剛好補進凹進來的地方，變成長方形：<br>${W} × ${H} = ${A}（平方公分）`};}},
+  grid:{g:5,name:'方格紙上的斜四邊形',qm:'fill',qtxt:'方格紙上每一格邊長 1 cm，黃色四邊形的面積是多少？',hint:'在外面圍一個長方形，減掉四個角的直角三角形（數格子找底和高）。',
+    ml:{fill:'補全法（補成長方形）'},sl:{fill:'① 補上四個三角形'},def:{W:8,H:6,a:2,b:2,c:2,d:2},
+    fields:[['W','外圍長方形的長'],['H','外圍長方形的寬'],['a','下邊的點離左邊'],['b','右邊的點離下面'],['c','上邊的點離右邊'],['d','左邊的點離上面']],
+    check:v=>v.a>=v.W||v.c>=v.W||v.b>=v.H||v.d>=v.H?'四個點都要在長方形的邊上（比長、寬小）。':null,
+    area:q=>q.W*q.H-(q.a*(q.H-q.d)+(q.W-q.a)*q.b+q.c*(q.H-q.b)+(q.W-q.c)*q.d)/2,
+    rand:()=>{let o;do{const W=R(6,10),H=R(5,8);o={W,H,a:R(1,W-1),b:R(1,H-1),c:R(1,W-1),d:R(1,H-1)};}while((o.a*(o.H-o.d)+(o.W-o.a)*o.b+o.c*(o.H-o.b)+(o.W-o.c)*o.d)%2);return o;},
+    build(q){const {W,H,a,b,c,d}=q,t1=a*(H-d)/2,t2=(W-a)*b/2,t3=c*(H-b)/2,t4=(W-c)*d/2,T=t1+t2+t3+t4,A=W*H-T;
+      return {grid:[W,H],shape:[[a,0],[W,b],[W-c,H],[0,H-d]],adds:[[[0,0],[a,0],[0,H-d]],[[a,0],[W,0],[W,b]],[[W,b],[W,H],[W-c,H]],[[W-c,H],[0,H],[0,H-d]]],big:RR(0,0,W,H),
+        dots:[[a,0],[W,b],[W-c,H],[0,H-d]],lab:[[W/2,0,W,0,22],[0,H/2,H,-20,0]],
+        lead:'斜斜的四邊形不好直接算。在外面圍一個長方形，四個角都是直角三角形，數格子就知道它們的底和高。',f:`${W} × ${H} − ${T} = ${A}`,
+        res:`大長方形：${W} × ${H} = ${W*H}<br>四個三角形：${a}×${H-d}÷2 ＋ ${W-a}×${b}÷2 ＋ ${c}×${H-b}÷2 ＋ ${W-c}×${d}÷2 = ${T}<br>${W*H} − ${T} = ${A}（平方公分）`};}}
+};
+function drawComp(S,q,mode,t){
+  const d=S.build(q,mode,t),all=[];
+  if(d.shape)all.push(...d.shape);if(d.big)all.push(...d.big);
+  (d.parts||[]).forEach(pp=>{const [mx,my]=pp.mv||[0,0];pp.pts.forEach(([x,y])=>{all.push([x,y],[x+mx,y+my]);});});
+  const xs=all.map(v=>v[0]),ys=all.map(v=>v[1]);
+  const p=fitB(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)),k=p.k;
+  const tr=i=>{const pp=i!=null&&d.parts?d.parts[i]:null;if(!pp)return 'translate(0 0)';const [mx,my]=pp.mv||[0,0];let s=`translate(${(mx*k*t).toFixed(1)} ${(-my*k*t).toFixed(1)})`;
+    if(pp.rot){const [X,Y]=p(...pp.rot);s+=` rotate(${(180*t).toFixed(2)} ${X} ${Y})`;}return s;};
+  const cen=a=>[a.reduce((s,v)=>s+v[0],0)/a.length,a.reduce((s,v)=>s+v[1],0)/a.length];
+  const ln=(x0,y0,x1,y1,c)=>{const [a,b]=p(x0,y0),[e,f]=p(x1,y1);return `<line class="${c}" x1="${a}" y1="${b}" x2="${e}" y2="${f}"/>`;};
+  let o='';
+  if(d.grid){const [GW,GH]=d.grid;for(let i=0;i<=GW;i++)o+=ln(i,0,i,GH,'ug');for(let j=0;j<=GH;j++)o+=ln(0,j,GW,j,'ug');}
+  if(d.parts){if(t>0.001&&d.shape&&!d.noGhost)o+=poly(d.shape,p,'gh');d.parts.forEach((pp,i)=>{o+=g(tr(i),poly(pp.pts,p,pp.c),pp.op!=null?pp.op:1);});}
+  else{o+=poly(d.shape,p,'pc');(d.holes||[]).forEach(h=>{o+=poly(h,p,'ho');});
+    if(t>0.001)o+=g('translate(0 0)',d.adds.map(a=>poly(a,p,'fi')+(t>0.6?lab(p,...cen(a),'補',0,0,'gc'):'')).join(''),t.toFixed(2));}
+  if(t>0.999&&d.big)o+=poly(d.big,p,'ol');
+  (d.lines||[]).forEach(([x0,y0,x1,y1,pi])=>{o+=g(tr(pi),ln(x0,y0,x1,y1,'hl'));});
+  (d.hs||[]).forEach(([x,y0,y1,pi])=>{o+=g(tr(pi),hgt(p,x,y0,y1));});
+  (d.dots||[]).forEach(([x,y])=>{const [X,Y]=p(x,y);o+=`<circle class="pv" cx="${X}" cy="${Y}" r="5"/>`;});
+  (d.lab||[]).forEach(([x,y,s,dx,dy,c='',pi=null,when='always'])=>{if(when==='start'&&t>=0.05)return;if(when==='end'&&t<0.999)return;o+=g(tr(pi),lab(p,x,y,s,dx,dy,c));});
+  return o;
+}
+
+/* ---------- animation controller ---------- */
+function anim(root,render){
+  const sl=[...root.querySelectorAll('input[type=range]')];let raf=null;
+  const stop=()=>{if(raf){cancelAnimationFrame(raf);raf=null;}};
+  function up(){for(let i=1;i<sl.length;i++){const off=+sl[i-1].value<100;sl[i].disabled=off;if(off)sl[i].value=0;}render(sl.map(s=>+s.value/100));}
+  function reset(){stop();sl.forEach(s=>s.value=0);up();}
+  sl.forEach(s=>s.addEventListener('input',()=>{stop();up();}));
+  root.querySelector('.play').addEventListener('click',()=>{
+    reset();let i=0,st=null;
+    const step=ts=>{if(st===null)st=ts;const pr=Math.max(0,Math.min(1,(ts-st)/1500));sl[i].value=ease(pr)*100;up();
+      if(pr>=1){i++;if(i>=sl.length){raf=null;return;}st=ts+450;}raf=requestAnimationFrame(step);};
+    raf=requestAnimationFrame(step);
+  });
+  root.querySelector('.reset').addEventListener('click',reset);
+  return {up,reset};
+}
+const tidy=s=>String(s).replace(/\d+\.\d{5,}/g,m=>String(+(+m).toFixed(4)));
+const U={para:'cm',tri:'cm',trap:'cm',cir:'cm',road:'m',comp:'cm'},RM={rsPara:'para',rsTri:'tri',rsTrap:'trap',rsRoad:'road',rsComp:'comp',rsSec:'cir',rsRoll:'cir',rsCir:'cir',cuCir:'cir',cuPara:'para',cuTri:'tri',cuTrap:'trap',cuRoad:'road',cuComp:'comp'};
+function setU(m,u){U[m]=u;document.querySelectorAll(`#s-${m} .u`).forEach(e=>{e.textContent=u;});}
+const unitize=(h,u)=>h.replace(/（公[分尺]）/g,u==='m'?'（公尺）':'（公分）').replace(/平方公[分尺]/g,u==='m'?'平方公尺':'平方公分').replace(/(\d) c?m(?=[。，？ ])/g,`$1 ${u}`);
+function fmtRes(h){const U2=x=>x.replace(/（((?:平方)?公[分尺])）/g,'<span class="un">$1</span>');return h.split('<br>').map(line=>{
+  if(!/=/.test(line.replace(/<[^>]*>/g,'')))return `<span class="rl tip">${U2(line)}</span>`;
+  let cap='',eq=line;const ci=line.indexOf('：');if(ci>-1&&ci<line.indexOf('=')){cap=line.slice(0,ci);eq=line.slice(ci+1);}
+  const li=eq.lastIndexOf('=');const m=eq.slice(li+1).match(/^\s*([\d.]+)/);
+  if(m)eq=eq.slice(0,li+1)+' <span class="ans">'+m[1]+'</span>'+eq.slice(li+1+m[0].length);
+  return `<span class="rl">${cap?`<span class="cap">${cap}</span>`:''}${U2(eq)}</span>`;}).join('');}
+const hint=(t,a,q)=>t<0.05?a:'Q:'+q;
+function setRes(el,html,done){const ask=!done&&html.startsWith('Q:');if(ask)html=html.slice(2);el.classList.toggle('ask',ask);const m=RM[el.id];el.innerHTML=fmtRes(tidy(m?unitize(html,U[m]):html));el.classList.toggle('done',!!done);}
+const r2=n=>+n.toFixed(2);
+/* 自訂數字 */
+function custom(host,fieldsFn,apply){const mod=RM[host.id];
+  const d=document.createElement('details');d.className='cus';host.appendChild(d);
+  function build(){const f=fieldsFn(),open=d.open;
+    d.innerHTML=`<summary>用自己的數字（例如課本題目）</summary><div class="cg">${f.map(x=>x.t==='check'?`<label class="ck"><input type="checkbox" data-k="${x.k}" ${x.v?'checked':''}>${x.l}</label>`:`<label>${x.l}<input type="number" min="0" step="any" inputmode="decimal" data-k="${x.k}" value="${tidy(x.v)}"></label>`).join('')}${mod?`<label>單位<select data-k="unit"><option value="cm" ${U[mod]==='cm'?'selected':''}>cm（公分）</option><option value="m" ${U[mod]==='m'?'selected':''}>m（公尺）</option></select></label>`:''}</div><div class="btns"><button class="btn pri" type="button">套用</button></div><p class="cerr" aria-live="polite"></p>`;
+    d.open=open;
+    d.querySelector('button').addEventListener('click',()=>{const v={};let bad=false;
+      d.querySelectorAll('[data-k]').forEach(i=>{if(i.tagName==='SELECT')v[i.dataset.k]=i.value;else if(i.type==='checkbox')v[i.dataset.k]=i.checked;else{const n=parseFloat(i.value);if(!(n>0))bad=true;v[i.dataset.k]=n;}});
+      if(!bad&&mod&&v.unit)setU(mod,v.unit);const err=bad?'請每一格都填大於 0 的數字。':apply(v);d.querySelector('.cerr').textContent=err||'已套用！拖拉桿看看。';d.querySelector('.cerr').style.color=err?'var(--red)':'var(--green)';});}
+  build();return {build};
+}
+
+/* ---------- 平行四邊形 ---------- */
+const PS=[{b:8,h:4,s:3},{b:4,h:5,s:6},{b:10,h:6,s:4},{b:7,h:5,s:2},{b:3,h:4,s:6},{b:12,h:3,s:4}];let pi=0,qPara=PS[0];
+const aPara=anim($('#s-para'),([t])=>{const q=qPara,d=t>0.999;$('#svPara').innerHTML=drawPara(q,t);
+  const ob=q.s>=q.b;setRes($('#rsPara'),d?(ob?`推成長方形了！底還是 ${q.b}，高還是 ${q.h}，面積沒有變：<br>面積 = 底 × 高 = ${q.b} × ${q.h} = ${q.b*q.h}（平方公分）<br>高在外面也一樣用「底 × 高」。`:`拼成了長方形！<br>長方形的長 = 平行四邊形的底 = ${q.b}，寬 = 高 = ${q.h}<br>面積 = 底 × 高 = ${q.b} × ${q.h} = ${q.b*q.h}（平方公分）`):hint(t,ob?'很斜！<b>高在外面</b>，把它當一疊卡片推直':'拖拉桿，沿著藍色的高剪下三角形',ob?'猜猜看：推直以後，底和高有變嗎？':'猜猜看：會拼成什麼形狀？'),d);});
+const cPara=custom($('#cuPara'),()=>[{k:'b',l:'底',v:qPara.b},{k:'h',l:'高',v:qPara.h},{k:'ob',t:'check',l:'高在外面（很斜的平行四邊形）',v:qPara.s>=qPara.b}],v=>{qPara={b:v.b,h:v.h,s:r2(v.ob?v.b*1.5:v.b*.35)};aPara.reset();});
+$('#s-para .next').addEventListener('click',()=>{pi=(pi+1)%PS.length;setU('para','cm');qPara=PS[pi];cPara.build();aPara.reset();});
+
+/* ---------- 三角形 ---------- */
+const TS=[{b:8,h:5,c:3},{b:6,h:5,c:9},{b:10,h:6,c:7},{b:5,h:6,c:8},{b:6,h:7,c:2},{b:12,h:4,c:5}];let ti=0,qTri=TS[0];
+const aTri=anim($('#s-tri'),([t])=>{const q=qTri,d=t>0.999,ob=q.c>q.b;$('#svTri').innerHTML=drawTri(q,t);
+  setRes($('#rsTri'),d?`兩個一樣的三角形拼成平行四邊形：${q.b} × ${q.h} = ${q.b*q.h}<br>一個三角形是它的一半：${q.b} × ${q.h} ÷ 2 = ${q.b*q.h/2}（平方公分）${ob?'<br>高在外面也一樣：底 × 高 ÷ 2':''}`:hint(t,ob?'鈍角三角形：<b>高在外面</b>（底要延長）':'拖拉桿，讓複製的三角形繞紅點轉','猜猜看：兩個拼起來會變成什麼？'),d);});
+const cTri=custom($('#cuTri'),()=>[{k:'b',l:'底',v:qTri.b},{k:'h',l:'高',v:qTri.h},{k:'ob',t:'check',l:'高在外面（鈍角三角形）',v:qTri.c>qTri.b}],v=>{qTri={b:v.b,h:v.h,c:r2(v.ob?v.b*1.45:v.b*.35)};aTri.reset();});
+$('#s-tri .next').addEventListener('click',()=>{ti=(ti+1)%TS.length;setU('tri','cm');qTri=TS[ti];cTri.build();aTri.reset();});
+
+/* ---------- 梯形 ---------- */
+const ZS=[{a:3,B:7,h:4,o:2},{a:4,B:9,h:5,o:3},{a:2,B:6,h:6,o:1},{a:5,B:8,h:4,o:1}];let zi=0,qTrap=ZS[0];
+const aTrap=anim($('#s-trap'),([t])=>{const q=qTrap,d=t>0.999;$('#svTrap').innerHTML=drawTrap(q,t);
+  setRes($('#rsTrap'),d?`拼成平行四邊形，底 = 上底＋下底 = ${q.a}＋${q.B} = ${q.a+q.B}<br>平行四邊形：(${q.a}＋${q.B}) × ${q.h} = ${(q.a+q.B)*q.h}<br>一個梯形是一半：(${q.a}＋${q.B}) × ${q.h} ÷ 2 = ${(q.a+q.B)*q.h/2}（平方公分）`:hint(t,'拖拉桿，讓複製的梯形繞紅點轉','猜猜看：新的底是哪兩段加起來？'),d);});
+const cTrap=custom($('#cuTrap'),()=>[{k:'a',l:'上底',v:qTrap.a},{k:'B',l:'下底',v:qTrap.B},{k:'h',l:'高',v:qTrap.h}],v=>{if(v.a>=v.B)return '上底要比下底短喔（把短的那邊填在上底）。';qTrap={a:v.a,B:v.B,h:v.h,o:r2((v.B-v.a)/2)};aTrap.reset();});
+$('#s-trap .next').addEventListener('click',()=>{zi=(zi+1)%ZS.length;setU('trap','cm');qTrap=ZS[zi];cTrap.build();aTrap.reset();});
+
+/* ---------- 圓形 ---------- */
+const CS=[{r:5},{r:3},{r:10},{r:4},{r:6}];let ci=0,qCir=CS[0],cN=8;
+const aCir=anim($('#cirCard'),([t])=>{const q=qCir,d=t>0.999,A=+(q.r*q.r*3.14).toFixed(4);$('#svCir').innerHTML=drawCircle(q,t,cN);if(window.secDraw)secDraw();
+  setRes($('#rsCir'),d?`切成 ${cN} 片排起來，很像一個長方形（切越多片越像）：<br>長 ≈ 圓周長的一半 = ${q.r} × 2 × 3.14 ÷ 2 = ${+(q.r*3.14).toFixed(2)}<br>寬 ≈ 半徑 = ${q.r}<br>圓面積 = 半徑 × 半徑 × 3.14 = ${q.r} × ${q.r} × 3.14 = ${A}（平方公分）`:hint(t,cN<=4?'只切 4 片，排排看像不像長方形？':`切成 ${cN} 片，拖拉桿排排看`,'猜猜看：排好像什麼形狀？長和寬是多少？'),d);});
+$('#cirN').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;cN=+b.dataset.n;document.querySelectorAll('#cirN [data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));aCir.up();});
+const cCir=custom($('#cuCir'),()=>[{k:'r',l:'半徑',v:qCir.r}],v=>{qCir={r:v.r};aCir.reset();});
+$('#cirCard .next').addEventListener('click',()=>{ci=(ci+1)%CS.length;qCir=CS[ci];setU('cir','cm');cCir.build();aCir.reset();});
+
+/* ---------- 圓周長 ---------- */
+const RS=[3,5,2,4,6];let rsi=0;
+const aRoll=anim($('#rollCard'),([t1,t2])=>{const r=RS[rsi],d=2*r,C=+(d*3.14).toFixed(2),done=t2>0.999;$('#svRoll').innerHTML=drawRoll(r,t1,t2);
+  setRes($('#rsRoll'),done?`圓周長大約是直徑的 3.14 倍，這個倍數叫做<b>圓周率</b><br>圓周長：直徑 × 3.14 = ${d} × 3.14 = ${C}（公分）<br>也可以寫成：半徑 × 2 × 3.14 = ${r} × 2 × 3.14 = ${C}（公分）`:t1>0.999?hint(t2,'紅線就是圓周長。再拖 ②，用直徑去量','猜猜看：紅線有幾個直徑那麼長？'):hint(t1,`直徑 ${d} 公分的圓，拖 ① 讓它滾一圈`,'猜猜看：滾一圈的長度，比直徑長多少？'),done);});
+$('#rollCard .next').addEventListener('click',()=>{rsi=(rsi+1)%RS.length;aRoll.reset();});
+
+/* ---------- 扇形 ---------- */
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function secDraw(){const r=qCir.r,d=+$('#secA').value,v=r*r*3.14*d/360,rv=Math.round(v*100)/100,ex=Math.abs(rv-v)<1e-9,g=gcd(d,360);
+  $('#svSec').innerHTML=drawSector(r,d);document.querySelectorAll('#secPre [data-d]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===d));
+  setRes($('#rsSec'),d===0?'拖拉桿，把圓心角張開':`圓心角 ${d}° 是一整圈 360° 的 ${d===360?'全部':(d/g)+'/'+(360/g)}<br>圓面積：${r} × ${r} × 3.14 = ${+(r*r*3.14).toFixed(2)}<br>扇形面積：${r} × ${r} × 3.14 × ${d} ÷ 360 = ${ex?rv:'約 '+rv}（平方公分）<br>弧長：${2*r} × 3.14 × ${d} ÷ 360 = ${(()=>{const a=2*r*3.14*d/360,ra=Math.round(a*100)/100;return Math.abs(ra-a)<1e-9?ra:'約 '+ra;})()}（公分）`,d>0);}
+$('#secPre').innerHTML=[30,45,60,90,120,180,270,360].map(d=>`<button class="btn seg" type="button" data-d="${d}" aria-pressed="false">${d}°</button>`).join('');
+$('#secPre').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;$('#secA').value=b.dataset.d;secDraw();});
+$('#secA').addEventListener('input',secDraw);secDraw();
+
+/* ---------- 道路 ---------- */
+const RQ={trap:{B:35,a:25,h:30,o:4,r:10,x0:10,sh:6},para:{B:30,h:16,s:8,r:5,x0:12},cross:{W:20,H:12,r:2,vx:8,hy:5},two:{W:24,H:14,r:2,x1:6,x2:15}};
+const RD={trap:drawRoad,para:drawRoadPara,cross:drawCross,two:drawTwo};let rMode='trap';
+function roadText(m,q,t1,t2){
+  if(t2>0.999){
+    if(m==='trap'){const A=(q.a+q.B)*q.h/2,Rd=q.r*q.h;return `梯形面積：(${q.a}＋${q.B}) × ${q.h} ÷ 2 = ${A}<br>道路面積：${q.r} × ${q.h} = ${Rd}<br>種花面積：${A} − ${Rd} = ${A-Rd}（平方公尺）<br>拼合後小梯形：(${q.a-q.r}＋${q.B-q.r}) × ${q.h} ÷ 2 = ${A-Rd} ✓`;}
+    if(m==='para'){const A=q.B*q.h,Rd=q.r*q.h;return `平行四邊形面積：${q.B} × ${q.h} = ${A}<br>道路面積：${q.r} × ${q.h} = ${Rd}<br>種花面積：${A} − ${Rd} = ${A-Rd}（平方公尺）<br>拼合後小平行四邊形：(${q.B}−${q.r}) × ${q.h} = ${A-Rd} ✓`;}
+    if(m==='two'){const L=q.W-2*q.r,ans=L*q.H;return `兩條路移走後拼成長方形：長 = ${q.W} − ${q.r} × 2 = ${L}<br>種花面積：${L} × ${q.H} = ${ans}（平方公尺）<br>驗算：${q.W}×${q.H} − ${q.r}×${q.H}×2 = ${q.W*q.H} − ${2*q.r*q.H} = ${ans} ✓<br>兩條路沒有交叉，所以直接扣兩次就好。`;}
+    const ans=(q.W-q.r)*(q.H-q.r);return `拼成小長方形：(${q.W}−${q.r}) × (${q.H}−${q.r}) = ${q.W-q.r} × ${q.H-q.r} = ${ans}（平方公尺）<br>驗算：${q.W}×${q.H} − (${q.W}×${q.r} ＋ ${q.H}×${q.r} − ${q.r}×${q.r}) = ${q.W*q.H} − ${q.W*q.r+q.H*q.r-q.r*q.r} = ${ans} ✓<br>注意：中間交叉的深灰小正方形被扣了兩次，要加回一次！`;}
+  if(t1>0.999)return hint(t2,'再拖 ②，把剩下的靠攏',m==='cross'?'猜猜看：交叉的小正方形要扣幾次？':m==='two'?`猜猜看：長要減掉幾個 ${q.r}？`:'猜猜看：拼起來是什麼形狀？');
+  return hint(t1,{trap:`道路寬 ${q.r} m，先拖 ① 移走道路`,para:`斜路寬 ${q.r} m，先拖 ① 移走道路`,two:`兩條路各寬 ${q.r} m，先拖 ① 移走`,cross:`十字路寬 ${q.r} m，先拖 ① 移走`}[m],'猜猜看：拿掉道路後，哪些長度變短了？');
+}
+const aRoad=anim($('#s-road'),([t1,t2])=>{const q=RQ[rMode];$('#svRoad').innerHTML=RD[rMode](q,t1,t2);setRes($('#rsRoad'),roadText(rMode,q,t1,t2),t2>0.999);});
+const RF={
+  trap:[['a','上底'],['B','下底'],['h','高'],['r','路寬']],para:[['B','底'],['h','高'],['r','路寬']],
+  cross:[['W','長'],['H','寬'],['r','路寬']],two:[['W','長'],['H','寬'],['r','每條路寬']]};
+const cRoad=custom($('#cuRoad'),()=>RF[rMode].map(([k,l])=>({k,l,v:RQ[rMode][k]})),v=>{
+  if(rMode==='trap'){if(v.a>=v.B)return '上底要比下底短喔。';if(v.r>=v.a)return '路寬要比上底短喔。';
+    const o=(v.B-v.a)/2,xt=o+(v.a-v.r)*.45,x0=Math.max(v.B*.08,xt-v.B*.12);RQ.trap={a:v.a,B:v.B,h:v.h,r:v.r,o:r2(o),x0:r2(x0),sh:r2(xt-x0)};}
+  if(rMode==='para'){if(v.r>=v.B)return '路寬要比底短喔。';RQ.para={B:v.B,h:v.h,r:v.r,s:r2(v.B*.25),x0:r2((v.B-v.r)*.45)};}
+  if(rMode==='cross'){if(v.r>=v.W||v.r>=v.H)return '路寬要比長、寬都短喔。';RQ.cross={W:v.W,H:v.H,r:v.r,vx:r2((v.W-v.r)*.45),hy:r2((v.H-v.r)*.45)};}
+  if(rMode==='two'){if(2*v.r>=v.W)return '兩條路加起來要比長短喔。';const x1=(v.W-2*v.r)*.3;RQ.two={W:v.W,H:v.H,r:v.r,x1:r2(x1),x2:r2(x1+v.r+(v.W-2*v.r)*.4)};}
+  aRoad.reset();});
+$('#roadSel').addEventListener('change',e=>{rMode=e.target.value;$('#cur-road').textContent=CUR[{trap:5,para:5,cross:4,two:4}[rMode]];cRoad.build();aRoad.reset();});
+
+/* ---------- 複合 ---------- */
+const CQ={};Object.keys(SH).forEach(k=>CQ[k]={...SH[k].def});let cMode='split',cShape='L';
+const ML={split:'分割法（相加）',fill:'補全法（相減）'},SL={split:'① 切開',fill:'① 補成大長方形'};
+const SG=[['切開或補全',['L','T','U','frame','house','stair','plus','arrow']],['三角形和梯形',['trapSplit','cutTri','shade']],['重疊、平移、方格紙',['overlap','shift','grid']]];
+$('#shapeSel').innerHTML=SG.map(([n,ks])=>`<optgroup label="${n}">${ks.map(k=>`<option value="${k}">${SH[k].name}</option>`).join('')}</optgroup>`).join('');
+function drawMethods(){$('#cur-comp').textContent=CUR[SH[cShape].g];const S=SH[cShape],ms=S.ml?Object.keys(S.ml):['split','fill'];if(!ms.includes(cMode))cMode=ms[0];
+  $('#methodBtns').innerHTML=ms.map(m=>`<button class="btn seg" data-m="${m}" aria-pressed="${m===cMode}">${(S.ml&&S.ml[m])||ML[m]}</button>`).join('');
+  $('#cmLab').textContent=(S.sl&&S.sl[cMode])||SL[cMode];}
+drawMethods();
+const aComp=anim($('#s-comp'),([t])=>{const S=SH[cShape],q=CQ[cShape],d=t>0.999,b=S.build(q,cMode,t);$('#svComp').innerHTML=drawComp(S,q,cMode,t);setRes($('#rsComp'),d?b.res:hint(t,b.lead,cMode==='fill'?'猜猜看：大長方形要減掉什麼？':'猜猜看：算式會是什麼？'),d);});
+const cComp=custom($('#cuComp'),()=>SH[cShape].fields.map(([k,l])=>({k,l,v:CQ[cShape][k]})),v=>{const e=SH[cShape].check(v);if(e)return e;CQ[cShape]=v;aComp.reset();});
+$('#shapeSel').addEventListener('change',e=>{cShape=e.target.value;drawMethods();cComp.build();aComp.reset();});
+$('#methodBtns').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;cMode=b.dataset.m;drawMethods();aComp.reset();});
+
+/* ---------- 練習 ---------- */
+const split2=(f)=>t=>f(Math.min(1,t*2),Math.max(0,t*2-1));
+const GEN={
+  para(){const ob=Math.random()<.3;let s,h,b;if(ob){[s,h]=pick([[6,8],[8,6]]);b=R(3,s-1);}else{[s,h]=pick([[3,4],[4,3],[6,8],[8,6]]);b=R(s+2,s+8);}const q={b,h,s};return {txt:`平行四邊形的面積是多少？（單位：cm，灰色數字是斜邊）`,u:'平方公分',ans:b*h,draw:t=>drawPara(q,t),hint:'平行四邊形 = 底 × 高。斜斜的邊不是高喔！',sol:`${b} × ${h} = ${b*h}`};},
+  tri(){let b,h;do{b=R(5,14);h=R(4,10);}while(b*h%2);const ob=Math.random()<.4,q={b,h,c:ob?R(b+2,b+5):R(1,b-1)};return {txt:'三角形的面積是多少？（單位：cm）',u:'平方公分',ans:b*h/2,draw:t=>drawTri(q,t),hint:ob?'高在外面也是高！三角形 = 底 × 高 ÷ 2':'三角形 = 底 × 高 ÷ 2，別忘了 ÷ 2！',sol:`${b} × ${h} ÷ 2 = ${b*h/2}`};},
+  trap(){let a,B,h;do{a=R(2,8);B=R(a+2,a+8);h=R(3,10);}while((a+B)*h%2);const q={a,B,h,o:R(1,B-a-1)};return {txt:'梯形的面積是多少？（單位：cm）',u:'平方公分',ans:(a+B)*h/2,draw:t=>drawTrap(q,t),hint:'梯形 = (上底＋下底) × 高 ÷ 2',sol:`(${a}＋${B}) × ${h} ÷ 2 = ${(a+B)*h/2}`};},
+  cir(){const useD=Math.random()<.4,r=R(1,10),q={r},ans=Math.round(r*r*314)/100;return {txt:useD?`圓的直徑是 ${2*r} cm，面積是多少平方公分？（圓周率用 3.14）`:`圓的半徑是 ${r} cm，面積是多少平方公分？（圓周率用 3.14）`,u:'平方公分',ans,draw:t=>drawCircle(q,t,16,{d:useD}),hint:useD?'圓面積 = 半徑 × 半徑 × 3.14。題目給的是直徑，要先 ÷ 2 變成半徑！':'圓面積 = 半徑 × 半徑 × 3.14',sol:`${r} × ${r} × 3.14 = ${ans}`};},
+  road(){const B=pick([30,35,40]),h=pick([20,30,40]),r=pick([4,5,6,8]),a=B-10,q={B,a,h,o:5,r,x0:Math.round(B*.3),sh:5},ans=(a+B-2*r)*h/2;return {txt:`梯形土地中間有一條寬 ${r} m 的道路，其餘種花。種花的面積是多少？（單位：m）`,u:'平方公尺',ans,draw:split2((x,y)=>drawRoad(q,x,y)),hint:'把道路移走後，上底、下底都各少了道路的寬，高不變。',sol:`(${a-r}＋${B-r}) × ${h} ÷ 2 = ${ans}`};},
+  roadP(){const B=pick([24,30,36]),h=pick([10,12,15,16]),r=pick([3,4,5,6]),q={B,h,r,s:Math.round(B*.25),x0:Math.round((B-r)*.45)},ans=(B-r)*h;return {txt:`平行四邊形土地中間有一條寬 ${r} m 的斜路，其餘種花。種花的面積是多少？（單位：m）`,u:'平方公尺',ans,draw:split2((x,y)=>drawRoadPara(q,x,y)),hint:'把路移走、拼起來，還是平行四邊形：底少了路寬，高不變。',sol:`(${B}−${r}) × ${h} = ${ans}`};},
+  cross(){const W=pick([20,24,30]),H=pick([12,15,16,18]),r=pick([1,2,3]),q={W,H,r,vx:Math.round(W*.4),hy:Math.round(H*.4)},ans=(W-r)*(H-r);return {txt:`長方形土地有兩條寬 ${r} m 的十字路，其餘種花。種花的面積是多少？（單位：m）`,u:'平方公尺',ans,draw:split2((x,y)=>drawCross(q,x,y)),hint:'把路移走，剩下的拼成長方形：長、寬都各少道路的寬。',sol:`(${W}−${r}) × (${H}−${r}) = ${ans}`};},
+  two(){const W=pick([24,30,36]),H=pick([10,12,15]),r=pick([1,2,3]),q={W,H,r,x1:Math.round(W*.25),x2:Math.round(W*.6)},ans=(W-2*r)*H;return {txt:`長方形土地有兩條平行、各寬 ${r} m 的道路，其餘種花。種花的面積是多少？（單位：m）`,u:'平方公尺',ans,draw:split2((x,y)=>drawTwo(q,x,y)),hint:'兩條路都移走，長要減掉兩個路寬，寬不變。',sol:`(${W}−${r}×2) × ${H} = ${ans}`};},
+  circum(){const d=R(2,20),C=Math.round(d*314)/100,rev=Math.random()<.3,useR=!rev&&d%2===0&&Math.random()<.5;if(rev)return {txt:`圓周長是 ${C} cm，這個圓的直徑是多少公分？（圓周率用 3.14）`,u:'公分',ans:d,draw:t=>drawRoll(d/2,t,0,'none'),hint:'直徑 = 圓周長 ÷ 3.14',sol:`${C} ÷ 3.14 = ${d}`};return {txt:useR?`圓的半徑是 ${d/2} cm，圓周長是多少公分？（圓周率用 3.14）`:`圓的直徑是 ${d} cm，圓周長是多少公分？（圓周率用 3.14）`,u:'公分',ans:C,draw:t=>drawRoll(d/2,t,0,useR?'r':'d'),hint:useR?'圓周長 = 半徑 × 2 × 3.14，別忘了 × 2！':'圓周長 = 直徑 × 3.14',sol:useR?`${d/2} × 2 × 3.14 = ${C}`:`${d} × 3.14 = ${C}`};},
+  sector(){let r,d,v;do{r=R(2,10);d=pick([30,45,60,90,120,180,270]);v=r*r*3.14*d/360;}while(Math.abs(Math.round(v*100)/100-v)>1e-9);const ans=Math.round(v*100)/100;return {txt:`半徑 ${r} cm、圓心角 ${d}° 的扇形，面積是多少平方公分？（圓周率用 3.14）`,u:'平方公分',ans,draw:t=>drawSector(r,d),hint:'扇形面積 = 半徑 × 半徑 × 3.14 × 圓心角 ÷ 360',sol:`${r} × ${r} × 3.14 × ${d} ÷ 360 = ${ans}`};},
+  L4(){return GEN.L(4);},
+  L5(){return GEN.L(5);},
+  L(g){const S=SH[pick(Object.keys(SH).filter(k=>!g||SH[k].g===g))],q=S.rand(),m=S.qm||'fill',ans=S.area(q);return {txt:S.qtxt||`這個${S.name}的面積是多少？（單位：cm）`,u:'平方公分',ans,draw:t=>drawComp(S,q,m,t),hint:S.hint,sol:S.build(q,m,1).f};}
+};
+const POOL={all:['para','tri','trap','circum','cir','sector','road','roadP','cross','two','L'],4:['cross','two','L4'],5:['para','tri','trap','road','roadP','L5'],6:['circum','cir','sector']};
+let cur,tries=0,right=0,total=0,counted=false;
+const showScore=()=>{$('#score').textContent=`答對 ${right}／${total} 題`;try{localStorage.setItem('area-quiz',JSON.stringify({right,total}));}catch(e){}};
+try{const sv=JSON.parse(localStorage.getItem('area-quiz')||'null');if(sv&&sv.total>=0){right=+sv.right||0;total=+sv.total||0;$('#score').textContent=`答對 ${right}／${total} 題`;}}catch(e){}
+$('#qZero').addEventListener('click',()=>{right=0;total=0;showScore();});
+const qLock=on=>{$('#qz1').disabled=on;$('#s-quiz .play').disabled=on;$('#s-quiz .reset').disabled=on;};
+const aQuiz=anim($('#s-quiz'),([t])=>{if(!cur)return;$('#svQuiz').innerHTML=cur.draw(t);setRes($('#rsQuiz'),t>0.999?`解法：${cur.sol}（${cur.u}）`:($('#qz1').disabled?'🔒 先作答一次，才能看解法喔！':'卡住了嗎？拖「看解法」拉桿，看圖形怎麼變。'),t>0.999);});
+function newQ(){const ty=$('#qType').value;cur=GEN[ty==='any'?pick(POOL[$('#qGrade').value]):ty]();tries=0;counted=false;qLock(true);
+  $('#qText').textContent=cur.txt;$('#qUnit').textContent=cur.u;$('#qIn').value='';$('#qFb').textContent='';$('#qFb').className='fb';aQuiz.reset();}
+$('#qForm').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('#qIn').value);const fb=$('#qFb');
+  if(isNaN(v)){fb.textContent='先輸入一個數字喔！';fb.className='fb no';return;}
+  if(!counted){total++;}
+  if(Math.abs(v-cur.ans)<1e-9){if(!counted)right++;counted=true;fb.textContent=`答對了！${cur.sol}（${cur.u}）`;fb.className='fb ok';}
+  else{tries++;counted=true;fb.textContent=tries>=2?`再想想～提示：${cur.hint}　也可以拖下面的拉桿看解法。`:`還不對喔。提示：${cur.hint}`;fb.className='fb no';}
+  if($('#qz1').disabled){qLock(false);aQuiz.up();}
+  showScore();});
+$('#qNext').addEventListener('click',newQ);$('#qType').addEventListener('change',newQ);$('#qGrade').addEventListener('change',()=>{$('#qType').value='any';newQ();});
+
+/* ---------- 分組比賽 ---------- */
+const TC=['#E4572E','#2E86AB','#D9A21B','#3BA35B','#7B4FBF','#D94F8A'];
+const STAGESG={4:[['第1關','長方形複合圖形',['L4']],['第2關','十字路、平行道路',['cross','two']],['第3關','綜合挑戰',['L4','cross','two']]],
+ 5:[['第1關','平行四邊形、三角形',['para','tri']],['第2關','梯形、複合圖形',['trap','L5']],['第3關','道路問題',['road','roadP','cross','two']]],
+ 6:[['第1關','圓周長',['circum']],['第2關','圓面積',['cir']],['第3關','扇形與綜合',['sector','circum','cir','trap','road','L']]]};
+const STG=()=>STAGESG[(G&&G.g)||5];
+const GS={n:4,q:9,time:0,mode:'turn',names:[],g:5};let G=null,gq=null,gTimer=null,gLeft=0;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function segBtns(el,opts,val,key){el.innerHTML=opts.map(([v,l])=>`<button class="btn seg" type="button" data-v="${v}" aria-pressed="${v===val}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;GS[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;gSetupRender();};}
+function gSetupRender(){
+  segBtns($('#gGradeN'),[[4,'四年級'],[5,'五年級'],[6,'六年級']],GS.g,'g');
+  segBtns($('#gTeamsN'),[[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']],GS.n,'n');
+  segBtns($('#gQN'),[[6,'6'],[9,'9'],[12,'12'],[15,'15']],GS.q,'q');
+  segBtns($('#gTimeN'),[[0,'不計時'],[30,'30 秒'],[60,'60 秒']],GS.time,'time');
+  segBtns($('#gModeN'),[['turn','輪流'],['buzz','搶答']],GS.mode,'mode');
+  document.querySelectorAll('#gNames input').forEach((x,i)=>{GS.names[i]=x.value;});
+  $('#gNames').innerHTML=Array.from({length:GS.n},(_,i)=>`<label style="--tc:${TC[i]}"><i></i><input maxlength="10" value="${esc(GS.names[i]||`第${i+1}組`)}" aria-label="第${i+1}組隊名"></label>`).join('');
+  $('#gModeNote').textContent=GS.mode==='turn'?'輪流：每組輪流答題，答對 +10 分；答錯時其他組可以搶答，搶到 +5 分。':'搶答：每題全班一起搶，老師按下先答對的那一組，+10 分。';
+}
+const gSave=()=>{try{localStorage.setItem('area-game',JSON.stringify(G));}catch(e){}};
+function gShow(w){['gSetup','gPlay','gEnd'].forEach(id=>{$('#'+id).hidden=id!==w;});}
+function gStart(){document.querySelectorAll('#gNames input').forEach((x,i)=>{GS.names[i]=x.value.trim()||`第${i+1}組`;});
+  G={teams:GS.names.slice(0,GS.n).map(n=>({name:n,score:0})),Q:GS.q,time:GS.time,mode:GS.mode,g:GS.g,i:0,turn:0,phase:'ask'};gShow('gPlay');gNewQ();}
+const stageOf=i=>Math.min(2,Math.floor(i*3/G.Q));
+function gNewQ(){const st=STG()[stageOf(G.i)];gq=GEN[pick(st[2])]();G.phase='ask';
+  $('#gQ').textContent=`第 ${G.i+1} 題：${gq.txt}`;$('#gAns').hidden=true;gShown=false;aGame.reset();
+  gRender();gTimerStart();gSave();}
+function gTimerStart(){clearInterval(gTimer);const el=$('#gTime');if(!G.time){el.textContent='';return;}gLeft=G.time;
+  const tick=()=>{el.textContent=gLeft>0?gLeft:'時間到';el.classList.toggle('warn',gLeft<=5);if(gLeft<=0)clearInterval(gTimer);gLeft--;};tick();gTimer=setInterval(tick,1000);}
+function gRender(){
+  const T=G.teams.length,target=10*Math.ceil(G.Q/T),cs=stageOf(G.i);
+  $('#gMap').innerHTML=STG().map((s,k)=>{const a=Math.ceil(k*G.Q/3),b=Math.ceil((k+1)*G.Q/3);const dots=Array.from({length:b-a},(_,j)=>`<i class="${a+j<G.i||(a+j===G.i&&G.phase==='done')?'d':''}"></i>`).join('');
+    return `${k?'<span class="sep"></span>':''}<span class="lv ${k===cs?'on':k<cs?'ok':''}" title="${s[1]}">${s[0]} <span class="dots">${dots}</span></span>`;}).join('');
+  $('#gScore').innerHTML=G.teams.map((t,k)=>{const pc=Math.min(100,t.score/target*100);return `<div class="trow ${G.mode==='turn'&&k===G.turn?'cur':''}" style="--tc:${TC[k]}"><span class="tname">${esc(t.name)}</span><div class="tbar"><i style="width:${pc}%"></i><b style="left:${pc}%"></b><span class="flag"></span></div><span class="tscore">${t.score}</span></div>`;}).join('');
+  const tm=G.teams[G.turn];
+  $('#gTurn').innerHTML=G.mode==='turn'?`輪到 <span style="--tc:${TC[G.turn]}">${esc(tm.name)}</span>`:'全班搶答！';
+  const tb=(k,p)=>`<button class="btn tb" type="button" style="--tc:${TC[k]}" data-aw="${k}" data-p="${p}"><i></i>${esc(G.teams[k].name)} +${p}</button>`;
+  let h='';
+  if(G.phase==='ask'&&G.mode==='turn')h=`<button class="btn ok" type="button" data-aw="${G.turn}" data-p="10">✓ 答對 +10</button><button class="btn no" type="button" data-wrong="1">✗ 答錯</button><button class="btn" type="button" data-show="1">顯示答案</button>`;
+  else if(G.phase==='ask')h=`<span class="lab">哪一組先答對？</span>${G.teams.map((_,k)=>tb(k,10)).join('')}<button class="btn" type="button" data-none="1">都沒有人答對</button><button class="btn" type="button" data-show="1">顯示答案</button>`;
+  else if(G.phase==='steal')h=`<span class="lab">開放搶答！哪一組答對？</span>${G.teams.map((_,k)=>k===G.turn?'':tb(k,5)).join('')}<button class="btn" type="button" data-none="1">都沒有</button><button class="btn" type="button" data-show="1">顯示答案</button>`;
+  else h=`<button class="btn pri" type="button" data-next="1">${G.i+1>=G.Q?'看比賽結果':'下一題 →'}</button>`;
+  $('#gAct').innerHTML=h;
+}
+function gReveal(){gShown=true;$('#gAns').hidden=false;$('#gAns').textContent=`答案：${gq.ans} ${gq.u}`;aGame.up();}
+function gDone(){G.phase='done';clearInterval(gTimer);gReveal();gRender();gSave();}
+$('#gAct').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.aw!=null){G.teams[+b.dataset.aw].score+=+b.dataset.p;gDone();}
+  else if(b.dataset.wrong){G.phase='steal';gRender();gSave();}
+  else if(b.dataset.none){gDone();}
+  else if(b.dataset.show){gReveal();}
+  else if(b.dataset.next){G.i++;if(G.i>=G.Q)gEnd();else{G.turn=(G.turn+1)%G.teams.length;gNewQ();}}});
+function gEnd(){clearInterval(gTimer);G.done=true;gSave();gShow('gEnd');
+  const order=G.teams.map((t,k)=>({...t,k})).sort((a,b)=>b.score-a.score);let rank=0,prev=null;order.forEach((t,j)=>{if(t.score!==prev)rank=j+1;t.rank=rank;prev=t.score;});
+  const top=order.slice(0,3),pos=[1,0,2].filter(x=>x<top.length),hgt={1:150,2:110,3:80};
+  $('#gPodium').innerHTML=pos.map(x=>{const t=top[x];return `<div class="pcol" style="--tc:${TC[t.k]}"><span class="nm">${esc(t.name)}</span><span class="sc">${t.score} 分</span><div class="blk" style="height:${hgt[t.rank]||70}px">${t.rank}</div></div>`;}).join('');
+  $('#gRanks').innerHTML=order.map(t=>`<li>第 ${t.rank} 名：${esc(t.name)}（${t.score} 分）</li>`).join('');}
+let gShown=false;
+const aGame=anim($('#gSol'),([t])=>{if(!gq)return;$('#svGame').innerHTML=gq.draw(t);setRes($('#rsGame'),gShown&&t>0.999?`解法：${gq.sol}（${gq.u}）`:gShown?'拖拉桿看解法':t>0.999?'Q:拼好了！各組算算看，面積是多少？':'拖拉桿，讓圖形動起來',gShown&&t>0.999);});
+$('#gStart').addEventListener('click',gStart);
+$('#gAgain').addEventListener('click',()=>{G={...G,teams:G.teams.map(t=>({name:t.name,score:0})),i:0,turn:0,done:false};gShow('gPlay');gNewQ();});
+$('#gNew').addEventListener('click',()=>{G=null;try{localStorage.removeItem('area-game');}catch(e){}$('#gResume').hidden=true;gShow('gSetup');gSetupRender();});
+$('#gResume').addEventListener('click',()=>{gShow('gPlay');gNewQ();});
+let quitArm=0;$('#gQuit').addEventListener('click',()=>{const b=$('#gQuit');if(Date.now()-quitArm<3000){gEnd();b.textContent='結束比賽';return;}quitArm=Date.now();b.textContent='再按一次確定結束';setTimeout(()=>{b.textContent='結束比賽';},3000);});
+try{const sv=JSON.parse(localStorage.getItem('area-game')||'null');if(sv&&!sv.done&&sv.teams&&sv.i<sv.Q){G=sv;GS.n=sv.teams.length;GS.q=sv.Q;GS.time=sv.time;GS.mode=sv.mode;GS.g=sv.g||5;GS.names=sv.teams.map(t=>t.name);$('#gResume').hidden=false;$('#gResume').textContent=`繼續上次的比賽（第 ${sv.i+1}/${sv.Q} 題）`;}}catch(e){}
+gSetupRender();
+
+/* ---------- 觀念縮圖 ---------- */
+{const TH=[drawPara({b:8,h:4,s:3},1),drawTri({b:8,h:5,c:3},1),drawTrap({a:3,B:7,h:4,o:2},1),drawCircle({r:5},1,16),drawRoad({B:35,a:25,h:30,o:4,r:10,x0:10,sh:6},1,1),drawComp(SH.L,SH.L.def,'fill',1),drawCross({W:20,H:12,r:2,vx:8,hy:5},0,0),drawTwo({W:24,H:14,r:2,x1:6,x2:15},1,1)];
+ document.querySelectorAll('.idea .thumb').forEach((el,i)=>{el.innerHTML=`<svg viewBox="0 0 420 280" aria-hidden="true">${TH[i]||''}</svg>`;});}
+
+/* ---------- 想一想圖解 ---------- */
+const FIGS={
+  para:[[drawPara({b:8,h:4,s:3},0),'灰色的 5 是斜邊，藍色虛線的 4 才是高'],[drawPara({b:8,h:4,s:3},1),'拼成長方形後，寬是 4（高），不是 5']],
+  tri:[[drawTri({b:8,h:5,c:3},1),'兩個一樣的三角形 = 一個平行四邊形，所以三角形要 ÷ 2']],
+  trap:[[drawTrap({a:3,B:7,h:4,o:2},1),'下面這排：7（原來的下底）＋ 3（轉過來的上底）= 10']],
+  roll:[[drawRoll(2,1,1),'小圓：直徑 4，圓周長約 12.56'],[drawRoll(5,1,1),'大圓：直徑 10，圓周長約 31.4，一樣是 3 個多一點']],
+  cir1:[[drawCircle({r:5},1,16),'上面一排弧、下面一排弧，各是圓周的一半；寬是半徑']],
+  cir2:[[drawCircle({r:5},1,4),'4 片：上下凹凸不平'],[drawCircle({r:5},1,64),'64 片：幾乎就是長方形']],
+  road:[[drawRoad({B:35,a:25,h:30,o:4,r:10,x0:10,sh:6},0,0),'不管在哪個高度，道路橫著量都是 10'],[drawRoad({B:35,a:25,h:30,o:4,r:10,x0:10,sh:6},1,1),'拿掉道路：上底 25→15，下底 35→25，高不變']],
+  comp:[[drawComp(SH.L,SH.L.def,'split',1),'分割法：6×8 ＋ 4×5 = 68'],[drawComp(SH.L,SH.L.def,'fill',1),'補全法：10×8 − 4×3 = 68']]
+};
+document.querySelectorAll('[data-fig]').forEach(el=>{el.innerHTML=FIGS[el.dataset.fig].map(([g,c])=>`<figure class="mf"><svg viewBox="0 0 420 280" role="img" aria-label="${c}">${g}</svg><figcaption>${c}</figcaption></figure>`).join('');});
+
+try{localStorage.removeItem('area-theme');}catch(e){}
+/* ---------- 字的大小 ---------- */
+function setFs(v){v=Math.max(85,Math.min(140,+v||100));const z=v/100;['main','.tabs','.top h1','.top p'].forEach(q=>{const el=document.querySelector(q);if(el)el.style.zoom=z;});
+  $('#fsR').value=v;try{localStorage.setItem('area-fs2',v);}catch(e){}}
+$('#fsR').addEventListener('input',e=>setFs(e.target.value));
+try{setFs(localStorage.getItem('area-fs2')||100);}catch(e){setFs(100);}
+
+/* ---------- 字體 ---------- */
+const FONTS={wenkai:['"LXGW WenKai TC"','LXGW+WenKai+TC:wght@400;700'],huninn:['"Huninn"','Huninn'],iansui:['"Iansui"','Iansui'],round:['"Chiron GoRound TC"','Chiron+GoRound+TC:wght@400;700'],noto:['"Noto Sans TC"','Noto+Sans+TC:wght@400;700']};
+const loadedF={wenkai:true};
+function setFont(k){if(!FONTS[k])k='wenkai';const [f,q]=FONTS[k];
+  if(!loadedF[k]){const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${q}&display=swap`;document.head.appendChild(l);loadedF[k]=true;}
+  document.documentElement.style.setProperty('--font',`${f}, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif`);
+  $('#fontSel').value=k;try{localStorage.setItem('area-font',k);}catch(e){}}
+$('#fontSel').addEventListener('change',e=>setFont(e.target.value));
+try{setFont(localStorage.getItem('area-font')||'wenkai');}catch(e){setFont('wenkai');}
+
+/* ---------- 投影模式 ---------- */
+$('#projBtn').addEventListener('click',()=>{const on=!document.body.classList.contains('proj');document.body.classList.toggle('proj',on);
+  $('#projBtn').setAttribute('aria-pressed',on);$('#projBtn').textContent=on?'結束投影':'投影模式';
+  try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){}});
+
+/* ---------- tabs ---------- */
+const ids=['idea','para','tri','trap','cir','road','comp','quiz','game'];
+function show(id){if(!ids.includes(id))id='idea';document.body.classList.toggle('compact',id!=='idea');ids.forEach(x=>$('#s-'+x).classList.toggle('on',x===id));const tb=document.querySelector('.tabs').offsetTop;if(window.scrollY>tb)window.scrollTo(0,tb);
+  document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.t===id;b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'});});}
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.t;}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.go;}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+[aPara,aTri,aTrap,aRoad,aComp].forEach(a=>a.up());newQ();show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

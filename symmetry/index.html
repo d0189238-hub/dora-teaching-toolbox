@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>線對稱與展開圖</title>
+<meta name="claude:search" content="國小數學互動教學網頁「線對稱與展開圖」。學生點一下就能把圖形沿對稱軸對摺、拖一條線找對稱軸、在方格紙上補畫另一半並比較對稱點、對稱邊、對稱角，並看正方體與長方體展開圖一面一面摺起來或攤開、找出平行與垂直的面，最後分組闖關計分，並附 108 課綱對照。日系溫暖教室風格、低飽和配色，適合投影與平板操作。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫和、像老師在黑板前帶著全班一起動手做
+   IDEA: 教室裡的摺紙課——色紙、方格紙、黑板與粉筆
+   PICTURE: 每個分頁的操作舞台（對摺的圖形、方格紙、會摺起來的盒子）就是主角
+   COLOUR/TYPE: 米色紙張底、鼠尾草綠黑板、柔和蜜桃／霧藍／芥末；Huninn 標題 + Noto Sans TC 內文
+   LAYOUT: 黑板標題列 → 分頁籤 → 舞台＋側欄控制；窄螢幕上下堆疊 */
+:root{--fs:17px;--bg:#f4efe4;--card:#fffaf2;--ink:#3a3530;--soft:#73695e;--line:#e2d7c4;--board:#55705f;--chalk:#f7f3ea;--paper:#fffdf8;--grid:#e6dccb;--peach:#e2a283;--sky:#8eaac3;--sage:#8fae93;--mus:#d6b45e;--rose:#cf9696;--ok:#4f8a5a;--bad:#bb6452;--okbg:#e4efe2;--badbg:#f6e3dc;--shadow:0 2px 0 rgba(90,70,40,.07),0 10px 28px rgba(90,70,40,.08)}
+html.dk{--bg:#1f2326;--card:#2a2f33;--ink:#ece5d8;--soft:#b0a797;--line:#3e454b;--board:#34473c;--chalk:#eee9de;--paper:#30363b;--grid:#434b52;--ok:#8cc495;--bad:#e8957f;--okbg:#2f4032;--badbg:#4a3530;--shadow:0 2px 0 rgba(0,0,0,.2),0 10px 28px rgba(0,0,0,.28)}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs);scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;transition:background .3s,color .3s}
+h1,h2,h3,.hn{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.2;margin:0}
+button{font:inherit;color:inherit}
+.btn{min-height:48px;padding:.45rem 1rem;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-family:Huninn,"Noto Sans TC",sans-serif;font-size:1rem;touch-action:manipulation;transition:transform .12s,background .2s,border-color .2s}
+.btn:hover{border-color:var(--soft)}.btn:active{transform:translateY(1px) scale(.98)}
+.btn[aria-pressed=true]{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.btn.pri{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--board);color:var(--chalk);padding:1.1rem max(4vw,16px) 1.3rem;border-bottom:10px solid #b89a74;position:relative}
+html.dk .top{border-bottom-color:#6d5a45}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(1.9rem,4.5vw,2.7rem);letter-spacing:.04em}
+.top p{margin:.25rem 0 0;opacity:.85}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:14px;padding:3px}
+.seg button{min-height:44px;min-width:48px;border:0;background:none;color:var(--chalk);border-radius:11px;cursor:pointer;font-family:Huninn,sans-serif;font-size:.95rem;padding:0 .6rem}
+.seg button[aria-pressed=true]{background:var(--chalk);color:var(--board)}
+.theme{display:flex;align-items:center;gap:.4rem;min-height:48px;padding:0 .9rem;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:none;color:var(--chalk);cursor:pointer;font-family:Huninn,sans-serif}
+.theme svg{width:22px;height:22px}
+.tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:1240px;margin:0 auto;display:flex;gap:.4rem;overflow-x:auto;padding:.55rem max(4vw,16px);scrollbar-width:none}
+.tabs a{flex:none;display:flex;align-items:center;gap:.45rem;min-height:46px;padding:0 .95rem;border-radius:999px;text-decoration:none;color:var(--ink);font-family:Huninn,sans-serif;border:2px solid transparent;white-space:nowrap}
+.tabs a i{font-style:normal;display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--line);font-size:.85rem}
+.tabs a[aria-current=page]{background:var(--card);border-color:var(--board);box-shadow:var(--shadow)}
+.tabs a[aria-current=page] i{background:var(--board);color:var(--chalk)}
+main{max-width:1240px;margin:0 auto;padding:1.4rem max(4vw,16px) 2rem}
+.intro{margin-bottom:1rem}
+.intro h2{font-size:clamp(1.6rem,3.4vw,2.1rem)}
+.intro p{margin:.35rem 0 0;max-width:62ch;color:var(--soft)}
+.intro b{color:var(--ink)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:1.1rem;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.stage{padding:1rem;position:relative}
+.stage svg.big{display:block;width:100%;max-height:64vh;margin:0 auto;touch-action:none;user-select:none}
+.side{padding:1.1rem 1.1rem 1.3rem;display:flex;flex-direction:column;gap:.7rem}
+.side h3{font-size:1.15rem;margin-top:.3rem}
+.row{display:flex;flex-wrap:wrap;gap:.5rem}
+.row .btn{flex:1 1 auto}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.45rem}
+.chip{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.45rem .3rem;min-height:84px;font-size:.92rem}
+.chip svg{width:40px;height:40px}
+.chip svg path{fill:var(--peach);stroke:var(--ink);stroke-width:8;stroke-linejoin:round;opacity:.9}
+.msg{min-height:3.4em;margin-top:.6rem;padding:.7rem 1rem;border-radius:14px;background:var(--bg);font-family:Huninn,sans-serif;font-size:1.08rem;text-align:center}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.no{background:var(--badbg);color:var(--bad)}
+.fb{margin:0;min-height:1.6em;font-size:.98rem}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.note{font-size:.9rem;color:var(--soft);margin:0}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.96)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+</style>
+<header class="top"><div class="in">
+  <div><h1>線對稱與展開圖</h1><p>摺一摺、畫一畫、攤開來看看</p></div>
+  <div class="tools">
+    <div class="seg" id="fsSeg" role="group" aria-label="字級">
+      <button data-k="s" aria-pressed="false">小</button><button data-k="m" aria-pressed="true">中</button><button data-k="l" aria-pressed="false">大</button><button data-k="xl" aria-pressed="false">特大</button>
+    </div>
+    <button class="theme" id="themeBtn" aria-pressed="false" aria-label="切換深色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><span class="lbl">淺色</span></button>
+  </div>
+</div></header>
+<nav class="tabs" id="tabs"><div class="in">
+  <a href="#fold"><i>1</i>認識線對稱</a>
+  <a href="#axis"><i>2</i>找對稱軸</a>
+  <a href="#draw"><i>3</i>畫出另一半</a>
+  <a href="#cube"><i>4</i>正方體展開圖</a>
+  <a href="#box"><i>5</i>長方體展開圖</a>
+  <a href="#quiz"><i>6</i>練習闖關</a>
+  <a href="#cur"><i>7</i>課綱對照</a>
+</div></nav>
+
+<main>
+<!-- 1 認識線對稱 -->
+<style>
+#fsvg .ghost{fill:none;stroke:var(--soft);stroke-width:2;stroke-dasharray:6 6;opacity:.6}
+#fsvg .hA{fill:var(--peach);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+#fsvg .hB{stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+#fsvg .ax{stroke:var(--board);stroke-width:4;stroke-dasharray:12 8;stroke-linecap:round}
+html.dk #fsvg .ax{stroke:var(--mus)}
+#fsvg{cursor:pointer}
+</style>
+<section class="panel" id="p-fold">
+  <div class="intro"><h2>1　認識線對稱</h2><p>沿著一條直線對摺，兩邊能<b>完全疊合</b>的圖形，就是<b>線對稱圖形</b>；那條摺線叫做<b>對稱軸</b>。點一下圖形就會對摺！</p></div>
+  <div class="wrap">
+    <div class="card stage">
+      <svg class="big" id="fsvg" viewBox="0 0 300 300" role="img" aria-label="可以對摺的圖形">
+        <defs><clipPath id="cpA"><polygon id="pA"/></clipPath><clipPath id="cpB"><polygon id="pB"/></clipPath></defs>
+        <path id="fG" class="ghost"/>
+        <g clip-path="url(#cpA)"><path id="fA" class="hA"/></g>
+        <g id="fMov"><g clip-path="url(#cpB)"><path id="fB" class="hB"/></g></g>
+        <line id="fAx" class="ax"/>
+      </svg>
+      <div class="msg" id="fMsg">先猜猜看，再點圖形或按「對摺」驗證。</div>
+    </div>
+    <div class="card side">
+      <h3>選一個圖形</h3>
+      <div class="chips" id="fChips"></div>
+      <h3>先猜猜看：它是線對稱圖形嗎？</h3>
+      <div class="row"><button class="btn" data-g="1">是</button><button class="btn" data-g="0">不是</button></div>
+      <p class="fb" id="fGuess"></p>
+      <h3>選摺線，摺摺看</h3>
+      <div class="row" id="fLines"><button class="btn" data-f="v" aria-pressed="true">直的摺</button><button class="btn" data-f="h" aria-pressed="false">橫的摺</button><button class="btn" data-f="d" aria-pressed="false">斜的摺</button></div>
+      <div class="row"><button class="btn pri" id="fGo">對摺</button><button class="btn" id="fBack">打開</button></div>
+      <p class="note">小提醒：平行四邊形看起來很整齊，三種摺法都試試看喔！</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 找對稱軸 -->
+<style>
+#asvg .shp{fill:var(--sky);fill-opacity:.55;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+#asvg .hit{stroke:var(--mus);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px var(--mus))}
+#asvg .tmp{stroke:var(--board);stroke-width:4;stroke-linecap:round;stroke-dasharray:10 7}
+html.dk #asvg .tmp{stroke:var(--chalk)}
+#asvg .miss{stroke:var(--bad);stroke-width:4;stroke-linecap:round;stroke-dasharray:8 8;animation:fade 1s forwards}
+@keyframes fade{to{opacity:0}}
+#asvg{cursor:crosshair}
+.count{display:flex;align-items:baseline;gap:.5rem;font-family:Huninn,sans-serif}
+.count b{font-size:2.6rem;font-weight:400;color:var(--board);line-height:1}
+html.dk .count b{color:var(--mus)}
+</style>
+<section class="panel" id="p-axis" hidden>
+  <div class="intro"><h2>2　找對稱軸</h2><p>用手指或滑鼠在圖形上<b>拖一條線</b>。如果沿著這條線對摺能完全疊合，線就會亮起來！看看每個圖形一共有幾條對稱軸。</p></div>
+  <div class="wrap">
+    <div class="card stage">
+      <svg class="big" id="asvg" viewBox="0 0 300 300" role="img" aria-label="在圖形上畫線找對稱軸"></svg>
+      <div class="msg" id="aMsg">從圖形外面拖一條線穿過圖形試試看。</div>
+    </div>
+    <div class="card side">
+      <h3>選一個圖形</h3>
+      <div class="chips" id="aChips"></div>
+      <div class="count" id="aCount"></div>
+      <div class="row"><button class="btn" id="aAns">看答案</button><button class="btn" id="aClr">清除重來</button></div>
+      <p class="note">發現了嗎？正多邊形有幾個邊，就有幾條對稱軸；圓形的對稱軸有無數條。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 畫出另一半 -->
+<style>
+#dsvg .gl{stroke:var(--grid);stroke-width:1.2}
+#dsvg .dot{fill:var(--soft);opacity:.45}
+#dsvg .axl{stroke:var(--board);stroke-width:4;stroke-dasharray:10 7;stroke-linecap:round}
+html.dk #dsvg .axl{stroke:var(--mus)}
+#dsvg .lab{font:700 15px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4}
+#dsvg .dist{font:700 14px Huninn,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4}
+#dsvg .x{stroke:var(--bad);stroke-width:4;stroke-linecap:round;animation:fade 1.1s forwards}
+#dsvg .ghost{fill:none;stroke:var(--mus);stroke-width:3;stroke-dasharray:4 4;animation:blink 1s 2}
+@keyframes blink{50%{opacity:.1}}
+.dstage{background:var(--paper)}
+.pairs{display:flex;flex-direction:column;gap:.3rem;margin:0;padding:0;list-style:none}
+.pairs li{display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem;border-radius:10px;background:var(--bg);font-size:.95rem}
+.pairs li .d{width:14px;height:14px;border-radius:50%;flex:none}
+.pairs li.done{background:var(--okbg)}
+.pairs li small{display:block;color:var(--soft);font-size:.88em}
+#dsvg .wd{fill-opacity:.35;stroke-width:1.5}
+</style>
+<section class="panel" id="p-draw" hidden>
+  <div class="intro"><h2>3　畫出另一半</h2><p>方格紙上只畫了一半。數數看每個點離<b>對稱軸</b>幾格，在另一邊點出它的<b>對稱點</b>。同顏色的就是一對<b>對稱點</b>、<b>對稱邊</b>和<b>對稱角</b>，比比看是不是一樣長、一樣大！</p></div>
+  <div class="wrap">
+    <div class="card stage dstage">
+      <svg class="big" id="dsvg" viewBox="0 0 400 340" role="img" aria-label="方格紙，點格子補畫另一半"></svg>
+      <div class="msg" id="dMsg"></div>
+    </div>
+    <div class="card side">
+      <h3>選一題</h3>
+      <div class="row" id="dPick"></div>
+      <h3>對稱點、對稱角檢查表</h3>
+      <ul class="pairs" id="dList"></ul>
+      <div class="row"><button class="btn" id="dHint">提示一個點</button><button class="btn" id="dReset">重來</button><button class="btn pri" id="dNext">下一題</button></div>
+      <p class="note">點一下已完成的點，可以看它和對稱點的距離。扇形色塊是每個點的角，對稱角一樣大。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 正方體展開圖 -->
+<style>
+.s3d{position:relative;height:clamp(300px,50vh,440px);perspective:1100px;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--line) 70%,transparent),transparent 70%)}
+.scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.face{position:absolute;transform-style:preserve-3d;backface-visibility:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px rgba(58,53,48,.45);border-radius:2px;font-family:Huninn,sans-serif;color:#3a3530;line-height:1.1;text-align:center}
+.face b{font-weight:400;font-size:1.35em}.face small{font-size:.75em;opacity:.8}
+.face.clash{box-shadow:inset 0 0 0 4px #bb6452}
+.ctrl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.7rem}
+.ctrl .btn{flex:1 1 7rem}
+.ctrl input[type=range]{flex:1 1 100%;height:44px;accent-color:var(--board)}
+.chk{display:flex;align-items:center;gap:.5rem;min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--board)}
+.nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:.45rem}
+.net{padding:.35rem;min-height:84px;display:flex;flex-direction:column;align-items:center;gap:.1rem;font-size:.82rem}
+.net svg{width:100%;height:56px}
+.net svg rect{fill:var(--mus);fill-opacity:.55;stroke:var(--ink);stroke-width:1.2}
+.net.r svg rect{fill:var(--ok)}.net.w svg rect{fill:var(--bad)}
+.face.sel{box-shadow:inset 0 0 0 5px #c48a2c}.face.par{box-shadow:inset 0 0 0 5px #4f8a5a}
+.face.perp{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 5px,transparent 5px 11px)}
+#bRel .btn{flex:1 1 3.2rem;min-width:3.2rem}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.9rem;color:var(--soft)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:.25rem}
+.grp{font-size:.88rem;color:var(--soft);grid-column:1/-1;margin-top:.2rem}
+</style>
+<section class="panel" id="p-cube" hidden>
+  <div class="intro"><h2>4　正方體展開圖</h2><p>把正方體沿著邊剪開、攤平，就是<b>展開圖</b>。正方體的展開圖一共有 <b>11 種</b>；有些看起來也是 6 個正方形，卻摺不起來喔！</p></div>
+  <div class="wrap">
+    <div class="card stage">
+      <div class="s3d" id="cStage"></div>
+      <div class="ctrl">
+        <button class="btn pri" id="cFold">摺起來</button><button class="btn" id="cOpen">攤開</button>
+        <input type="range" id="cRange" min="0" max="100" value="0" aria-label="摺疊程度">
+        <label class="chk"><input type="checkbox" id="cStep" checked>一面一面慢慢摺</label>
+        <label class="chk"><input type="checkbox" id="cOpp">相對的面塗同色</label>
+      </div>
+      <div class="msg" id="cMsg"></div>
+    </div>
+    <div class="card side">
+      <div class="row"><button class="btn" id="cM1" aria-pressed="true">11 種展開圖</button><button class="btn" id="cM2" aria-pressed="false">考考你：摺得起來嗎？</button></div>
+      <div class="nets" id="cNets"></div>
+      <div id="cJudge" hidden>
+        <h3>這個展開圖……</h3>
+        <div class="row"><button class="btn" data-j="1">能摺成正方體</button><button class="btn" data-j="0">摺不起來</button></div>
+        <p class="fb" id="cFb"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 長方體展開圖 -->
+<section class="panel" id="p-box" hidden>
+  <div class="intro"><h2>5　長方體展開圖</h2><p>長方體有 6 個面，<b>相對的兩個面一樣大</b>。打開「相對的面塗同色」，攤開後找找看同顏色的面在哪裡。</p></div>
+  <div class="wrap">
+    <div class="card stage">
+      <div class="s3d" id="bStage"></div>
+      <div class="ctrl">
+        <button class="btn pri" id="bFold">摺起來</button><button class="btn" id="bOpen">攤開</button>
+        <input type="range" id="bRange" min="0" max="100" value="100" aria-label="摺疊程度">
+        <label class="chk"><input type="checkbox" id="bStep" checked>一面一面慢慢摺</label>
+        <label class="chk"><input type="checkbox" id="bOpp" checked>相對的面塗同色</label>
+      </div>
+    </div>
+    <div class="card side">
+      <h3>選一個盒子</h3>
+      <div class="row" id="bSize"></div>
+      <h3>選展開方式</h3>
+      <div class="row" id="bLay"><button class="btn" data-l="0" aria-pressed="true">十字形</button><button class="btn" data-l="1" aria-pressed="false">上面接在後面</button></div>
+      <h3>相對的面</h3>
+      <ul class="pairs" id="bList"></ul>
+      <p class="note">數字是「幾格 × 幾格」，比一比相對的兩個面，長和寬都一樣。</p>
+      <h3>面與面的關係：平行還是垂直？</h3>
+      <div class="row" id="bRel"></div>
+      <p class="fb" id="bRelMsg">選一個面，看看哪個面和它平行、哪些面和它垂直。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 練習闖關 -->
+<style>
+.qtop{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin-bottom:1rem}
+.team{padding:.7rem .8rem;border-radius:18px;background:var(--card);border:3px solid var(--line);display:flex;flex-direction:column;gap:.2rem;transition:border-color .2s,transform .2s}
+.team.on{border-color:var(--mus);transform:translateY(-2px);box-shadow:var(--shadow)}
+.team .nm{font-family:Huninn,sans-serif;display:flex;justify-content:space-between;align-items:center}
+.team .sc{font-family:Huninn,sans-serif;font-size:2.4rem;line-height:1}
+.team .adj{display:flex;gap:.3rem}
+.team .adj button{min-height:36px;min-width:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.qcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.2rem;padding:1.3rem;align-items:center}
+@media(max-width:760px){.qcard{grid-template-columns:minmax(0,1fr)}}
+.qfig{background:var(--paper);border-radius:16px;padding:.8rem;display:grid;place-items:center;min-height:240px}
+.qfig svg{width:100%;max-width:300px;max-height:300px}
+.qfig .shp{fill:var(--peach);fill-opacity:.8;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.qfig .axl{stroke:var(--board);stroke-width:4;stroke-dasharray:10 7}
+html.dk .qfig .axl{stroke:var(--mus)}
+.qfig rect{fill:var(--mus);fill-opacity:.5;stroke:var(--ink);stroke-width:2}
+.qfig rect.star{fill:var(--peach);fill-opacity:1}.qfig rect.pair{fill:var(--sage);fill-opacity:1}
+.qfig text{font:20px Huninn,sans-serif;fill:#3a3530;text-anchor:middle;dominant-baseline:central}
+.qfig .pz{fill:var(--peach);fill-opacity:.55;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.qfig .gl{stroke:var(--grid);stroke-width:1}
+.qfig .lb{font:700 17px "Noto Sans TC",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4}
+.qfig .bx{stroke:#3a3530;stroke-width:2.5;stroke-linejoin:round}
+.qn{color:var(--soft);font-family:Huninn,sans-serif}
+.qq{font-family:Huninn,sans-serif;font-size:clamp(1.35rem,2.8vw,1.75rem);margin:.3rem 0 .9rem}
+.qch{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.5rem}
+.qch .btn{min-height:58px;font-size:1.15rem}
+.qch .btn.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.qch .btn.right,.qch .btn.wrong{opacity:1}
+.qch .btn.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.types{display:flex;flex-wrap:wrap;gap:.3rem .8rem}
+</style>
+<section class="panel" id="p-quiz" hidden>
+  <div class="intro"><h2>6　練習闖關</h2><p>隨機出題！可以自己練習，也可以分組比賽，答對的組別加 1 分。</p></div>
+  <div class="qtop">
+    <div class="row" id="qTeams" role="group" aria-label="組數"></div>
+    <div class="row"><button class="btn" id="qReset">分數歸零</button></div>
+  </div>
+  <div class="types" id="qTypes">
+    <label class="chk"><input type="checkbox" value="sym" checked>是不是線對稱</label>
+    <label class="chk"><input type="checkbox" value="axes" checked>有幾條對稱軸</label>
+    <label class="chk"><input type="checkbox" value="cube" checked>能不能摺成正方體</label>
+    <label class="chk"><input type="checkbox" value="opp" checked>哪兩面相對</label>
+    <label class="chk"><input type="checkbox" value="pt" checked>對稱點、邊、角</label>
+    <label class="chk"><input type="checkbox" value="rel" checked>面的平行與垂直</label>
+  </div>
+  <div class="teams" id="qBoard"></div>
+  <div class="card qcard" id="qCard">
+    <div class="qfig" id="qFig"></div>
+    <div>
+      <div class="qn" id="qN"></div>
+      <div class="qq" id="qQ"></div>
+      <div class="qch" id="qCh"></div>
+      <div class="msg" id="qMsg" hidden></div>
+      <div class="row" style="margin-top:.7rem"><button class="btn pri" id="qNext">下一題</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 課綱對照 -->
+<style>
+.cur{padding:1.2rem;overflow-x:auto}
+.cur table{width:100%;border-collapse:collapse;font-size:.97rem}
+.cur th,.cur td{text-align:left;vertical-align:top;padding:.7rem .6rem;border-bottom:1px solid var(--line)}
+.cur th{font-family:Huninn,sans-serif;font-weight:400;color:var(--soft);white-space:nowrap}
+.cur td:first-child{white-space:nowrap;font-family:Huninn,sans-serif}
+.cur ul{margin:.2rem 0 0;padding-left:1.2rem}
+.tag{display:inline-block;padding:.05rem .55rem;border-radius:999px;background:var(--line);font-size:.85em;margin:.1rem .2rem .1rem 0;white-space:nowrap}
+.cnote{margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
+.cnote div{background:var(--bg);border-radius:14px;padding:.8rem 1rem}
+.cnote h3{font-size:1.05rem;margin-bottom:.3rem}
+.cnote p{margin:0;font-size:.95rem}
+@media(max-width:600px){.cur td:first-child{white-space:normal}.cur thead{display:none}.cur tr{display:grid;padding:.5rem 0;border-bottom:1px solid var(--line)}.cur td{border:0;padding:.25rem 0}}
+</style>
+<section class="panel" id="p-cur" hidden>
+  <div class="intro"><h2>7　課綱對照</h2><p>本網頁依據十二年國教（108 課綱）數學領域<b>第三學習階段（五年級）</b>設計；四年級使用時可作為預習與操作體驗。</p></div>
+  <div class="card cur">
+    <table>
+      <thead><tr><th>課綱代碼</th><th>內容</th><th>網頁對應</th></tr></thead>
+      <tbody>
+        <tr><td>學習表現<br>s-III-6</td><td>認識線對稱的意義與其推論。</td><td><span class="tag">1 認識線對稱</span><span class="tag">2 找對稱軸</span><span class="tag">3 畫出另一半</span><span class="tag">6 闖關</span></td></tr>
+        <tr><td>學習表現<br>s-III-3</td><td>從操作活動，理解空間中面與面的關係與簡單立體形體的性質。</td><td><span class="tag">4 正方體展開圖</span><span class="tag">5 長方體展開圖</span><span class="tag">6 闖關</span></td></tr>
+        <tr><td>學習內容<br>S-5-4 線對稱</td><td>線對稱的意義；對稱軸、對稱點、對稱邊、對稱角；由操作活動知道特殊平面圖形的線對稱性質；利用線對稱做簡單幾何推理；製作或繪製線對稱圖形。</td><td><ul><li>對摺看是否完全疊合（第 1 頁）</li><li>找出所有對稱軸、正多邊形與圓的對稱軸數（第 2 頁）</li><li>對稱點到對稱軸距離相等、對稱邊等長、對稱角相等，在方格紙上繪製（第 3 頁）</li><li>闖關：判斷、數對稱軸、對稱點／邊／角推理</li></ul></td></tr>
+        <tr><td>學習內容<br>S-5-6 空間中面與面的關係</td><td>以操作活動為主；生活中面與面平行或垂直的現象；正方體（長方體）中面與面的平行或垂直關係；用正方體（長方體）檢查面與面的平行與垂直。</td><td><ul><li>展開圖摺疊、攤開動畫，11 種正方體展開圖與摺不起來的例子（第 4 頁）</li><li>相對的面＝互相平行、相鄰的面互相垂直；長方體相對的面一樣大（第 5 頁）</li><li>闖關：能否摺成正方體、哪兩面相對、平行與垂直</li></ul></td></tr>
+      </tbody>
+    </table>
+    <div class="cnote">
+      <div><h3>課綱備註提醒</h3><p>正三角形、等腰三角形、正方形、長方形、菱形、箏形、等腰梯形是線對稱圖形，宜讓學生從操作中察覺（避免直接告知）；「箏形」名詞不出現，本網頁稱為「風箏」。</p></div>
+      <div><h3>對稱軸的方向</h3><p>課綱備註：教學呈現時對稱軸以垂直或水平為主，操作活動不在此限。第 1、2 頁的斜摺線、斜對稱軸屬於學生操作探索。</p></div>
+      <div><h3>建議教學順序</h3><p>先猜再摺（第 1 頁）→ 找全部對稱軸（第 2 頁）→ 方格紙繪製與推理（第 3 頁）→ 正方體、長方體展開圖與面的關係（第 4、5 頁）→ 分組闖關（第 6 頁）。</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{text-align:center;padding:1.4rem 1rem 2.2rem;color:var(--soft);font-size:.92rem;border-top:1px dashed var(--line);max-width:1240px;margin:0 auto}
+footer .by{font-family:Huninn,sans-serif;font-size:1.15rem;color:var(--ink)}
+</style>
+<footer>
+  <div class="by">Dora 製作</div>
+  <div>對應 108 課綱數學領域：s-III-6、S-5-4 線對稱（對稱軸、對稱點、對稱邊、對稱角）｜s-III-3、S-5-6 空間中面與面的關係（展開圖、面的平行與垂直）</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem('symnet-'+k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('symnet-'+k,v)}catch(e){}}};
+const H=document.documentElement;
+const ease=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const angDiff=(a,b)=>{const d=Math.abs(((a-b)%180+180)%180);return Math.min(d,180-d)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ---------- 主題與字級 ---------- */
+function setDark(on){H.classList.toggle('dk',on);$('#themeBtn').setAttribute('aria-pressed',on);$('#themeBtn .lbl').textContent=on?'深色':'淺色';store.set('dark',on?'1':'0')}
+setDark(store.get('dark','0')==='1');
+$('#themeBtn').addEventListener('click',()=>setDark(!H.classList.contains('dk')));
+const FS={s:'15px',m:'17px',l:'19.5px',xl:'23px'};
+function setFs(k){if(!FS[k])k='m';H.style.setProperty('--fs',FS[k]);$$('#fsSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));store.set('fs',k);setTimeout(()=>{cube.resize();box.resize()},60)}
+
+/* ---------- 圖形資料 ---------- */
+const poly=(n,r,cx,cy,st)=>{let s='';for(let i=0;i<n;i++){const a=(st+360*i/n)*Math.PI/180;s+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return s+'Z'};
+const SH={
+  square:{n:'正方形',d:'M70 70H230V230H70Z',ax:[0,45,90,135],dg:45},
+  rect:{n:'長方形',d:'M40 90H260V210H40Z',ax:[0,90],dg:28.6},
+  iso:{n:'等腰三角形',d:'M150 50L245 245H55Z',ax:[90]},
+  circle:{n:'圓形',d:'M50 150A100 100 0 1 0 250 150A100 100 0 1 0 50 150Z',ax:'inf'},
+  heart:{n:'愛心',d:'M150 250C95 210 45 170 45 118C45 82 72 58 104 58C126 58 141 70 150 88C159 70 174 58 196 58C228 58 255 82 255 118C255 170 205 210 150 250Z',ax:[90]},
+  para:{n:'平行四邊形',d:'M100 90H265L200 210H35Z',ax:[],dg:152.4},
+  rhom:{n:'菱形',d:'M150 35L245 150L150 265L55 150Z',ax:[0,90]},
+  trap:{n:'等腰梯形',d:'M100 80H200L265 220H35Z',ax:[90]},
+  equi:{n:'正三角形',d:poly(3,115,150,170,-90),ax:[30,90,150],c:[150,170]},
+  hex:{n:'正六邊形',d:poly(6,110,150,150,0),ax:[0,30,60,90,120,150]},
+  kite:{n:'風箏',d:'M150 40L225 115L150 260L75 115Z',ax:[90]},
+  arrow:{n:'箭頭',d:'M150 40L250 140H195V260H105V140H50Z',ax:[90]},
+  rtri:{n:'直角三角形',d:'M60 70V240H260Z',ax:[]}
+};
+const ctr=k=>SH[k].c||[150,150];
+const axText=k=>SH[k].ax==='inf'?'無數條':SH[k].ax.length+' 條';
+const chipSVG=k=>`<svg viewBox="0 0 300 300" aria-hidden="true"><path d="${SH[k].d}"/></svg>`;
+const axisLine=(c,a,len=170)=>{const r=a*Math.PI/180,dx=Math.cos(r)*len,dy=Math.sin(r)*len;return[c[0]-dx,c[1]-dy,c[0]+dx,c[1]+dy]};
+
+/* ---------- 1 認識線對稱 ---------- */
+const F={k:'square',f:'v',s:1,raf:0,folded:false,tried:{}};
+const FK=['square','rect','iso','circle','heart','para','rhom','trap'];
+$('#fChips').innerHTML=FK.map(k=>`<button class="btn chip" data-k="${k}" aria-pressed="${k===F.k}">${chipSVG(k)}${SH[k].n}</button>`).join('');
+const fAng=()=>F.f==='v'?90:F.f==='h'?0:(SH[F.k].dg??45);
+function fSetup(){
+  const s=SH[F.k],c=ctr(F.k),a=fAng()*Math.PI/180,d=[Math.cos(a),Math.sin(a)],n=[-Math.sin(a),Math.cos(a)],L=420;
+  const P=(u,v)=>`${c[0]+d[0]*u+n[0]*v},${c[1]+d[1]*u+n[1]*v}`;
+  $('#pB').setAttribute('points',[P(L,0),P(-L,0),P(-L,L),P(L,L)].join(' '));
+  $('#pA').setAttribute('points',[P(L,0),P(-L,0),P(-L,-L),P(L,-L)].join(' '));
+  ['#fG','#fA','#fB'].forEach(q=>$(q).setAttribute('d',s.d));
+  const l=axisLine(c,fAng(),190);['x1','y1','x2','y2'].forEach((t,i)=>$('#fAx').setAttribute(t,l[i]));
+  F.s=1;F.folded=false;fDraw();
+}
+function fDraw(){
+  const c=ctr(F.k),a=fAng();
+  $('#fMov').setAttribute('transform',`translate(${c[0]} ${c[1]}) rotate(${a}) scale(1 ${F.s.toFixed(4)}) rotate(${-a}) translate(${-c[0]} ${-c[1]})`);
+  const back=F.s<0;$('#fB').style.fill=back?'var(--sky)':'var(--peach)';$('#fB').style.fillOpacity=back?.62:1;
+}
+const fOK=()=>{const s=SH[F.k];return s.ax==='inf'||s.ax.some(x=>angDiff(x,fAng())<1)};
+function fMsg(t,cl){const m=$('#fMsg');m.textContent=t;m.className='msg'+(cl?' '+cl:'');if(cl){m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}}
+function fAnim(to){
+  cancelAnimationFrame(F.raf);const from=F.s,t0=performance.now(),dur=RM?1:1300;
+  const step=t=>{const p=clamp((t-t0)/dur,0,1);F.s=from+(to-from)*ease(p);fDraw();if(p<1)F.raf=requestAnimationFrame(step);else if(to<0)fResult()};
+  F.raf=requestAnimationFrame(step);
+}
+function fResult(){
+  F.folded=true;const s=SH[F.k];(F.tried[F.k]=F.tried[F.k]||new Set).add(F.f);
+  if(fOK())fMsg(`完全疊合！這條摺線是對稱軸，${s.n}是線對稱圖形。`,'ok');
+  else if(F.k==='para'&&F.tried.para.size>=3)fMsg('直的、橫的、斜的都摺過了，怎麼摺都不能完全疊合 → 平行四邊形不是線對稱圖形！','no');
+  else if(s.ax.length)fMsg('這樣摺沒有完全疊合（看看露出來的地方），換一條摺線試試看！','no');
+  else fMsg('沒有完全疊合喔！再換一條摺線試試看。','no');
+}
+function fToggle(){if(F.folded||F.s<0){F.folded=false;fAnim(1);fMsg('打開了，換一條摺線或換一個圖形吧。')}else{fMsg('摺摺看……');fAnim(-1)}}
+$('#fsvg').addEventListener('click',fToggle);
+$('#fGo').addEventListener('click',()=>{if(F.s<0){F.s=1;fDraw()}fMsg('摺摺看……');fAnim(-1)});
+$('#fBack').addEventListener('click',()=>{F.folded=false;fAnim(1);fMsg('打開了，換一條摺線或換一個圖形吧。')});
+$('#fChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;F.k=b.dataset.k;$$('#fChips .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#fGuess').textContent='';$('#fGuess').className='fb';fSetup();fMsg('先猜猜看，再點圖形或按「對摺」驗證。')});
+$('#fLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.f=b.dataset.f;$$('#fLines button').forEach(x=>x.setAttribute('aria-pressed',x===b));cancelAnimationFrame(F.raf);fSetup();fMsg('換好摺線了，點圖形摺摺看！')});
+$$('[data-g]').forEach(b=>b.addEventListener('click',()=>{const yes=b.dataset.g==='1',s=SH[F.k],sym=s.ax==='inf'||s.ax.length>0,fb=$('#fGuess');
+  fb.className='fb '+(yes===sym?'ok':'no');
+  fb.textContent=yes===sym?(sym?`猜對了！${s.n}是線對稱圖形，摺摺看找出對稱軸。`:`猜對了！${s.n}不是線對稱圖形，摺摺看就知道。`):(sym?`再想想～試著用不同的摺線摺摺看。`:`看起來很整齊對吧？可是……三種摺法都摺摺看！`)}));
+fSetup();
+
+/* ---------- 2 找對稱軸 ---------- */
+const A={k:'square',found:[],miss:0,shown:false,drag:null};
+const AK=['square','rect','equi','iso','rhom','trap','hex','circle','heart','kite','para','rtri'];
+$('#aChips').innerHTML=AK.map(k=>`<button class="btn chip" data-k="${k}" aria-pressed="${k===A.k}">${chipSVG(k)}${SH[k].n}</button>`).join('');
+const asvg=$('#asvg');
+function aRender(tmp,miss){
+  const s=SH[A.k],c=ctr(A.k);
+  let h=`<path class="shp" d="${s.d}"/>`;
+  A.found.forEach(a=>{const l=axisLine(c,a,175);h+=`<line class="hit" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`});
+  if(miss)h+=`<line class="miss" x1="${miss[0]}" y1="${miss[1]}" x2="${miss[2]}" y2="${miss[3]}"/>`;
+  if(tmp)h+=`<line class="tmp" x1="${tmp[0]}" y1="${tmp[1]}" x2="${tmp[2]}" y2="${tmp[3]}"/>`;
+  asvg.innerHTML=h;
+  const inf=s.ax==='inf',tot=inf?'無數':s.ax.length;
+  $('#aCount').innerHTML=A.found.length||A.shown?`已找到 <b>${A.found.length}</b> 條；${s.n}一共有 <b>${tot}</b> 條對稱軸`:`已找到 <b>0</b> 條`;
+}
+function aMsg(t,cl){const m=$('#aMsg');m.textContent=t;m.className='msg'+(cl?' '+cl:'')}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
+asvg.addEventListener('pointerdown',e=>{e.preventDefault();asvg.setPointerCapture(e.pointerId);const p=svgPt(asvg,e);A.drag=[p.x,p.y,p.x,p.y]});
+asvg.addEventListener('pointermove',e=>{if(!A.drag)return;const p=svgPt(asvg,e);A.drag[2]=p.x;A.drag[3]=p.y;aRender(A.drag)});
+function aEnd(){
+  const l=A.drag;A.drag=null;if(!l)return;
+  const dx=l[2]-l[0],dy=l[3]-l[1],len=Math.hypot(dx,dy);if(len<40){aRender();aMsg('線太短了，拖長一點，要穿過整個圖形喔！');return}
+  const s=SH[A.k],c=ctr(A.k),ang=((Math.atan2(dy,dx)*180/Math.PI)%180+180)%180;
+  const dist=Math.abs(dx*(c[1]-l[1])-dy*(c[0]-l[0]))/len;
+  let hit=null;
+  if(s.ax==='inf'){if(dist<16)hit=Math.round(ang)}else{if(dist<16)hit=s.ax.find(a=>angDiff(a,ang)<10)}
+  if(hit!=null&&!A.found.some(a=>angDiff(a,hit)<(s.ax==='inf'?6:1))){
+    A.found.push(hit);
+    const left=s.ax==='inf'?-1:s.ax.length-A.found.length;
+    aRender();
+    aMsg(s.ax==='inf'?`亮了！圓形穿過圓心的直線都是對稱軸，已經找到 ${A.found.length} 條，找得完嗎？`:left>0?`亮了！這是一條對稱軸，還有 ${left} 條藏起來喔！`:`全部找到了！${s.n}一共有 ${s.ax.length} 條對稱軸。`,'ok');
+  }else if(hit!=null){aRender();aMsg('這條已經找過了，換個方向試試。')}
+  else{A.miss++;aRender(null,l);
+    aMsg(!s.ax.length&&A.miss>=3?`試了好多條都不行……也許${s.n}一條對稱軸都沒有？按「看答案」確認。`:'沿著這條線對摺，兩邊不會完全疊合喔，再試試！','no')}
+}
+asvg.addEventListener('pointerup',aEnd);asvg.addEventListener('pointercancel',()=>{A.drag=null;aRender()});
+$('#aChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;A.k=b.dataset.k;$$('#aChips .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));A.found=[];A.miss=0;A.shown=false;aRender();aMsg('從圖形外面拖一條線穿過圖形試試看。')});
+$('#aAns').addEventListener('click',()=>{const s=SH[A.k];A.shown=true;
+  if(s.ax==='inf'){A.found=[0,30,60,90,120,150];aRender();aMsg('圓形：只要穿過圓心的直線都是對稱軸，有無數條！','ok')}
+  else{A.found=s.ax.slice();aRender();aMsg(s.ax.length?`${s.n}一共有 ${s.ax.length} 條對稱軸。`:`${s.n}沒有對稱軸，所以不是線對稱圖形。`,s.ax.length?'ok':'no')}});
+$('#aClr').addEventListener('click',()=>{A.found=[];A.miss=0;A.shown=false;aRender();aMsg('清除了，再找一次！')});
+aRender();
+
+/* ---------- 3 畫出另一半 ---------- */
+const PZ=[
+  {n:'小房子',a:'v',p:[[6,1],[2,4],[3,4],[3,9],[6,9]]},
+  {n:'箭頭',a:'v',p:[[6,1],[2,5],[4,5],[4,9],[6,9]]},
+  {n:'聖誕樹',a:'v',p:[[6,1],[3,4],[4,4],[2,7],[5,7],[5,9],[6,9]]},
+  {n:'皇冠',a:'v',p:[[6,2],[4,5],[2,2],[2,8],[6,8]]},
+  {n:'蝴蝶',a:'v',p:[[6,3],[2,1],[1,4],[3,6],[1,8],[3,9],[6,7]]},
+  {n:'葉子',a:'h',p:[[1,5],[3,2],[7,1],[10,3],[11,5]]}
+];
+const EC=['#d98f6e','#6f9fbf','#7fa96e','#c9a24f','#a985b5','#cf7d8c','#5fa39c'];
+const G=30,M=20,XY=(x,y)=>[M+G*x,M+G*y];
+const D={i:0,placed:new Set(),sel:-1,wrong:null,hint:null};
+const dz=()=>PZ[D.i];
+const mir=p=>dz().a==='v'?[12-p[0],p[1]]:[p[0],10-p[1]];
+const onAx=p=>dz().a==='v'?p[0]===6:p[1]===5;
+const dist=p=>dz().a==='v'?Math.abs(p[0]-6):Math.abs(p[1]-5);
+function dOff(){const r=[];dz().p.forEach((p,i)=>{if(!onAx(p))r.push(i)});return r}
+const LET='ABCDEFGHIJ';
+function dLabel(i){return LET[dOff().indexOf(i)]}
+function dPoly(){const z=dz();return z.p.concat(z.p.slice().reverse().filter(p=>!onAx(p)).map(mir))}
+function angAt(poly,j){const n=poly.length,a=poly[(j-1+n)%n],v=poly[j],b=poly[(j+1)%n],u1=[a[0]-v[0],a[1]-v[1]],u2=[b[0]-v[0],b[1]-v[1]];
+  let th=Math.acos(clamp((u1[0]*u2[0]+u1[1]*u2[1])/Math.hypot(...u1)/Math.hypot(...u2),-1,1))*180/Math.PI,ar=0;
+  for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n];ar+=p[0]*q[1]-q[0]*p[1]}
+  const cr=(v[0]-a[0])*(b[1]-v[1])-(v[1]-a[1])*(b[0]-v[0]);if(cr*ar<0)th=360-th;return{th,u1,u2,v}}
+const polyIdx=(poly,q)=>poly.findIndex(p=>p[0]===q[0]&&p[1]===q[1]);
+function wedge(poly,j,col){const{th,u1,u2,v}=angAt(poly,j),P=XY(...v),r=16,dg=x=>x*180/Math.PI,a1=Math.atan2(u1[1],u1[0]),a2=Math.atan2(u2[1],u2[0]);
+  const df=((dg(a1)+th-dg(a2))%360+360)%360,sw=(df<1||df>359)?1:0,e1=[P[0]+r*Math.cos(a1),P[1]+r*Math.sin(a1)],e2=[P[0]+r*Math.cos(a2),P[1]+r*Math.sin(a2)];
+  return`<path class="wd" d="M${P[0]} ${P[1]}L${e1[0]} ${e1[1]}A${r} ${r} 0 ${th>180?1:0} ${sw} ${e2[0]} ${e2[1]}Z" fill="${col}" stroke="${col}"/>`}
+const angOf=i=>{const poly=dPoly();return Math.round(angAt(poly,polyIdx(poly,dz().p[i])).th)};
+function dRender(){
+  const z=dz(),off=dOff(),done=off.every(i=>D.placed.has(i));
+  let h='';
+  for(let x=0;x<=12;x++)h+=`<line class="gl" x1="${XY(x,0)[0]}" y1="${M}" x2="${XY(x,0)[0]}" y2="${M+G*10}"/>`;
+  for(let y=0;y<=10;y++)h+=`<line class="gl" x1="${M}" y1="${XY(0,y)[1]}" x2="${M+G*12}" y2="${XY(0,y)[1]}"/>`;
+  if(done){const pts=z.p.map(p=>XY(...p)).concat(z.p.slice().reverse().filter(p=>!onAx(p)).map(p=>XY(...mir(p))));h+=`<polygon points="${pts.map(q=>q.join(',')).join(' ')}" fill="var(--mus)" fill-opacity=".28"/>`}
+  const av=i=>onAx(z.p[i])||D.placed.has(i);
+  for(let i=0;i<z.p.length-1;i++){const a=XY(...z.p[i]),b=XY(...z.p[i+1]),col=EC[i%EC.length];
+    h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+    if(av(i)&&av(i+1)){const c=XY(...mir(z.p[i])),d=XY(...mir(z.p[i+1]));h+=`<line x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`}}
+  const a0=z.a==='v'?[XY(6,-.3),XY(6,10.3)]:[XY(-.3,5),XY(12.3,5)];
+  h+=`<line class="axl" x1="${a0[0][0]}" y1="${a0[0][1]}" x2="${a0[1][0]}" y2="${a0[1][1]}"/>`;
+  if(D.sel>=0&&D.placed.has(D.sel)){const p=z.p[D.sel],q=mir(p),P=XY(...p),Q=XY(...q),col=EC[off.indexOf(D.sel)%EC.length],ft=z.a==='v'?XY(6,p[1]):XY(p[0],5),dd=dist(p);
+    h+=`<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="${col}" stroke-width="2.5" stroke-dasharray="5 5"/><rect x="${ft[0]-6}" y="${ft[1]-6}" width="12" height="12" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+    const m1=[(P[0]+ft[0])/2,(P[1]+ft[1])/2],m2=[(Q[0]+ft[0])/2,(Q[1]+ft[1])/2],o=z.a==='v'?[0,-12]:[14,0];
+    h+=`<text class="dist" x="${m1[0]+o[0]}" y="${m1[1]+o[1]}" text-anchor="middle">${dd} 格</text><text class="dist" x="${m2[0]+o[0]}" y="${m2[1]+o[1]}" text-anchor="middle">${dd} 格</text>`}
+  for(let x=0;x<=12;x++)for(let y=0;y<=10;y++){const q=XY(x,y);h+=`<circle class="dot" cx="${q[0]}" cy="${q[1]}" r="2.6"/>`}
+  if(D.hint!=null){const q=XY(...mir(z.p[D.hint]));h+=`<circle class="ghost" cx="${q[0]}" cy="${q[1]}" r="13"/>`}
+  if(D.wrong){const q=XY(...D.wrong);h+=`<path class="x" d="M${q[0]-9} ${q[1]-9}L${q[0]+9} ${q[1]+9}M${q[0]+9} ${q[1]-9}L${q[0]-9} ${q[1]+9}"/>`}
+  {const poly=dPoly();off.forEach((i,k)=>{const col=EC[k%EC.length];h+=wedge(poly,polyIdx(poly,z.p[i]),col);if(D.placed.has(i))h+=wedge(poly,polyIdx(poly,mir(z.p[i])),col)})}
+  const lo=(q,dx,dy,t,col)=>`<circle cx="${q[0]}" cy="${q[1]}" r="8" fill="${col}" stroke="var(--paper)" stroke-width="2.5"/><text class="lab" x="${q[0]+dx}" y="${q[1]+dy}" text-anchor="middle">${t}</text>`;
+  z.p.forEach((p,i)=>{const q=XY(...p);if(onAx(p)){h+=`<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="var(--ink)"/>`;return}
+    const k=off.indexOf(i),col=EC[k%EC.length],sd=z.a==='v'?[-16,-10]:[0,-15];
+    h+=lo(q,sd[0],sd[1],LET[k],col);
+    if(D.placed.has(i)){const m=XY(...mir(p)),md=z.a==='v'?[16,-10]:[0,24];h+=lo(m,md[0],md[1],LET[k]+'′',col)}});
+  $('#dsvg').innerHTML=h;
+  $('#dList').innerHTML=off.map((i,k)=>{const ok=D.placed.has(i),dd=dist(z.p[i]);const an=angOf(i);return`<li class="${ok?'done':''}"><span class="d" style="background:${EC[k%EC.length]}"></span><span>${LET[k]} 離對稱軸 ${dd} 格 → ${LET[k]}′ ${ok?`也離 ${dd} 格 ✓`:'在哪裡？'}<small>∠${LET[k]} 約 ${an}°${ok?`，∠${LET[k]}′ 也是 ${an}° ✓`:''}</small></span></li>`}).join('');
+  $$('#dPick button').forEach((b,j)=>b.setAttribute('aria-pressed',j===D.i));
+}
+function dMsg(t,cl){const m=$('#dMsg');m.textContent=t;m.className='msg'+(cl?' '+cl:'')}
+$('#dPick').innerHTML=PZ.map((z,j)=>`<button class="btn" aria-pressed="${j===0}">${z.n}</button>`).join('');
+function dLoad(j){D.i=(j+PZ.length)%PZ.length;D.placed=new Set();D.sel=-1;D.wrong=null;D.hint=null;dRender();dMsg(`「${dz().n}」：從 A 點開始，數數看它離對稱軸幾格，在另一邊點出 A′。`)}
+$('#dPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)dLoad([...b.parentNode.children].indexOf(b))});
+let dDown=null;
+$('#dsvg').addEventListener('pointerdown',e=>{dDown=[e.clientX,e.clientY]});
+$('#dsvg').addEventListener('pointerup',e=>{
+  if(!dDown||Math.hypot(e.clientX-dDown[0],e.clientY-dDown[1])>14){dDown=null;return}dDown=null;
+  const p=svgPt($('#dsvg'),e),gx=(p.x-M)/G,gy=(p.y-M)/G,x=Math.round(gx),y=Math.round(gy);
+  if(Math.hypot(gx-x,gy-y)>.45||x<0||x>12||y<0||y>10)return;
+  const z=dz(),off=dOff(),eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+  D.wrong=null;D.hint=null;
+  const own=off.find(i=>eq(z.p[i],[x,y])||(D.placed.has(i)&&eq(mir(z.p[i]),[x,y])));
+  if(own!=null){if(D.placed.has(own)){D.sel=own;dRender();dMsg(`${dLabel(own)} 和 ${dLabel(own)}′ 是一對對稱點，到對稱軸的距離都是 ${dist(z.p[own])} 格。`)}else{dRender();dMsg(`${dLabel(own)} 點離對稱軸 ${dist(z.p[own])} 格，到另一邊也數 ${dist(z.p[own])} 格。`)}return}
+  const t=off.find(i=>!D.placed.has(i)&&eq(mir(z.p[i]),[x,y]));
+  if(t!=null){D.placed.add(t);D.sel=t;dRender();
+    if(off.every(i=>D.placed.has(i)))dMsg('完成了！對稱點到對稱軸的距離相等，對稱邊一樣長，對稱角也一樣大。','ok');
+    else dMsg(`對了！${dLabel(t)}′ 和 ${dLabel(t)} 到對稱軸都是 ${dist(z.p[t])} 格。`,'ok');return}
+  if(onAx([x,y])){D.wrong=[x,y];dRender();dMsg('這個點在對稱軸上，對摺後不會動喔。找找另一邊的點！','no');return}
+  D.wrong=[x,y];dRender();
+  const nx=off.find(i=>!D.placed.has(i));
+  dMsg(nx!=null?`這個點不是喔。提示：${dLabel(nx)} 離對稱軸 ${dist(z.p[nx])} 格，對稱點要在另一邊、同一${z.a==='v'?'橫排':'直排'}、也離 ${dist(z.p[nx])} 格。`:'圖形已經完成了！','no');
+});
+$('#dHint').addEventListener('click',()=>{const nx=dOff().find(i=>!D.placed.has(i));if(nx==null){dMsg('已經完成了，換下一題吧！');return}D.hint=nx;D.wrong=null;dRender();dMsg(`閃爍的地方就是 ${dLabel(nx)}′，點它一下！`)});
+$('#dReset').addEventListener('click',()=>dLoad(D.i));
+$('#dNext').addEventListener('click',()=>dLoad(D.i+1));
+dLoad(0);
+
+/* ---------- 3D 摺疊引擎 ---------- */
+function Folder(stage,onT){
+  const st={faces:[],els:[],T:0,step:true,depth:0,ox:0,oy:0,raf:0,scene:null};
+  function build(faces,depth){
+    stage.innerHTML='';const sc=document.createElement('div');sc.className='scene';stage.appendChild(sc);
+    st.faces=faces;st.depth=depth;st.els=[];st.scene=sc;const pos=[];
+    faces.forEach((f,k)=>{
+      const el=document.createElement('div');el.className='face'+(f.cls?' '+f.cls:'');
+      el.style.width=f.w+'px';el.style.height=f.h+'px';el.style.background=f.bg;el.style.fontSize=f.fz+'px';el.innerHTML=f.html;
+      if(f.parent<0){const x=-f.w/2,y=-f.h/2;el.style.left=x+'px';el.style.top=y+'px';sc.appendChild(el);pos[k]=[x,y]}
+      else{const p=faces[f.parent],pp=pos[f.parent];let l=0,t=0,o;
+        if(f.dir==='R'){l=p.w;o='0 50%'}else if(f.dir==='L'){l=-f.w;o='100% 50%'}else if(f.dir==='D'){t=p.h;o='50% 0'}else{t=-f.h;o='50% 100%'}
+        el.style.left=l+'px';el.style.top=t+'px';el.style.transformOrigin=o;st.els[f.parent].appendChild(el);pos[k]=[pp[0]+l,pp[1]+t]}
+      st.els[k]=el});
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;faces.forEach((f,k)=>{x0=Math.min(x0,pos[k][0]);y0=Math.min(y0,pos[k][1]);x1=Math.max(x1,pos[k][0]+f.w);y1=Math.max(y1,pos[k][1]+f.h)});
+    st.ox=-(x0+x1)/2;st.oy=-(y0+y1)/2;apply();
+  }
+  function apply(){
+    const n=st.faces.length-1,T=st.T;
+    st.faces.forEach((f,k)=>{if(!k)return;const p=st.step?clamp(T*n-(k-1),0,1):T,a=90*ease(p);
+      st.els[k].style.transform=f.dir==='R'?`rotateY(${a}deg)`:f.dir==='L'?`rotateY(${-a}deg)`:f.dir==='D'?`rotateX(${-a}deg)`:`rotateX(${a}deg)`});
+    const e=ease(T);
+    if(st.scene)st.scene.style.transform=`translate(${st.ox*(1-e)}px,${st.oy*(1-e)}px) rotateX(${-(16+12*e)}deg) rotateY(${-(8+26*e)}deg) translateZ(${st.depth/2*e}px)`;
+    onT&&onT(T);
+  }
+  function anim(to,done){
+    cancelAnimationFrame(st.raf);const from=st.T,t0=performance.now(),dur=RM?1:(st.step?3200:1500)*Math.abs(to-from);
+    if(dur<=1){st.T=to;apply();done&&done();return}
+    const f=t=>{const p=clamp((t-t0)/dur,0,1);st.T=from+(to-from)*p;apply();if(p<1)st.raf=requestAnimationFrame(f);else done&&done()};
+    st.raf=requestAnimationFrame(f);
+  }
+  return{st,build,apply,anim,set(T){cancelAnimationFrame(st.raf);st.T=T;apply()},stop(){cancelAnimationFrame(st.raf)}};
+}
+
+/* ---------- 4 正方體 ---------- */
+const NETS=[["X...","XXXX","X..."],["X...","XXXX",".X.."],["X...","XXXX","..X."],["X...","XXXX","...X"],[".X..","XXXX",".X.."],[".X..","XXXX","..X."],["XX..",".XXX",".X.."],["XX..",".XXX","..X."],["XX..",".XXX","...X"],["XX..",".XX.","..XX"],["XXX..","..XXX"]];
+const BAD=[["XXXXX","X...."],["XXXX","X..X"],["XXX","XXX"],["XX..","XX..",".XX."],["XXX.","..XX","..X."],["X.X","XXX","X.."]];
+const TYPE=i=>i<6?'1-4-1 型':i<9?'2-3-1 型':i<10?'2-2-2 型':'3-3 型';
+function cellsOf(rows){const c=[];rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='X')c.push([x,y])}));return c}
+function analyze(rows){
+  const cells=cellsOf(rows),key=(x,y)=>x+','+y,idx=new Map(cells.map((c,i)=>[key(...c),i])),nb=c=>[[1,0,'R'],[-1,0,'L'],[0,1,'D'],[0,-1,'U']].map(([dx,dy,d])=>[idx.get(key(c[0]+dx,c[1]+dy)),d]).filter(v=>v[0]!==undefined);
+  let root=0;cells.forEach((c,i)=>{if(nb(c).length>nb(cells[root]).length)root=i});
+  const neg=v=>v.map(a=>-a),fr=[],order=[root],par={},dir={};fr[root]={n:[0,0,1],ex:[1,0,0],ey:[0,1,0]};
+  for(let q=0;q<order.length;q++){const i=order[q],f=fr[i];nb(cells[i]).forEach(([j,d])=>{if(fr[j])return;
+    fr[j]=d==='R'?{n:f.ex,ex:neg(f.n),ey:f.ey}:d==='L'?{n:neg(f.ex),ex:f.n,ey:f.ey}:d==='D'?{n:f.ey,ex:f.ex,ey:neg(f.n)}:{n:neg(f.ey),ex:f.ex,ey:f.n};
+    par[j]=i;dir[j]=d;order.push(j)})}
+  const nk=cells.map((c,i)=>fr[i].n.join()),groups={};nk.forEach((k,i)=>(groups[k]=groups[k]||[]).push(i));
+  const ok=Object.keys(groups).length===6;
+  const opp=cells.map((c,i)=>nk.findIndex(k=>k===fr[i].n.map(a=>-a).join()));
+  const axis=cells.map((c,i)=>fr[i].n.findIndex(a=>a!==0));
+  const clash=Object.values(groups).filter(g=>g.length>1);
+  return{cells,order,par,dir,ok,opp,axis,clash,w:Math.max(...cells.map(c=>c[0]))+1,h:Math.max(...cells.map(c=>c[1]))+1};
+}
+function netSVG(rows,cs,opt={}){
+  const a=analyze(rows),pad=3;
+  return`<svg viewBox="0 0 ${a.w*cs+pad*2} ${a.h*cs+pad*2}" aria-hidden="true">${a.cells.map((c,i)=>`<rect class="${opt.cls?opt.cls(i):''}" x="${pad+c[0]*cs}" y="${pad+c[1]*cs}" width="${cs}" height="${cs}"/>${opt.num?`<text x="${pad+c[0]*cs+cs/2}" y="${pad+c[1]*cs+cs/2}">${opt.num(i)}</text>`:''}`).join('')}</svg>`;
+}
+const PAIRC=['#e8b49a','#a9c1d6','#b3cbb2'];
+const C={mode:1,cur:NETS[0],quiz:[],qi:-1,judged:{}};
+const cube=(()=>{
+  const fd=Folder($('#cStage'),T=>{$('#cRange').value=Math.round(T*100)});
+  function render(){
+    const stg=$('#cStage');if(!stg.clientWidth)return;
+    const a=analyze(C.cur),S=Math.round(clamp(Math.min((stg.clientWidth-30)/(a.w+1.6),(stg.clientHeight-40)/(a.h+1.4)),36,84));
+    const opp=$('#cOpp').checked&&a.ok;
+    const faces=a.order.map((i,k)=>({w:S,h:S,parent:k?a.order.indexOf(a.par[i]):-1,dir:a.dir[i],fz:S*.42,html:`<b>${i+1}</b>`,bg:opp?PAIRC[a.axis[i]]:'#f1dfae',cls:''}));
+    fd.st.step=$('#cStep').checked;fd.build(faces,S);fd.st.a=a;
+  }
+  return{fd,render,resize(){const T=fd.st.T;render();fd.set(T)}};
+})();
+function cInfo(){
+  const a=analyze(C.cur),m=$('#cMsg');m.className='msg';
+  if(C.mode===1){const i=NETS.indexOf(C.cur);
+    const pairs=[];a.cells.forEach((c,j)=>{if(a.opp[j]>j)pairs.push(`${j+1} 和 ${a.opp[j]+1}`)});
+    m.textContent=`第 ${i+1} 種（${TYPE(i)}）。相對的面（互相平行）：${pairs.join('、')}。`}
+  else m.textContent='先判斷能不能摺成正方體，再按「摺起來」驗證！';
+}
+function cAfterFold(){
+  const a=analyze(C.cur);if(cube.fd.st.T<.99)return;
+  if(!a.ok){a.clash.forEach(g=>g.forEach(i=>{const k=a.order.indexOf(i);cube.fd.st.els[k].classList.add('clash')}));
+    const g=a.clash[0];const m=$('#cMsg');m.className='msg no';m.textContent=`摺不起來！第 ${g.map(i=>i+1).join(' 面和第 ')} 面撞在一起，另外有一個面空空的。`}
+  else if(C.mode===2){const m=$('#cMsg');m.className='msg ok';m.textContent='6 個面剛好圍成正方體，沒有重疊也沒有空缺！'}
+}
+function cNets(){
+  const box=$('#cNets');
+  if(C.mode===1){let h='';NETS.forEach((n,i)=>{if(i===0)h+='<div class="grp">1-4-1 型（6 種）</div>';if(i===6)h+='<div class="grp">2-3-1 型（3 種）</div>';if(i===9)h+='<div class="grp">2-2-2 型、3-3 型（各 1 種）</div>';
+      h+=`<button class="btn net" data-i="${i}" aria-pressed="${C.cur===n}">${netSVG(n,12)}<span>第 ${i+1} 種</span></button>`});box.innerHTML=h}
+  else box.innerHTML=C.quiz.map((n,i)=>{const j=C.judged[i];return`<button class="btn net ${j==null?'':j?'r':'w'}" data-i="${i}" aria-pressed="${i===C.qi}">${netSVG(n,12)}<span>${j==null?'第 '+(i+1)+' 題':j?'答對 ✓':'再想想'}</span></button>`}).join('');
+  $('#cJudge').hidden=C.mode!==2||C.qi<0;
+}
+function cSelect(rows){C.cur=rows;cube.fd.st.T=0;cube.render();cube.fd.set(0);cInfo()}
+function cMode(m){C.mode=m;$('#cM1').setAttribute('aria-pressed',m===1);$('#cM2').setAttribute('aria-pressed',m===2);
+  if(m===2){C.quiz=shuffle(BAD.concat(shuffle(NETS).slice(0,3)));C.judged={};C.qi=0;$('#cFb').textContent='';cSelect(C.quiz[0])}else{C.qi=-1;cSelect(NETS[0])}
+  cNets()}
+$('#cM1').addEventListener('click',()=>cMode(1));$('#cM2').addEventListener('click',()=>cMode(2));
+$('#cNets').addEventListener('click',e=>{const b=e.target.closest('.net');if(!b)return;const i=+b.dataset.i;
+  if(C.mode===1)cSelect(NETS[i]);else{C.qi=i;$('#cFb').textContent='';$('#cFb').className='fb';cSelect(C.quiz[i])}cNets()});
+$$('[data-j]').forEach(b=>b.addEventListener('click',()=>{if(C.qi<0)return;const a=analyze(C.cur),yes=b.dataset.j==='1',right=yes===a.ok;C.judged[C.qi]=right;
+  const fb=$('#cFb');fb.className='fb '+(right?'ok':'no');fb.textContent=(right?'答對了！':'再想想～')+(a.ok?'這個展開圖可以摺成正方體。':'這個展開圖摺不起來。')+'看看摺起來的樣子 →';
+  cNets();cube.fd.st.step=$('#cStep').checked;cube.fd.anim(1,cAfterFold)}));
+$('#cFold').addEventListener('click',()=>{cube.fd.st.step=$('#cStep').checked;cube.fd.anim(1,cAfterFold)});
+$('#cOpen').addEventListener('click',()=>{$$('#cStage .clash').forEach(e=>e.classList.remove('clash'));cube.fd.st.step=$('#cStep').checked;cube.fd.anim(0,cInfo)});
+$('#cRange').addEventListener('input',e=>{$$('#cStage .clash').forEach(x=>x.classList.remove('clash'));cube.fd.set(e.target.value/100);if(e.target.value>=99)cAfterFold()});
+$('#cStep').addEventListener('change',e=>{cube.fd.st.step=e.target.checked;cube.fd.apply()});
+$('#cOpp').addEventListener('change',()=>{const T=cube.fd.st.T;cube.render();cube.fd.set(T);if(!analyze(C.cur).ok&&$('#cOpp').checked){const m=$('#cMsg');m.className='msg';m.textContent='這個展開圖摺不起來，所以找不到三對相對的面。'}});
+
+/* ---------- 5 長方體 ---------- */
+const BS=[{n:'一般盒子',L:4,W:2,H:3},{n:'扁扁餅乾盒',L:5,W:3,H:1},{n:'高高的盒子',L:2,W:2,H:5}];
+const B={s:0,lay:0,rel:-1};
+const FN=['前','右','後','左','上','下'],FOPP=[2,3,0,1,5,4];
+$('#bRel').innerHTML=FN.map((n,i)=>`<button class="btn" data-r="${i}" aria-pressed="false">${n}</button>`).join('');
+function bRelApply(){const els=box.fd.st.els;els.forEach(e=>e.classList.remove('sel','par','perp'));$$('#bRel button').forEach((b,i)=>b.setAttribute('aria-pressed',i===B.rel));
+  if(B.rel<0)return;const k=B.rel,o=FOPP[k],pp=[0,1,2,3,4,5].filter(i=>i!==k&&i!==o);
+  els.forEach((e,i)=>e.classList.add(i===k?'sel':i===o?'par':'perp'));
+  $('#bRelMsg').className='fb';$('#bRelMsg').innerHTML=`和「${FN[k]}面」<b>平行</b>的是「${FN[o]}面」（相對的面，綠框）；和它<b>垂直</b>的有 ${pp.map(i=>FN[i]).join('、')}，共 4 個面（斜線）。<br><span class="legend"><span><i style="background:#c48a2c"></i>選的面</span><span><i style="background:#4f8a5a"></i>平行</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 3px,#bbb 3px 6px)"></i>垂直</span></span>`}
+$('#bSize').innerHTML=BS.map((b,i)=>`<button class="btn" data-i="${i}" aria-pressed="${i===0}">${b.n}<br><small>長${b.L} 寬${b.W} 高${b.H}</small></button>`).join('');
+const box=(()=>{
+  const fd=Folder($('#bStage'),T=>{$('#bRange').value=Math.round(T*100)});
+  function render(){
+    const stg=$('#bStage');if(!stg.clientWidth)return;
+    const {L,W,H}=BS[B.s],u=clamp(Math.min((stg.clientWidth-40)/(2*L+2*W+1),(stg.clientHeight-50)/(H+2*W+1.4)),12,46);
+    const opp=$('#bOpp').checked,neu='#efe3cc';
+    const mk=(nm,a,b,par,dir,pc)=>({w:a*u,h:b*u,parent:par,dir,fz:clamp(u*.62,12,20),html:`<b>${nm}</b><small>${a}×${b}</small>`,bg:opp?PAIRC[pc]:neu});
+    const faces=[mk('前',L,H,-1,null,0),mk('右',W,H,0,'R',1),mk('後',L,H,1,'R',0),mk('左',W,H,2,'R',1),B.lay?mk('上',L,W,2,'U',2):mk('上',L,W,0,'U',2),mk('下',L,W,0,'D',2)];
+    fd.st.step=$('#bStep').checked;fd.build(faces,W*u);
+    setTimeout(bRelApply);
+    $('#bList').innerHTML=[['前面','後面',`${L} × ${H}`,0],['左面','右面',`${W} × ${H}`,1],['上面','下面',`${L} × ${W}`,2]].map(r=>`<li><span class="d" style="background:${PAIRC[r[3]]}"></span>${r[0]} ↔ ${r[1]}：都是 ${r[2]}</li>`).join('');
+  }
+  return{fd,render,resize(){const T=fd.st.T;render();fd.set(T)}};
+})();
+box.fd.st.T=1;
+$('#bSize').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;B.s=+b.dataset.i;$$('#bSize button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.resize()});
+$('#bLay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;B.lay=+b.dataset.l;$$('#bLay button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.resize();box.fd.anim(0)});
+$('#bFold').addEventListener('click',()=>{box.fd.st.step=$('#bStep').checked;box.fd.anim(1)});
+$('#bOpen').addEventListener('click',()=>{box.fd.st.step=$('#bStep').checked;box.fd.anim(0)});
+$('#bRange').addEventListener('input',e=>box.fd.set(e.target.value/100));
+$('#bStep').addEventListener('change',e=>{box.fd.st.step=e.target.checked;box.fd.apply()});
+$('#bOpp').addEventListener('change',()=>box.resize());
+$('#bRel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;B.rel=+b.dataset.r;bRelApply();if(box.fd.st.T<.99){box.fd.st.step=$('#bStep').checked;box.fd.anim(1)}});
+
+/* ---------- 6 練習闖關 ---------- */
+const Q={teams:2,sc:[0,0],tot:0,right:0,turn:0,n:0,cur:null,done:false};
+$('#qTeams').innerHTML=[1,2,3,4,5,6].map(n=>`<button class="btn" data-n="${n}" aria-pressed="${n===2}">${n===1?'個人練習':n+' 組'}</button>`).join('');
+function qBoard(){
+  if(Q.teams===1){$('#qBoard').innerHTML=`<div class="team on"><div class="nm">個人練習</div><div class="sc">${Q.right} / ${Q.tot}</div><div class="note">答對題數 / 作答題數</div></div>`;return}
+  $('#qBoard').innerHTML=Q.sc.map((s,i)=>`<div class="team ${i===Q.turn?'on':''}"><div class="nm">第 ${i+1} 組${i===Q.turn?'<span class="note">輪到你</span>':''}</div><div class="sc">${s}</div><div class="adj"><button data-t="${i}" data-d="-1" aria-label="第${i+1}組減一分">−</button><button data-t="${i}" data-d="1" aria-label="第${i+1}組加一分">＋</button></div></div>`).join('');
+}
+$('#qBoard').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.dataset.t;Q.sc[i]=Math.max(0,Q.sc[i]+ +b.dataset.d);qBoard()});
+$('#qTeams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Q.teams=+b.dataset.n;Q.sc=Array(Q.teams).fill(0);Q.turn=0;Q.tot=Q.right=0;$$('#qTeams button').forEach(x=>x.setAttribute('aria-pressed',x===b));qBoard()});
+$('#qReset').addEventListener('click',()=>{Q.sc=Array(Q.teams).fill(0);Q.tot=Q.right=0;Q.turn=0;qBoard()});
+const shapeFig=(k,axes)=>{const c=ctr(k),s=SH[k];let h=`<svg viewBox="0 0 300 300"><path class="shp" d="${s.d}"/>`;
+  if(axes){const list=s.ax==='inf'?[0,30,60,90,120,150]:s.ax;list.forEach(a=>{const l=axisLine(c,a,165);h+=`<line class="axl" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`})}return h+'</svg>'};
+function puzzleSVG(z,hl){const mr=p=>z.a==='v'?[12-p[0],p[1]]:[p[0],10-p[1]],oa=p=>z.a==='v'?p[0]===6:p[1]===5,P=(x,y)=>[M+G*x,M+G*y];
+  let h='<svg viewBox="0 0 400 340">';for(let x=0;x<=12;x++)h+=`<line class="gl" x1="${P(x,0)[0]}" y1="${M}" x2="${P(x,0)[0]}" y2="${M+G*10}"/>`;for(let y=0;y<=10;y++)h+=`<line class="gl" x1="${M}" y1="${P(0,y)[1]}" x2="${M+G*12}" y2="${P(0,y)[1]}"/>`;
+  const full=z.p.concat(z.p.slice().reverse().filter(p=>!oa(p)).map(mr));h+=`<polygon class="pz" points="${full.map(q=>P(...q).join(',')).join(' ')}"/>`;
+  const a0=z.a==='v'?[P(6,-.3),P(6,10.3)]:[P(-.3,5),P(12.3,5)];h+=`<line class="axl" x1="${a0[0][0]}" y1="${a0[0][1]}" x2="${a0[1][0]}" y2="${a0[1][1]}"/>`;
+  let k=0;z.p.forEach(p=>{if(oa(p))return;const L=LET[k++],q=P(...p),m=P(...mr(p)),o1=z.a==='v'?[-15,-8]:[0,-12],o2=z.a==='v'?[15,-8]:[0,24];
+    h+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="var(--ink)"/><circle cx="${m[0]}" cy="${m[1]}" r="5" fill="var(--ink)"/><text class="lb" x="${q[0]+o1[0]}" y="${q[1]+o1[1]}" text-anchor="middle">${L}</text><text class="lb" x="${m[0]+o2[0]}" y="${m[1]+o2[1]}" text-anchor="middle">${L}′</text>`});
+  return h+'</svg>'}
+function boxSVG(){return`<svg viewBox="0 0 300 260"><path class="bx" d="M50 100H190V220H50Z" fill="#e8b49a"/><path class="bx" d="M50 100L110 50H250L190 100Z" fill="#b3cbb2"/><path class="bx" d="M190 100L250 50V170L190 220Z" fill="#a9c1d6"/><path d="M50 220L110 170H250M110 170V50" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-dasharray="6 5"/><text x="120" y="162">前</text><text x="150" y="76">上</text><text x="220" y="137">右</text><text x="150" y="245" style="font-size:15px">看不到的面：後、左、下</text></svg>`}
+function gen(){
+  const types=$$('#qTypes input:checked').map(x=>x.value);const t=pick(types.length?types:['sym']);
+  const keys=Object.keys(SH);
+  if(t==='sym'){const k=pick(keys),s=SH[k],sym=s.ax==='inf'||s.ax.length>0;
+    return{q:`這個${s.n}是線對稱圖形嗎？`,fig:shapeFig(k),ch:['是','不是'],ans:sym?0:1,ex:sym?`是！沿著對稱軸對摺能完全疊合，${s.n}有${s.ax==='inf'?'':' '}${axText(k)}對稱軸。`:`不是！找不到任何一條線能讓${s.n}對摺後完全疊合。`,after:()=>{if(sym)$('#qFig').innerHTML=shapeFig(k,1)}}}
+  if(t==='axes'){const k=pick(keys),s=SH[k],opts=['0 條','1 條','2 條','3 條','4 條','6 條','無數條'],a=s.ax==='inf'?'無數條':s.ax.length+' 條';
+    return{q:`${s.n}有幾條對稱軸？`,fig:shapeFig(k),ch:opts,ans:opts.indexOf(a),ex:`${s.n}有${a==='無數條'?'':' '}${a}對稱軸${s.ax.length===0?'，所以它不是線對稱圖形':''}。`,after:()=>$('#qFig').innerHTML=shapeFig(k,1)}}
+  if(t==='cube'){const good=Math.random()<.5,n=good?pick(NETS):pick(BAD),a=analyze(n);
+    return{q:'這個展開圖能摺成正方體嗎？',fig:netSVG(n,52,{num:i=>i+1}),ch:['能','不能'],ans:a.ok?0:1,ex:a.ok?'能！6 個面摺起來剛好圍成正方體。':`不能！摺起來後第 ${a.clash[0].map(i=>i+1).join('、')} 面會疊在一起。`}}
+  if(t==='pt'){const z=pick(PZ),oa=p=>z.a==='v'?p[0]===6:p[1]===5,offI=z.p.map((p,i)=>i).filter(i=>!oa(z.p[i])),sub=pick(['d','e','a']),fig=puzzleSVG(z);
+    const k=Math.random()*offI.length|0,L=LET[k],vi=offI[k],dd=z.a==='v'?Math.abs(z.p[vi][0]-6):Math.abs(z.p[vi][1]-5);
+    if(sub==='d'){const ch=[...new Set([dd,dd+1,dd>1?dd-1:dd+2,dd*2])].sort((x,y)=>x-y);return{q:`${L} 點離對稱軸 ${dd} 格，它的對稱點 ${L}′ 離對稱軸幾格？`,fig,ch:ch.map(x=>x+' 格'),ans:ch.indexOf(dd),ex:`${dd} 格！對稱點到對稱軸的距離相等。`}}
+    if(sub==='a'){const full=z.p.concat(z.p.slice().reverse().filter(p=>!oa(p)).map(p=>z.a==='v'?[12-p[0],p[1]]:[p[0],10-p[1]])),okI=offI.filter(i=>angAt(full,i).th<180),vj=pick(okI.length?okI:[vi]),L=LET[offI.indexOf(vj)],an=Math.round(angAt(full,vj).th);
+      let ch=[an,180-an,an+20,an-20].filter(x=>x>0&&x<360);ch=shuffle([...new Set(ch)]);return{q:`∠${L} 大約是 ${an} 度，它的對稱角 ∠${L}′ 是幾度？`,fig,ch:ch.map(x=>x+'°'),ans:ch.indexOf(an),ex:`${an}°！對稱角一樣大。`}}
+    const es=[];for(let i=0;i<z.p.length-1;i++)if(!oa(z.p[i])&&!oa(z.p[i+1]))es.push(offI.indexOf(i));
+    if(es.length){const e=pick(es),X=LET[e],Y=LET[e+1],ch=shuffle([`${X}′${Y}′`,`${X}${Y}′`,`${X}′${Y}`,`${Y}′${LET[e+2]||LET[0]}′`]);
+      return{q:`邊 ${X}${Y} 的對稱邊是哪一條？`,fig,ch,ans:ch.indexOf(`${X}′${Y}′`),ex:`${X}′${Y}′！${X} 對應 ${X}′、${Y} 對應 ${Y}′，對稱邊一樣長。`}}
+    return{q:`${L} 點離對稱軸 ${dd} 格，${L}′ 離對稱軸幾格？`,fig,ch:[dd-1>0?dd-1:dd+2,dd,dd+1].map(x=>x+' 格'),ans:1,ex:`${dd} 格！對稱點到對稱軸的距離相等。`}}
+  if(t==='rel'){const names=['前','後','左','右','上','下'],op={前:'後',後:'前',左:'右',右:'左',上:'下',下:'上'},f=pick(names),sub=pick(['p','n','r']);
+    if(sub==='p'){const ch=names.filter(x=>x!==f).map(x=>x+'面');return{q:`長方體中，和「${f}面」平行的是哪一面？`,fig:boxSVG(),ch,ans:ch.indexOf(op[f]+'面'),ex:`${op[f]}面！相對的兩個面互相平行。`}}
+    if(sub==='n'){const ch=['1 個','2 個','3 個','4 個','5 個'];return{q:`長方體中，和「${f}面」垂直的面有幾個？`,fig:boxSVG(),ch,ans:3,ex:`4 個！除了自己和相對的${op[f]}面，其他 4 個面都和它垂直。`}}
+    const g=pick(names.filter(x=>x!==f)),par=op[f]===g;return{q:`長方體的「${f}面」和「${g}面」是什麼關係？`,fig:boxSVG(),ch:['平行','垂直'],ans:par?0:1,ex:par?'平行！它們是相對的兩個面。':'垂直！相鄰的兩個面互相垂直。'}}
+  const n=pick(NETS),a=analyze(n),f=Math.random()*6|0,o=a.opp[f],others=[0,1,2,3,4,5].filter(i=>i!==f);
+  return{q:`摺成正方體後，和第 ${f+1} 面（橘色）相對的是第幾面？`,fig:netSVG(n,52,{cls:i=>i===f?'star':'',num:i=>i+1}),ch:others.map(i=>`第 ${i+1} 面`),ans:others.indexOf(o),ex:`第 ${f+1} 面和第 ${o+1} 面相對。小訣竅：在同一排、中間隔一個面的兩個面會相對。`,after:()=>$('#qFig').innerHTML=netSVG(n,52,{cls:i=>i===f?'star':i===o?'pair':'',num:i=>i+1})};
+}
+function qShow(){
+  const g=gen();Q.cur=g;Q.done=false;Q.n++;
+  $('#qFig').innerHTML=g.fig;$('#qN').textContent=`第 ${Q.n} 題`+(Q.teams>1?`・第 ${Q.turn+1} 組作答`:'');$('#qQ').textContent=g.q;
+  $('#qCh').innerHTML=g.ch.map((c,i)=>`<button class="btn" data-c="${i}">${c}</button>`).join('');
+  $('#qMsg').hidden=true;qBoard();
+}
+$('#qCh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||Q.done)return;Q.done=true;const g=Q.cur,i=+b.dataset.c,ok=i===g.ans;
+  $$('#qCh button').forEach((x,j)=>{x.disabled=true;if(j===g.ans)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+  Q.tot++;if(ok){Q.right++;if(Q.teams>1)Q.sc[Q.turn]++}
+  const m=$('#qMsg');m.hidden=false;m.className='msg '+(ok?'ok':'no');m.textContent=(ok?'答對了！':'差一點！')+g.ex;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');
+  g.after&&g.after();qBoard()});
+$('#qNext').addEventListener('click',()=>{if(Q.done&&Q.teams>1)Q.turn=(Q.turn+1)%Q.teams;qShow()});
+
+/* ---------- 分頁 ---------- */
+const TABS=['fold','axis','draw','cube','box','quiz','cur'];
+function show(){let id=location.hash.slice(1);if(!TABS.includes(id))id='fold';
+  TABS.forEach(t=>$('#p-'+t).hidden=t!==id);
+  $$('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id?'page':'false'));
+  if(id==='cube')cube.resize();if(id==='box')box.resize();
+  const cur=$(`#tabs a[href="#${id}"]`);cur&&cur.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+addEventListener('hashchange',()=>{show();scrollTo({top:0})});
+const ro=new ResizeObserver(()=>{if(!$('#p-cube').hidden)cube.resize();if(!$('#p-box').hidden)box.resize()});
+ro.observe($('#cStage'));ro.observe($('#bStage'));
+$$('#fsSeg button').forEach(b=>b.addEventListener('click',()=>setFs(b.dataset.k)));
+setFs(store.get('fs','m'));
+cMode(1);qBoard();qShow();show();
+}
+</script>
+</body>
+</html>
