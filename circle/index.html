@@ -1,0 +1,1125 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>圓</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom, warm and calm
+   IDEA a Japanese-style wooden classroom: chalkboard-green panels, paper cards, soft chalk colours
+   PICTURE each unit's live circle drawing, large, driven by dragging, tapping and sliders
+   COLOUR warm paper ground, chalkboard green lead, wood brown support, chalk-coral accent
+   TYPE Huninn for headings and numbers + Noto Sans TC for text
+   LAYOUT top bar with grade tabs + settings; each unit = figure beside explanation (stack under 760px) */
+:root{color-scheme:light;--fs:17px;--bg:#f5efe4;--paper:#fffaf1;--ink:#3b3833;--mute:#6f685d;--line:#ddd2bf;--green:#5b7b6a;--green2:#e3ebe3;--wood:#b68b62;--wood2:#f0e3d2;--coral:#cf7f73;--coral2:#f6e1dc;--blue:#6f93a8;--blue2:#e0eaf0;--sun:#d6a94f;--sun2:#f5e8c8;--board:#47604f}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1f2421;--paper:#2a302c;--ink:#ece6da;--mute:#b4ad9f;--line:#46504a;--green:#93b5a1;--green2:#33433a;--wood:#d1aa82;--wood2:#3d342b;--coral:#e89d91;--coral2:#4a3330;--blue:#9dbdd0;--blue2:#2e3d46;--sun:#e2bd6d;--sun2:#463d29;--board:#30443a}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs)}
+body{background:var(--bg);color:var(--ink);font:1rem/1.65 "Noto Sans TC","Huninn",sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3,.num,.tab,.big{font-family:"Huninn","Noto Sans TC",sans-serif;font-weight:400}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--green)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.on,button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--paper)}
+.top{background:var(--board);color:#f3efe4;padding-block:14px 0}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:clamp(2rem,5vw,2.8rem);margin:0;line-height:1.05}
+.brand p{margin:0;font-size:.85rem;opacity:.85}
+.settings{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.settings button{background:transparent;color:#f3efe4;border-color:rgba(243,239,228,.35);font-size:.85rem;padding:4px 10px}
+.settings button.on{background:#f3efe4;color:#2f3d34;border-color:#f3efe4}
+.settings .lbl{font-size:.8rem;opacity:.8;margin-right:2px}
+@media(max-width:600px){.settings .lbl{display:none}.settings{gap:4px}.settings button{padding:4px 8px;min-width:40px}}
+.tabs{display:flex;gap:8px;margin-top:12px;flex-basis:100%}
+.tab{font-size:1.15rem;border-radius:14px 14px 0 0;border:none;background:rgba(243,239,228,.16);color:#f3efe4;padding:8px 22px;min-height:48px}
+.tab.on{background:var(--bg);color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.toc a{color:var(--green);background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;font-size:.9rem;min-height:44px;display:inline-flex;align-items:center}
+main{padding-block:20px 40px}
+.unit{background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:clamp(16px,2.5vw,28px);margin-bottom:22px;scroll-margin-top:10px}
+.unit>h2{font-size:clamp(1.45rem,3.4vw,2rem);margin:0 0 4px;line-height:1.15;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{font-family:"Noto Sans TC",sans-serif;font-size:.75rem;background:var(--green2);color:var(--green);border-radius:999px;padding:2px 10px;font-weight:500}
+.lead{color:var(--mute);margin:0 0 14px}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:340px;background:var(--bg);border-radius:16px;border:1px solid var(--line);overflow:hidden;user-select:none;-webkit-user-select:none}
+.fig.drag{touch-action:none;cursor:grab}
+.fig.sq{height:auto;aspect-ratio:1/1;max-height:480px;margin-inline:auto}
+.fig.tall{height:400px}
+#f6a{height:300px}
+#f3f{height:380px!important}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:600px){.fig{height:280px}.fig.tall{height:340px}#f6a{height:270px}}
+.fig text{font-size:.82rem;font-family:"Huninn","Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig text.s{font-size:.68rem}
+.fig text.l{font-size:1rem}
+.hint{position:absolute;left:10px;top:8px;font-size:.78rem;color:var(--mute);pointer-events:none}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.range{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px}
+.range label{white-space:nowrap;font-size:.9rem}
+.range .num{white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--green);height:44px}
+.big{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.25;margin:4px 0}
+.big b{color:var(--coral);font-weight:400}
+.note{background:var(--wood2);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:.95rem}
+.note b{color:var(--wood)}
+.msg{border-radius:14px;padding:10px 14px;margin:10px 0;background:var(--blue2);min-height:2.6em}
+.msg.ok{background:var(--green2)}.msg.no{background:var(--coral2)}
+.msg ul{margin:6px 0 0;padding-left:1.2em}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;padding:10px 12px 10px 48px;position:relative;border-radius:12px;margin-bottom:6px;color:var(--mute)}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:9px;width:28px;height:28px;border-radius:50%;background:var(--line);color:var(--ink);display:grid;place-items:center;font-family:Huninn,sans-serif}
+.steps li.now{background:var(--green2);color:var(--ink)}
+.steps li.now::before{background:var(--green);color:var(--paper)}
+.formula{font-family:Huninn,sans-serif;background:var(--blue2);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:1.05rem}
+.angles{display:flex;flex-wrap:wrap;gap:6px}
+.angles button{padding:4px 10px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin:8px 0}
+.stat div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat span{display:block;font-size:.8rem;color:var(--mute)}
+.stat b{font-family:Huninn,sans-serif;font-weight:400;font-size:1.35rem}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;align-items:center;font-size:.88rem}
+.track{height:22px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px}
+.bar small{grid-column:2;color:var(--mute);margin-top:-4px}
+/* scaffold path */
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px;align-items:end}
+.step{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.step:nth-child(1){background:var(--wood2);margin-top:44px}.step:nth-child(2){background:var(--blue2);margin-top:22px}.step:nth-child(3){background:var(--green2)}
+.step h3{margin:0;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.step h3 i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--paper);font-size:.95rem;flex:none}
+.step p{margin:2px 0 6px;color:var(--mute);font-size:.85rem}
+.step a{display:flex;align-items:center;gap:6px;min-height:42px;color:var(--ink);text-decoration:none;border-top:1px dashed var(--line);font-size:.92rem}
+.step a::after{content:"↓";margin-left:auto;color:var(--mute)}
+.pathnote{grid-column:1/-1;font-size:.85rem;color:var(--mute);margin:0}
+@media(max-width:600px){.flow{flex-direction:column;align-items:flex-start}.flow .ra{display:none}.flow .arr::before{content:"↓ "}.flow .arr{padding-left:1.2em}}
+@media(max-width:700px){.path{grid-template-columns:minmax(0,1fr)}.step:nth-child(n){margin-top:0}}
+.chip.st{background:var(--wood2);color:var(--wood)}
+.tasks{margin-top:18px;border-top:1.5px dashed var(--line);padding-top:14px}
+.tasks h3{margin:0 0 8px;font-size:1.15rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tasks h3 small{font-family:"Noto Sans TC",sans-serif;font-size:.85rem;color:var(--mute)}
+.tasks ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px}
+.tasks li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.tasks li i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.8rem;font-family:Huninn,sans-serif;background:var(--paper)}
+.tasks li.ok{background:var(--green2);border-color:var(--green2)}
+.tasks li.ok i{background:var(--green);border-color:var(--green);color:var(--paper)}
+.say{margin-top:8px;background:var(--sun2);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.say b{font-family:Huninn,sans-serif;font-weight:400;color:var(--wood)}
+.say .a{color:var(--coral);font-family:Huninn,sans-serif}
+.map{display:grid;gap:12px;margin-top:12px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.node{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 12px;min-width:7.5em}
+.node span{display:block;font-size:.8rem;color:var(--mute)}
+.node b{display:block;font-family:Huninn,sans-serif;font-weight:400;font-size:1.3rem;white-space:nowrap}
+.node small{display:block;font-size:.78rem;color:var(--mute);white-space:nowrap}
+.node.giv{border-color:var(--coral);background:var(--coral2)}
+.node.der{border-color:var(--green)}
+.arr{font-family:Huninn,sans-serif;color:var(--blue);white-space:nowrap;font-size:.95rem}
+.fill td{white-space:nowrap}
+.fill input{width:4em;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);padding:4px 8px;font-size:1.05rem}
+.fill input.ok{border-color:var(--green);background:var(--green2)}.fill input.no{border-color:var(--coral);background:var(--coral2)}
+.hintbox{margin-top:10px;border-radius:14px;background:var(--sun2);padding:10px 12px}
+.curr summary{cursor:pointer;font-family:Huninn,sans-serif;font-size:1.2rem;min-height:44px;display:flex;align-items:center;gap:10px}
+.clist{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;font-size:.9rem}
+.clist li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.clist b{font-family:Huninn,sans-serif;font-weight:400;color:var(--green);white-space:nowrap}
+#curr{padding-block:10px}
+[hidden]{display:none!important}
+.prog{display:flex;align-items:flex-start;gap:0;margin:0 0 16px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}
+.prog::-webkit-scrollbar{display:none}
+.lv{flex:1 0 auto;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;background:none;border:none;padding:0 2px;min-height:auto;border-radius:0;color:var(--mute);font-size:.78rem}
+.lv::before{content:"";position:absolute;top:21px;left:-50%;right:50%;height:4px;background:var(--line);z-index:0}
+.lv:first-child::before{display:none}
+.lv.done::before,.lv.cur::before{background:var(--green)}
+.lv i{position:relative;z-index:1;font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:Huninn,sans-serif;font-size:1.1rem;border:3px solid var(--line);background:var(--paper);color:var(--ink)}
+.lv.s1 i{background:var(--wood2)}.lv.s2 i{background:var(--blue2)}.lv.s3 i{background:var(--green2)}
+.lv.done i{background:var(--green);border-color:var(--green);color:var(--paper)}
+.lv.cur i{border-color:var(--coral);box-shadow:0 0 0 4px var(--coral2)}
+.lv.cur{color:var(--ink);font-weight:500}
+.lv span{white-space:nowrap}
+.lv em{font-style:normal;font-size:.7rem;color:var(--mute)}
+@media(max-width:600px){.lv{min-width:50px}.lv span{display:none}.lv.cur span{display:block}.lv i{width:40px;height:40px}.lv::before{top:19px}}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 22px;flex-wrap:wrap}
+.pager button{min-height:54px;font-size:1.05rem;padding:8px 18px;border-radius:14px}
+.pager .nx{background:var(--coral);border-color:var(--coral);color:#fff;margin-left:auto}
+.pager .cnt{font-family:Huninn,sans-serif;color:var(--mute)}
+/* student view: hide teacher material */
+:root:not(.teacher) .unit>h2 .chip,:root:not(.teacher) .unit>.lead,:root:not(.teacher) #g3 .note,:root:not(.teacher) #g6 .note,:root:not(.teacher) #g3 .src,:root:not(.teacher) #g6 .src,:root:not(.teacher) .tasks,:root:not(.teacher) #curr,:root:not(.teacher) .t-only,:root:not(.teacher) .s-hide{display:none!important}
+.settings button[aria-pressed=true]{background:#f3efe4;color:#2f3d34;border-color:#f3efe4}
+.mission{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--sun2);border:2px solid var(--sun);border-radius:14px;padding:10px 14px;margin:6px 0 14px;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+.mdots{display:flex;gap:5px}
+.mdots i{width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--sun)}
+.mdots i.on{background:var(--green);border-color:var(--green)}
+.mlab{font-size:.85rem;color:var(--wood);font-weight:700;white-space:nowrap}
+.mt{font-family:Huninn,"Noto Sans TC",sans-serif;font-size:1.2rem;line-height:1.4;flex:1 1 14em}
+.mission button{min-height:40px;padding:4px 12px}
+.mission.yay{background:var(--green2);border-color:var(--green);justify-content:center}
+.mission.yay .mt{flex:none;color:var(--green);font-size:1.4rem;text-align:center}
+.mission.all{background:var(--green2);border-color:var(--green)}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(207,127,115,.5)}50%{box-shadow:0 0 0 10px rgba(207,127,115,0)}}
+.mission.yay{animation:pop .4s ease}
+.pager .nx.glow{animation:glow 1.4s ease infinite}
+@media(prefers-reduced-motion:reduce){.mission.yay,.pager .nx.glow{animation:none}}
+.qtext{font-size:1.5rem!important}
+.choices button{min-height:58px;font-size:1.2rem;padding:8px 22px}
+.ans input{font-size:1.3rem!important;min-height:54px!important}
+.mapstep{margin:4px 0 0;font-weight:700;color:var(--wood);font-size:.92rem}
+/* quiz */
+.teams{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.team{border:2px solid var(--line);border-radius:14px;padding:6px 12px;min-width:92px;text-align:center;background:var(--bg)}
+.team .num{font-size:1.5rem;display:block;line-height:1.1}
+.team.cur{border-color:var(--coral);background:var(--coral2)}
+.qcard{background:var(--bg);border-radius:16px;padding:18px;border:1.5px dashed var(--line)}
+.qtext{font-size:1.25rem;font-family:Huninn,"Noto Sans TC",sans-serif;margin:0 0 12px}
+.ans{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ans input{width:9em;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:6px 10px;font-size:1.1rem}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px}
+.fb.ok{background:var(--green2)}
+.fb.no{background:var(--coral2)}
+.fb h3{margin:0 0 6px;font-size:1.3rem}
+.fbgrid{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:520px){.fbgrid{grid-template-columns:minmax(0,1fr)}}
+.mini{width:100%;max-width:240px;height:auto;display:block;margin:auto}
+.mini text{font-size:15px;font-family:Huninn,sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+/* table */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);white-space:nowrap}
+td.code{font-family:Huninn,sans-serif;white-space:nowrap;color:var(--green)}
+td.n{font-family:Huninn,sans-serif;white-space:nowrap}
+.src{font-size:.82rem;color:var(--mute)}
+.src a{color:var(--blue)}
+footer{text-align:center;color:var(--mute);padding:10px 0 40px;font-size:.95rem}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:none;padding:3px 0}.stack td::before{content:attr(data-l)"：";color:var(--mute);font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== 版面美化 ===== */
+.top{padding-block:10px;position:relative;z-index:20}
+.top .bar1{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;justify-content:space-between}
+.brand{gap:8px}
+.brand h1{font-size:1.9rem;margin:0;line-height:1}
+.seg{display:flex;gap:2px;background:rgba(243,239,228,.14);border-radius:999px;padding:4px;flex-basis:auto;margin:0}
+.seg .tab{border-radius:999px;min-height:42px;padding:6px 18px;font-size:1.05rem;background:transparent;color:#f3efe4;border:none}
+.seg .tab.on{background:#f3efe4;color:#2f3d34}
+.setwrap{position:relative}
+#setBtn{display:flex;align-items:center;gap:6px;background:transparent;color:#f3efe4;border:1.5px solid rgba(243,239,228,.4);border-radius:999px;padding:6px 14px}
+.pop{position:absolute;right:0;top:calc(100% + 8px);background:var(--paper);color:var(--ink);border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,.2);padding:14px;width:min(270px,calc(100vw - 32px));display:grid;gap:8px;z-index:30}
+.pop p{margin:0;font-size:.82rem;color:var(--mute)}
+.pop .row{display:flex;gap:6px;flex-wrap:wrap}
+.pop button{background:var(--bg);color:var(--ink);border-color:var(--line);padding:6px 12px}
+.pop button.on,.pop button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--paper)}
+@media(max-width:600px){.seg .tab{padding:6px 12px;font-size:1rem}.sl{display:none}#setBtn{padding:6px 10px}.brand svg{width:30px;height:30px}}
+button{border-radius:999px}
+main{padding-block:14px 40px}
+.prog{margin-bottom:10px;padding-top:6px}
+.lv i{width:38px;height:38px;border-width:2px;font-size:1rem}
+.lv::before{top:18px;height:3px}
+.lv.cur i{background:var(--coral)!important;border-color:var(--coral);color:#fff;box-shadow:0 0 0 4px var(--coral2)}
+.lv.done i{background:var(--green)!important;border-color:var(--green)}
+@media(max-width:600px){.lv i{width:36px;height:36px}.lv::before{top:17px}}
+.unit{border:none;box-shadow:0 2px 14px rgba(60,50,30,.07);border-radius:24px;padding:clamp(16px,2.6vw,30px)}
+.unit>h2{font-size:clamp(1.35rem,3vw,1.85rem);margin-bottom:8px}
+.fig{background-color:var(--paper);background-image:radial-gradient(color-mix(in srgb,var(--line) 85%,transparent) 1.2px,transparent 1.4px);background-size:22px 22px;border:1.5px solid var(--line);border-radius:20px}
+.fig text{stroke:var(--paper)}
+.mission{border:none;background:var(--sun2);box-shadow:inset 5px 0 0 var(--sun);border-radius:14px;padding:12px 16px;margin:4px 0 16px}
+.mission.all,.mission.yay{background:var(--green2);box-shadow:inset 5px 0 0 var(--green)}
+.mdots i{width:10px;height:10px}
+.mt{font-size:1.12rem}
+.split{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr);gap:14px}}
+.formula,.note,.msg{border-radius:16px}
+.big{margin:2px 0}
+.pager{margin-top:4px}
+.pager .pv{background:var(--paper)}
+@media(max-width:600px){
+ .unit{background:transparent;box-shadow:none;padding:2px 0 6px;border-radius:0}
+ .mission{position:sticky;top:0}
+ .pager button{flex:1 1 100%}
+ .pager .cnt{order:-1;width:100%;text-align:center}
+}
+</style>
+
+<header class="top">
+  <div class="wrap bar1">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#f3efe4" stroke-width="3"/><circle cx="24" cy="24" r="2.6" fill="#f3efe4"/><line x1="24" y1="24" x2="43" y2="24" stroke="#e8b0a6" stroke-width="3"/></svg>
+      <h1>圓</h1>
+    </div>
+    <nav class="seg" role="tablist" aria-label="年級">
+      <button class="tab" role="tab" data-g="3" id="tab3">三年級</button>
+      <button class="tab" role="tab" data-g="6" id="tab6">六年級</button>
+    </nav>
+    <div class="setwrap">
+      <button id="setBtn" aria-expanded="false" aria-controls="setPop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="sl">設定</span></button>
+      <div class="pop" id="setPop" hidden>
+        <p>字級</p>
+        <div class="row"><button data-fs="15">小</button><button data-fs="17">中</button><button data-fs="20">大</button><button data-fs="23">特大</button></div>
+        <p>顯示</p>
+        <div class="row"><button id="themeBtn" aria-label="切換深色模式">深色</button><button id="teachBtn" aria-pressed="false">老師模式</button></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<nav class="prog" id="prog" aria-label="關卡進度"></nav>
+<!-- ===== 三年級 ===== -->
+<section id="g3">
+
+  <div class="unit" id="u3a">
+    <h2>認識圓心、半徑、直徑 <span class="chip">S-3-3</span></h2>
+    <p class="lead">在圖上任何地方按住拖動，圓會跟著手指變大變小（半徑 1～12 公分）。半徑上的刻度一格是 1 公分。</p>
+    <div class="split">
+      <div>
+        <div class="fig drag sq" id="f3a"></div>
+        <div class="range s-hide"><label for="r3a">半徑</label><input type="range" id="r3a" min="1" max="12" step="0.5" value="5"><span class="num" id="o3rs">5 公分</span></div>
+      </div>
+      <div>
+        <p class="big">半徑 <b id="o3r">5</b> 公分</p>
+        <p class="big">直徑 <b id="o3d">10</b> 公分</p>
+        <div class="ctrl">
+          <button id="b3d" aria-pressed="true">顯示直徑</button>
+          <button id="b3more">多畫幾條半徑</button>
+          <button id="b3clr">清除</button>
+        </div>
+        <div class="note"><b>圓心</b>：圓正中間的點。<br><b>圓周</b>：圍成圓的那一圈線。<br><b>半徑</b>：從圓心到圓周的線段。<br><b>直徑</b>：通過圓心、兩端都在圓周上的線段。</div>
+        <div class="note" id="n3same">同一個圓，所有半徑都一樣長；直徑 = 半徑 × 2。</div>
+        <p class="src">小提醒：圓心是決定圓的重要點，但圓心不在圓周上。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit" id="u3f">
+    <h2>直徑是 2 條半徑接起來 <span class="chip">S-3-3</span></h2>
+    <p class="lead">兩條一樣長的半徑，通過圓心頭尾接起來，就是一條直徑。先看圖，再填表。</p>
+    <div class="split">
+      <div>
+        <div class="fig" id="f3f"></div>
+        <div class="range"><label for="r3f">半徑</label><input type="range" id="r3f" min="1" max="8" step="1" value="3"><span class="num" id="o3f">3 公分</span></div>
+      </div>
+      <div>
+        <p style="margin:0 0 6px">填一填（填完會馬上檢查）</p>
+        <div class="scroll"><table class="fill"><thead><tr><th>半徑</th><th>直徑</th><th>想一想</th></tr></thead><tbody id="t3f"></tbody></table></div>
+        <div class="msg" id="m3f"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit" id="u3b">
+    <h2>線段偵探：哪些是直徑？哪些是半徑？ <span class="chip">S-3-3</span></h2>
+    <p class="lead">先選任務，再點圖上的線段（點到會變粗），選好按「檢查」。</p>
+    <div class="split">
+      <div>
+        <div class="fig sq" id="f3b"></div>
+      </div>
+      <div>
+        <div class="ctrl" style="margin-top:0" id="task3b">
+          <button data-t="d" aria-pressed="true">找出所有直徑</button>
+          <button data-t="r" aria-pressed="false">找出所有半徑</button>
+        </div>
+        <div class="msg" id="m3b"></div>
+        <div class="ctrl"><button class="primary" id="c3bchk">檢查</button><button id="c3bnew">換一題</button></div>
+        <div class="note">判斷祕訣：<br>直徑要<b>通過圓心</b>，兩端都在圓周上。<br>半徑一端在<b>圓心</b>，另一端在<b>圓周上</b>。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit" id="u3c">
+    <h2>摺一摺，找出圓心 <span class="chip">S-3-3</span></h2>
+    <p class="lead">一張圓形紙，對摺兩次再打開，兩條摺痕交叉的地方就是圓心。</p>
+    <div class="split">
+      <div><div class="fig" id="f3c"></div></div>
+      <div>
+        <ol class="steps" id="st3c">
+          <li>拿一張圓形紙片。</li>
+          <li>上下對摺，兩邊要剛好疊在一起。</li>
+          <li>再左右對摺一次。</li>
+          <li>打開：兩條摺痕交叉的點就是圓心，每一條摺痕都是直徑。</li>
+        </ol>
+        <div class="ctrl"><button id="c3cprev">上一步</button><button id="c3cnext" class="primary">下一步</button><button id="c3cre">重來</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit" id="u3d">
+    <h2>用圓規畫圓 <span class="chip">S-3-3</span></h2>
+    <p class="lead">一步一步模擬。到第 3 步時，用手指按住圖拖著繞一圈，自己把圓畫出來！</p>
+    <div class="split">
+      <div>
+        <div class="fig drag" id="f3d"></div>
+        <div class="range"><label for="r3d">要畫的半徑</label><input type="range" id="r3d" min="2" max="6" step="1" value="4"><span class="num" id="o3d2">4 公分</span></div>
+      </div>
+      <div>
+        <ol class="steps" id="st3d">
+          <li>在直尺上，把圓規的針尖對準 0，筆尖對準 <span class="sr">4</span>，兩腳張開 <span class="sr">4</span> 公分。</li>
+          <li>把圓規的針尖固定在圓心。</li>
+          <li>握住圓規上方，針尖不動，轉一圈畫出圓（拖著圖轉，或按「自動畫」）。</li>
+          <li>完成！從圓心到圓周上每一點都是 <span class="sr">4</span> 公分。</li>
+        </ol>
+        <div class="ctrl"><button id="c3dprev">上一步</button><button id="c3dnext" class="primary">下一步</button><button id="c3dauto">自動畫</button><button id="c3dre">重來</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit" id="u3e">
+    <h2>用圓畫圖案 <span class="chip">S-3-3</span></h2>
+    <p class="lead">選好半徑，點方格紙上的交叉點當圓心，就能畫出指定半徑的圓。一格是 1 公分，試著設計自己的圖案。</p>
+    <div class="split">
+      <div><div class="fig tall" id="f3e"></div></div>
+      <div>
+        <p style="margin:0 0 6px">半徑</p>
+        <div class="angles" id="rad3e"></div>
+        <p style="margin:12px 0 6px">範例圖案</p>
+        <div class="angles" id="pre3e"><button data-p="ring">同心圓</button><button data-p="flower">四瓣花</button><button data-p="worm">毛毛蟲</button></div>
+        <div class="ctrl"><button id="c3eundo">復原</button><button id="c3eclr">清除</button></div>
+        <div class="msg" id="m3e">還沒有畫圓。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 六年級 ===== -->
+<section id="g6" hidden>
+
+  <div class="unit" id="u6a">
+    <h2>量一量：圓周長是直徑的幾倍？ <span class="chip">S-6-3</span></h2>
+    <p class="lead">點一個物品，用繩子繞它一圈再拉直，和直徑比一比。量越多個，越能看出規律。</p>
+    <div class="fig" id="f6a"></div>
+    <div class="angles" id="obj6a" style="margin-top:12px"></div>
+    <div class="scroll" style="margin-top:12px">
+      <table>
+        <thead><tr><th>物品</th><th>直徑</th><th>量到的圓周長</th><th>圓周長÷直徑</th></tr></thead>
+        <tbody id="t6a"></tbody>
+      </table>
+    </div>
+    <p class="msg" id="m6a">還沒有量。點上面的物品開始量！</p>
+    <p class="src">表中是示範量測數據。實際用繩子量會有一點誤差，但每個圓的「圓周長 ÷ 直徑」都在 3.14 附近，這個數叫做「圓周率」。</p>
+  </div>
+
+  <div class="unit" id="u6b">
+    <h2>滾一圈：圓周長 = 直徑 × 3.14 <span class="chip">S-6-3</span></h2>
+    <p class="lead">把圓沿著直線滾一圈，留下的長度就是圓周長。下面的色條每一段都是一條直徑長。</p>
+    <div class="fig" id="f6b"></div>
+    <div class="split" style="margin-top:12px">
+      <div>
+        <div class="range"><label for="r6b">直徑</label><input type="range" id="r6b" min="2" max="5" step="1" value="4"><span class="num" id="o6b">4 公分</span></div>
+        <div class="ctrl"><button id="b6roll" class="primary">滾一圈</button><button id="b6reset">回到起點</button></div>
+      </div>
+      <div>
+        <div class="formula">圓周長 ÷ 直徑 ≈ 3.14（圓周率）<br>圓周長 = 直徑 × 3.14 = 半徑 × 2 × 3.14</div>
+        <p id="o6bTxt"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit" id="u6c">
+    <h2>數格子，估一估圓面積 <span class="chip">S-6-3</span></h2>
+    <p class="lead">一格是 1 平方公分。完整的格子算 1 格，不完整的格子兩個大約湊成 1 格。</p>
+    <div class="split">
+      <div>
+        <div class="fig sq" id="f6c"></div>
+        <div class="range"><label for="r6c">半徑</label><input type="range" id="r6c" min="2" max="6" step="1" value="4"><span class="num" id="o6c">4 公分</span></div>
+      </div>
+      <div>
+        <div class="stat">
+          <div><span>完整的格子</span><b id="o6cf">0</b></div>
+          <div><span>不完整的格子</span><b id="o6cp">0</b></div>
+        </div>
+        <div class="formula" id="o6cest"></div>
+        <div class="formula" id="o6cfor"></div>
+        <div class="ctrl"><button id="b6sq" aria-pressed="false">顯示「半徑 × 半徑」正方形</button></div>
+        <p class="src" id="o6csq">數格子只是估算，結果和公式算出來的差不多。圓面積大約是 3.14 個「半徑 × 半徑」的正方形。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit" id="u6d">
+    <h2>圓面積：切開再拼起來 <span class="chip">S-6-3</span></h2>
+    <p class="lead">把圓平分成很多小扇形，上下交錯拼起來，越切越細就越像長方形。</p>
+    <div class="fig tall" id="f6d"></div>
+    <div class="split" style="margin-top:12px">
+      <div>
+        <p style="margin:0 0 6px">切成幾等分？</p>
+        <div class="angles" id="cuts"></div>
+      </div>
+      <div>
+        <div class="formula">長 ≈ 圓周長的一半 = 半徑 × 3.14<br>寬 ≈ 半徑<br>圓面積 = 長 × 寬 = 半徑 × 半徑 × 3.14</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit" id="u6e">
+    <h2>扇形的弧長與面積 <span class="chip">S-6-3</span></h2>
+    <p class="lead">扇形是圓的一部分。拖動藍色圓點改變圓心角，圓心角佔 360 度的幾分之幾，弧長和面積就佔整個圓的幾分之幾。</p>
+    <div class="split">
+      <div>
+        <div class="fig drag sq" id="f6e"></div>
+        <div class="range"><label for="r6e">半徑</label><input type="range" id="r6e" min="1" max="10" step="1" value="6"><span class="num" id="o6e">6 公分</span></div>
+        <p style="margin:8px 0 6px">圓心角</p>
+        <div class="angles" id="angs"></div>
+      </div>
+      <div>
+        <p class="big">圓心角 <b id="o6ang">90</b> 度 = <b id="o6frac">1/4</b> 圓</p>
+        <div class="formula" id="o6arc"></div>
+        <div class="formula" id="o6area"></div>
+        <p style="margin:12px 0 0">三個比相等：</p>
+        <div class="bars" id="bars6e"></div>
+        <div class="note">本頁扇形的圓心角：課綱沒有規定國小扇形的圓心角範圍，只說要出「直接問題」（已知圓心角或幾分之幾圓，求弧長或面積），不出逆推題。所以這裡和闖關題的圓心角限定在 30°～315° 之間、能化成簡單分數的角，例如 90° 是 1/4 圓、315° 是 7/8 圓。</div>
+      </div>
+    </div>
+  </div>
+  <div class="unit" id="u6f">
+    <h2>公式地圖：沿著箭頭算 <span class="chip">S-6-3</span></h2>
+    <p class="lead">解題前先找到「已知」在哪一格（紅框），再沿著箭頭一步一步算到要求的那一格。</p>
+    <div class="ctrl" style="margin-top:0" id="give6f"><button data-g="r" aria-pressed="true">已知半徑</button><button data-g="d" aria-pressed="false">已知直徑</button></div>
+    <div class="ctrl" id="route6f"><span>要求：</span><button data-r="c" aria-pressed="true">圓周長、弧長</button><button data-r="a" aria-pressed="false">圓面積、扇形面積</button></div>
+    <div class="split">
+      <div class="range"><label for="r6f">已知</label><input type="range" id="r6f" min="1" max="20" step="1" value="4"><span class="num" id="o6f">4 公分</span></div>
+      <div class="range"><label for="a6f">扇形圓心角</label><input type="range" id="a6f" min="0" max="13" step="1" value="4"><span class="num" id="o6fa">120°</span></div>
+    </div>
+    <div class="map" id="map6f"></div>
+    <p class="src">算不完的小數會四捨五入到小數第二位，前面標「約」。</p>
+  </div>
+</section>
+
+<!-- ===== 練習闖關 ===== -->
+<section class="unit" id="quiz">
+  <h2>練習闖關 <span class="chip" id="qgrade">三年級題目</span></h2>
+  <p class="lead">題目依上方選的年級隨機出題。可以分組輪流作答。不看提示答對得 10 分；卡住時按「給我提示」，先看圖、再看算式步驟（得分會少一點）。</p>
+  <div class="ctrl t-only" style="margin-top:0">
+    <span>組數：</span>
+    <span id="teamN" class="angles"></span>
+    <button id="qreset">分數歸零</button>
+  </div>
+  <div class="qcard">
+    <p class="src" id="qwho"></p>
+    <p class="qtext" id="qtext"></p>
+    <div id="qans"></div>
+    <div class="ctrl"><button id="qhint">給我提示</button><span class="src" id="qpts"></span></div>
+    <div id="qhintbox"></div>
+    <div id="qfb"></div>
+  </div>
+  <div class="teams" id="teams"></div>
+</section>
+
+<!-- ===== 課綱對照 ===== -->
+<div class="pager" id="pager"></div>
+<section class="unit" id="curr">
+  <details class="curr">
+    <summary>課綱對照 <span class="src" id="currn"></span></summary>
+    <ul class="clist">
+      <li data-g="3"><b>S-3-3</b>圓：「圓心」、「圓周」、「半徑」與「直徑」。能使用圓規畫指定半徑的圓。</li>
+      <li data-g="3"><b>s-Ⅱ-3</b>透過平面圖形的構成要素，認識常見三角形、常見四邊形與圓。</li>
+      <li data-g="6"><b>S-6-3</b>圓周率、圓周長、圓面積、扇形面積：用分割說明圓面積公式。求扇形弧長與面積。知道以下三個比相等：（1）圓心角：360；（2）扇形弧長：圓周長；（3）扇形面積：圓面積，但應用問題只處理用（1）求弧長或面積。</li>
+      <li data-g="6"><b>s-Ⅲ-2</b>認識圓周率的意義，理解圓面積、圓周長、扇形面積與弧長之計算方式。</li>
+      <li data-g="6"><b>S-5-3</b>（五年級先備）扇形：扇形的定義。「圓心角」。扇形可視為圓的一部分。將扇形與分數結合（幾分之幾圓）。能畫出指定扇形。</li>
+    </ul>
+    <p class="src" data-g="6">圓周率一律用 3.14（S-6-3 備註）；扇形只出直接問題，圓心角限 30°～315° 中能化成簡單分數的角。</p>
+    <p class="src">來源：<a href="https://www.naer.edu.tw/upload/1/16/doc/815/十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校-數學領域.pdf">十二年國教課綱—數學領域（國家教育研究院）</a></p>
+  </details>
+</section>
+</main>
+<footer>Dora 製作</footer>
+
+<script id="core">
+/*CORE-START*/
+const PI_APPROX=3.14;
+const SECTOR_ANGLES=[30,45,60,90,120,135,150,180,210,225,240,270,300,315];
+function gcd(a,b){while(b){const t=a%b;a=b;b=t}return a}
+function ri(rnd,a,b){return a+Math.floor(rnd()*(b-a+1))}
+function pick(rnd,arr){return arr[Math.floor(rnd()*arr.length)]}
+function fmtH(h){const s=(h/100).toFixed(2);return s.replace(/\.?0+$/,'')}
+function fracOf(a){const g=gcd(a,360);return [a/g,360/g]}
+function fracTxt(a){const f=fracOf(a);return f[0]+'/'+f[1]}
+function genQ(grade,rnd){
+  if(grade===3){
+    const t=pick(rnd,['r2d','d2r','cr','cd','cmp','concept','concept']);
+    if(t==='r2d'){const r=ri(rnd,2,15);return {type:t,kind:'num',r,text:`一個圓的半徑是 ${r} 公分，直徑是幾公分？`,unit:'公分',ansH:2*r*100,fig:{k:'circle',r,show:'d'},steps:[`直徑是半徑的 2 倍`,`${r} × 2 = ${2*r}（公分）`]}}
+    if(t==='d2r'){const d=2*ri(rnd,2,15);return {type:t,kind:'num',d,text:`一個圓的直徑是 ${d} 公分，半徑是幾公分？`,unit:'公分',ansH:d/2*100,fig:{k:'circle',r:d/2,show:'r'},steps:[`半徑是直徑的一半`,`${d} ÷ 2 = ${d/2}（公分）`]}}
+    if(t==='cr'){const r=ri(rnd,2,10);return {type:t,kind:'num',r,text:`用圓規畫一個半徑 ${r} 公分的圓，圓規兩腳要張開幾公分？`,unit:'公分',ansH:r*100,fig:{k:'circle',r,show:'r'},steps:[`圓規兩腳張開的距離就是半徑`,`所以張開 ${r} 公分`]}}
+    if(t==='cd'){const d=2*ri(rnd,2,10);return {type:t,kind:'num',d,text:`要用圓規畫一個直徑 ${d} 公分的圓，圓規兩腳要張開幾公分？`,unit:'公分',ansH:d/2*100,fig:{k:'circle',r:d/2,show:'r'},steps:[`圓規兩腳張開的距離是半徑`,`半徑 = 直徑 ÷ 2 = ${d} ÷ 2 = ${d/2}（公分）`]}}
+    if(t==='cmp'){let a=ri(rnd,2,12),b=ri(rnd,3,24);while(2*a===b){b=ri(rnd,3,24)}const ans=2*a>b?'甲圓':'乙圓';return {type:t,kind:'choice',a,b,text:`甲圓的半徑是 ${a} 公分，乙圓的直徑是 ${b} 公分。哪一個圓比較大？`,choices:['甲圓','乙圓'],ans,fig:{k:'circle',r:a,show:'d'},steps:[`把甲圓的半徑換成直徑：${a} × 2 = ${2*a}（公分）`,`比直徑：${2*a} ${2*a>b?'>':'<'} ${b}，所以${ans}比較大`]}}
+    const bank=[
+      {text:'同一個圓裡，所有的半徑長度都一樣嗎？',choices:['都一樣長','不一樣長'],ans:'都一樣長',show:'many',steps:['從圓心到圓周上任何一點，距離都相同','所以同一個圓的半徑都一樣長']},
+      {text:'同一個圓裡，直徑是半徑的幾倍？',choices:['2 倍','3 倍','一半'],ans:'2 倍',show:'d',steps:['直徑通過圓心，由兩條半徑接成','所以直徑 = 半徑 × 2']},
+      {text:'從圓心到圓周上任一點的線段，叫做什麼？',choices:['半徑','直徑','圓周'],ans:'半徑',show:'r',steps:['一端在圓心、一端在圓周上的線段是半徑']},
+      {text:'通過圓心、兩端都在圓周上的線段，叫做什麼？',choices:['直徑','半徑','圓心'],ans:'直徑',show:'d',steps:['通過圓心、兩端都在圓周上的線段是直徑']},
+      {text:'用圓規畫圓時，針尖要放在哪裡？',choices:['圓心','圓周上','紙的邊邊'],ans:'圓心',show:'r',steps:['針尖固定在圓心不動','另一腳（筆）轉一圈畫出圓周']},
+      {text:'圓心在圓周上嗎？',choices:['不在，圓心在圓的正中間','在圓周上'],ans:'不在，圓心在圓的正中間',show:'r',steps:['圓周是圍成圓的那一圈線','圓心在正中間，不在圓周上']},
+      {text:'一條線段兩端都在圓周上，但是沒有通過圓心，它是直徑嗎？',choices:['不是直徑','是直徑'],ans:'不是直徑',show:'d',steps:['直徑一定要通過圓心','沒有通過圓心的，不是直徑']},
+      {text:'把圓形紙片對摺兩次再打開，兩條摺痕交叉的點是什麼？',choices:['圓心','圓周','半徑'],ans:'圓心',show:'d',steps:['每條摺痕都是直徑，都通過圓心','所以兩條摺痕的交叉點就是圓心']}
+    ];
+    const q=pick(rnd,bank);const r=ri(rnd,3,6);
+    return {type:'concept',kind:'choice',text:q.text,choices:q.choices.slice(),ans:q.ans,fig:{k:'circle',r,show:q.show},steps:q.steps};
+  }
+  const t=pick(rnd,['cd','cr','ar','ad','arc','sarea','arc','sarea','concept','frac']);
+  if(t==='cd'){const d=ri(rnd,2,30);const h=314*d;return {type:t,kind:'num',d,text:`直徑 ${d} 公分的圓，圓周長是多少公分？`,unit:'公分',ansH:h,fig:{k:'circle',r:d/2,show:'d'},steps:['圓周長 = 直徑 × 3.14',`${d} × 3.14 = ${fmtH(h)}（公分）`]}}
+  if(t==='cr'){const r=ri(rnd,1,20);const h=628*r;return {type:t,kind:'num',r,text:`半徑 ${r} 公分的圓，圓周長是多少公分？`,unit:'公分',ansH:h,fig:{k:'circle',r,show:'r'},steps:['圓周長 = 半徑 × 2 × 3.14',`${r} × 2 × 3.14 = ${fmtH(h)}（公分）`]}}
+  if(t==='ar'){const r=ri(rnd,1,20);const h=314*r*r;return {type:t,kind:'num',r,text:`半徑 ${r} 公分的圓，面積是多少平方公分？`,unit:'平方公分',ansH:h,fig:{k:'circle',r,show:'r',fill:true},steps:['圓面積 = 半徑 × 半徑 × 3.14',`${r} × ${r} × 3.14 = ${fmtH(h)}（平方公分）`]}}
+  if(t==='ad'){const d=2*ri(rnd,1,15);const r=d/2;const h=314*r*r;return {type:t,kind:'num',d,r,text:`直徑 ${d} 公分的圓，面積是多少平方公分？`,unit:'平方公分',ansH:h,fig:{k:'circle',r,show:'d',fill:true},steps:[`先求半徑：${d} ÷ 2 = ${r}（公分）`,`圓面積 = ${r} × ${r} × 3.14 = ${fmtH(h)}（平方公分）`]}}
+  if(t==='concept'){
+    const bank=[
+      {text:'不論圓的大小，「圓周長 ÷ 直徑」都大約是多少？',choices:['3.14','2','4'],ans:'3.14',fig:{k:'circle',r:4,show:'d'},steps:['圓周長大約是直徑的 3.14 倍','這個數叫做圓周率']},
+      {text:'圓周長要怎麼算？',choices:['直徑 × 3.14','半徑 × 半徑 × 3.14','直徑 × 直徑'],ans:'直徑 × 3.14',fig:{k:'circle',r:4,show:'d'},steps:['圓周長 = 直徑 × 3.14 = 半徑 × 2 × 3.14']},
+      {text:'圓面積要怎麼算？',choices:['半徑 × 半徑 × 3.14','直徑 × 3.14','半徑 × 2 × 3.14'],ans:'半徑 × 半徑 × 3.14',fig:{k:'circle',r:4,show:'r',fill:true},steps:['把圓切拼成近似長方形','長 ≈ 半徑 × 3.14，寬 ≈ 半徑','圓面積 = 半徑 × 半徑 × 3.14']},
+      {text:'扇形的「圓心角 : 360」和「弧長 : 圓周長」的關係是？',choices:['兩個比相等','沒有關係','剛好相反'],ans:'兩個比相等',fig:{k:'sector',r:4,a:90},steps:['圓心角佔 360 度的幾分之幾','弧長就佔圓周長的幾分之幾']}
+    ];
+    const q=pick(rnd,bank);return {type:'concept',kind:'choice',text:q.text,choices:q.choices.slice(),ans:q.ans,fig:q.fig,steps:q.steps};
+  }
+  if(t==='frac'){
+    const a=pick(rnd,SECTOR_ANGLES);const ans=fracTxt(a);const opts=new Set([ans]);
+    while(opts.size<3){const b=pick(rnd,SECTOR_ANGLES);opts.add(fracTxt(b))}
+    return {type:'frac',kind:'choice',a,text:`圓心角 ${a} 度的扇形，是幾分之幾圓？`,choices:[...opts],ans,fig:{k:'sector',r:4,a,fill:true},steps:[`圓心角 ÷ 360 = ${a}/360`,`約分：${a}/360 = ${ans}`]};
+  }
+  // sectors: direct problems only, angle from SECTOR_ANGLES, answers exact to 0.01
+  let r,a,ok=false;
+  while(!ok){r=ri(rnd,1,20);a=pick(rnd,SECTOR_ANGLES);ok=t==='arc'?(r*a)%90===0:(r*r*a)%180===0}
+  const useFrac=rnd()<0.4;const f=fracOf(a);const fT=f[0]+'/'+f[1];
+  const desc=useFrac?`半徑 ${r} 公分的 ${fT} 圓（扇形）`:`半徑 ${r} 公分、圓心角 ${a} 度的扇形`;
+  if(t==='arc'){const h=628*r*a/360;return {type:t,kind:'num',r,a,text:`${desc}，弧長是多少公分？`,unit:'公分',ansH:h,fig:{k:'sector',r,a},steps:[`這個扇形是圓的 ${a}/360 = ${fT}`,`圓周長 = ${r} × 2 × 3.14 = ${fmtH(628*r)}（公分）`,`弧長 = ${fmtH(628*r)} × ${fT} = ${fmtH(h)}（公分）`]}}
+  const h=314*r*r*a/360;
+  return {type:t,kind:'num',r,a,text:`${desc}，面積是多少平方公分？`,unit:'平方公分',ansH:h,fig:{k:'sector',r,a,fill:true},steps:[`這個扇形是圓的 ${a}/360 = ${fT}`,`圓面積 = ${r} × ${r} × 3.14 = ${fmtH(314*r*r)}（平方公分）`,`扇形面積 = ${fmtH(314*r*r)} × ${fT} = ${fmtH(h)}（平方公分）`]};
+}
+function normNum(s){return String(s).replace(/[０-９．]/g,c=>c==='．'?'.':String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[，,\s]/g,'').trim()}
+function checkAns(q,input){
+  if(q.kind==='choice')return input===q.ans;
+  const s=normNum(input);if(!/^-?\d+(\.\d+)?$/.test(s))return null;
+  return Math.abs(Number(s)*100-q.ansH)<1e-6;
+}
+/*CORE-END*/
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const store={get(){try{return JSON.parse(localStorage.getItem('dora-circle')||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem('dora-circle',JSON.stringify(Object.assign(store.get(),o)))}catch(e){}}};
+const prefs=store.get();
+const root=document.documentElement;
+const rnd=Math.random;
+const deg=Math.PI/180;
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function applyTheme(t){root.dataset.theme=t;$('#themeBtn').textContent=t==='dark'?'淺色':'深色'}
+function applyFs(fs){root.style.setProperty('--fs',fs+'px');document.querySelectorAll('[data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs==fs));redrawAll()}
+function applyTeach(on){root.classList.toggle('teacher',on);if(typeof drawTeams==='function')try{drawTeams()}catch(e){}$('#teachBtn').setAttribute('aria-pressed',on);$('#teachBtn').textContent='老師模式'}
+$('#teachBtn').onclick=()=>{const on=!root.classList.contains('teacher');applyTeach(on);store.set({teacher:on})};
+const setPop=$('#setPop'),setBtn=$('#setBtn');setBtn.onclick=e=>{e.stopPropagation();setPop.hidden=!setPop.hidden;setBtn.setAttribute('aria-expanded',!setPop.hidden)};document.addEventListener('click',e=>{if(!setPop.hidden&&!e.target.closest('.setwrap')){setPop.hidden=true;setBtn.setAttribute('aria-expanded','false')}});
+$('#themeBtn').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t);store.set({theme:t})};
+document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{applyFs(b.dataset.fs);store.set({fs:b.dataset.fs})});
+function put(el,g,label){el.innerHTML=`<svg xmlns="${NS}" role="img" aria-label="${label}">${g}</svg>`;if(window._updT)later(window._updT)}
+function size(el){return {W:el.clientWidth,H:el.clientHeight}}
+function loc(el,e){const b=el.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top,W:b.width,H:b.height}}
+function later(fn){if(fn._q)return;fn._q=1;requestAnimationFrame(()=>{fn._q=0;fn()})}
+/* 拖曳：按住圖上任何位置即可拖，iOS / LINE 內建瀏覽器也不會捲動頁面 */
+function dragOn(el,move,start,end){
+  let on=false;
+  el.addEventListener('pointerdown',e=>{if(start&&start(e)===false)return;on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}move(e);e.preventDefault()});
+  el.addEventListener('pointermove',e=>{if(on){move(e);e.preventDefault()}});
+  const stop=()=>{if(on){on=false;end&&end()}};
+  el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',stop);
+  el.addEventListener('touchstart',e=>{if(e.touches.length===1&&(!start||start._ok!==false))e.preventDefault()},{passive:false});
+  el.addEventListener('touchmove',e=>{e.preventDefault()},{passive:false});
+}
+function arcPath(cx,cy,R,a0,a1){const x0=cx+R*Math.cos(a0),y0=cy-R*Math.sin(a0),x1=cx+R*Math.cos(a1),y1=cy-R*Math.sin(a1);return `M${cx},${cy} L${x0},${y0} A${R},${R} 0 ${(a1-a0)>Math.PI?1:0} 0 ${x1},${y1} Z`}
+function animate(ms,step,done){if(reduce()){step(1);done&&done();return 0}const t0=performance.now();let id;const go=now=>{const p=Math.min(1,(now-t0)/ms);step(p);if(p<1)id=requestAnimationFrame(go);else done&&done()};id=requestAnimationFrame(go);return ()=>cancelAnimationFrame(id)}
+const ease=p=>p<.5?2*p*p:1-(-2*p+2)**2/2;
+
+/* ---------- 3a 認識圓 ---------- */
+const s3={r:5,ang:-35*deg,showD:true,extra:[]};
+const f3a=$('#f3a');
+function k3a(W,H){return (Math.min(W,H)-40)/24}
+function draw3a(){
+  const {W,H}=size(f3a);if(!W)return;
+  const k=k3a(W,H),cx=W/2,cy=H/2,R=s3.r*k,c=Math.cos(s3.ang),s=Math.sin(s3.ang);
+  const px=cx+R*c,py=cy+R*s;
+  let g=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--green2)" stroke="var(--green)" stroke-width="4"/>`;
+  s3.extra.forEach(a=>{const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 4"/><circle cx="${x}" cy="${y}" r="4" fill="var(--blue)"/>`});
+  if(s3.showD){const a=s3.ang+Math.PI/2,dc=Math.cos(a),ds=Math.sin(a);
+    g+=`<line x1="${cx+R*dc}" y1="${cy+R*ds}" x2="${cx-R*dc}" y2="${cy-R*ds}" stroke="var(--wood)" stroke-width="4"/>`;
+    const sm=R<80,lx=Math.min(W-52,Math.max(52,sm?cx-(R+34)*dc:cx-R*0.55*dc-22*c)),ly=Math.min(H-10,Math.max(18,sm?cy-(R+34)*ds+5:cy-R*0.55*ds-22*s));
+    g+=`<text x="${lx}" y="${ly}" text-anchor="middle" fill="var(--wood)">直徑 ${s3.r*2} 公分</text>`}
+  g+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="var(--coral)" stroke-width="5" stroke-linecap="round"/>`;
+  const nx=-s,ny=c,step=k>=15?1:2;
+  for(let i=1;i<=Math.floor(s3.r);i++){const tx=cx+i*k*c,ty=cy+i*k*s;g+=`<line x1="${tx-nx*6}" y1="${ty-ny*6}" x2="${tx+nx*6}" y2="${ty+ny*6}" stroke="var(--coral)" stroke-width="2"/>`;
+    if(i%step===0&&i<s3.r)g+=`<text class="s" x="${tx-nx*16}" y="${ty-ny*16+4}" text-anchor="middle" fill="var(--mute)">${i}</text>`}
+  const mx=(cx+px)/2,my=(cy+py)/2;
+  const smr=R<80,anc=!smr?'middle':(c>.3?'start':(c<-.3?'end':'middle')),rlx=Math.min(W-8,Math.max(8,smr?cx+(R+36)*c:mx+nx*22)),rly=Math.min(H-24,Math.max(18,smr?cy+(R+36)*s+(Math.abs(c)<=.3?(s>0?14:-4):5):my+ny*22+5));g+=`<text x="${rlx}" y="${rly}" fill="var(--coral)" text-anchor="${anc}">半徑 ${s3.r} 公分</text>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/><text x="${cx-c*18-8}" y="${cy-s*18+5}" fill="var(--ink)" text-anchor="end">圓心</text>`;
+  g+=R<80?`<text x="${cx-(R+44)*c}" y="${cy-(R+44)*s+5}" fill="var(--green)" text-anchor="middle">圓周</text>`:`<text x="${cx}" y="${Math.max(16,cy-R-8)}" fill="var(--green)" text-anchor="middle">圓周</text>`;
+  g+=`<circle cx="${px}" cy="${py}" r="30" fill="var(--coral)" opacity=".15"/><circle cx="${px}" cy="${py}" r="16" fill="var(--coral)" stroke="var(--paper)" stroke-width="3"/>`;
+  put(f3a,g+`<text class="s" x="10" y="${H-10}" fill="var(--mute)">按住任何地方拖動</text>`,'可拖動的圓');
+  $('#o3r').textContent=s3.r;$('#o3d').textContent=s3.r*2;$('#r3a').value=s3.r;$('#o3rs').textContent=s3.r+' 公分';
+  $('#n3same').textContent=s3.extra.length?`畫了 ${s3.extra.length+1} 條半徑，每一條都是 ${s3.r} 公分！直徑 = ${s3.r} × 2 = ${s3.r*2} 公分。`:(s3.r>=12?'已經是最大的 12 公分囉！':'同一個圓，所有半徑都一樣長；直徑 = 半徑 × 2。');
+}
+dragOn(f3a,e=>{const p=loc(f3a,e);const k=k3a(p.W,p.H);const x=p.x-p.W/2,y=p.y-p.H/2;if(Math.hypot(x,y)<4)return;
+  s3.ang=Math.atan2(y,x);s3.r=Math.min(12,Math.max(1,Math.round(Math.hypot(x,y)/k*2)/2));later(draw3a)});
+$('#r3a').oninput=e=>{s3.r=+e.target.value;draw3a()};
+$('#b3d').onclick=e=>{s3.showD=!s3.showD;e.currentTarget.setAttribute('aria-pressed',s3.showD);draw3a()};
+$('#b3more').onclick=()=>{for(let i=0;i<3&&s3.extra.length<15;i++)s3.extra.push(rnd()*Math.PI*2);draw3a()};
+$('#b3clr').onclick=()=>{s3.extra=[];draw3a()};
+
+/* ---------- 3b 線段偵探 ---------- */
+const s3b={segs:[],sel:new Set(),task:'d',checked:false};const done3b={d:false,r:false};
+const f3b=$('#f3b');
+function newSegs(){
+  for(let tries=0;tries<200;tries++){
+    const free=new Set([...Array(12).keys()]);const take=i=>{i=((i%12)+12)%12;if(!free.has(i))return false;free.delete(i);return true};
+    const segs=[];let ok=true;const rs=()=>Math.floor(rnd()*12);
+    const want=[['d',2],['r',2],['c',1],['x',1]];
+    for(const [t,n] of want)for(let j=0;j<n&&ok;j++){let done=false;
+      for(let a=0;a<40&&!done;a++){const i=rs();
+        if(t==='d'&&free.has(i)&&free.has((i+6)%12)){take(i);take(i+6);segs.push({t,a:i*30+rnd()*8,b:i*30+180});done=true}
+        else if(t==='c'&&free.has(i)&&free.has((i+4)%12)){take(i);take(i+4);segs.push({t,a:i*30,b:i*30+120});done=true}
+        else if((t==='r'||t==='x')&&free.has(i)){take(i);segs.push({t,a:i*30+rnd()*6});done=true}}
+      if(!done)ok=false}
+    if(ok){segs.forEach(s=>{if(s.t==='d')s.b=s.a+180});const L='ABCDEF'.split('');segs.sort(()=>rnd()-.5).forEach((s,i)=>s.n=L[i]);s3b.segs=segs;break}
+  }
+  s3b.sel=new Set();s3b.checked=false;msg3b();draw3b();
+}
+function geo3b(W,H){const R=Math.min(W,H)/2-34;return {cx:W/2,cy:H/2,R}}
+function ends(s,G){const P=a=>[G.cx+G.R*Math.cos(a*deg),G.cy-G.R*Math.sin(a*deg)];
+  if(s.t==='d'||s.t==='c')return [P(s.a),P(s.b)];if(s.t==='r')return [[G.cx,G.cy],P(s.a)];
+  return [[G.cx,G.cy],[G.cx+G.R*.55*Math.cos(s.a*deg),G.cy-G.R*.55*Math.sin(s.a*deg)]]}
+function labelPos(s,G){const[a,b]=ends(s,G);let x,y;
+  if(s.t==='c'){x=(a[0]+b[0])/2;y=(a[1]+b[1])/2;const dx=x-G.cx,dy=y-G.cy,l=Math.hypot(dx,dy)||1;return [x-dx/l*16,y-dy/l*16]}
+  if(s.t==='x'){return [b[0]+Math.cos(s.a*deg)*16,b[1]-Math.sin(s.a*deg)*16]}
+  const f=s.t==='d'?.88:.8;x=a[0]+(b[0]-a[0])*f;y=a[1]+(b[1]-a[1])*f;const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);return [x-dy/l*15,y+dx/l*15]}
+function draw3b(){
+  const {W,H}=size(f3b);if(!W)return;const G=geo3b(W,H);
+  let g=`<circle cx="${G.cx}" cy="${G.cy}" r="${G.R}" fill="var(--green2)" stroke="var(--green)" stroke-width="4"/>`;
+  const right=s=>s.t===s3b.task;
+  s3b.segs.forEach(s=>{const[a,b]=ends(s,G);const sel=s3b.sel.has(s.n);let col='var(--mute)',w=sel?7:3.5,da='';
+    if(s3b.checked){if(sel&&right(s))col='var(--green)';else if(sel)col='var(--coral)';else if(right(s)){col='var(--sun)';da='8 6';w=5}}
+    else if(sel)col='var(--blue)';
+    g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${da}"/>`;
+    g+=`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="${col}"/><circle cx="${b[0]}" cy="${b[1]}" r="3.5" fill="${col}"/>`});
+  g+=`<circle cx="${G.cx}" cy="${G.cy}" r="5" fill="var(--ink)"/>`;
+  s3b.segs.forEach(s=>{const[x,y]=labelPos(s,G);g+=`<circle cx="${x}" cy="${y}" r="12" fill="${s3b.sel.has(s.n)?'var(--blue)':'var(--paper)'}" stroke="var(--line)"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="${s3b.sel.has(s.n)?'var(--paper)':'var(--ink)'}" style="stroke:none">${s.n}</text>`});
+  put(f3b,g,'找直徑和半徑');
+}
+function msg3b(html,cls){const m=$('#m3b');m.className='msg'+(cls?' '+cls:'');m.innerHTML=html||(s3b.task==='d'?'任務：點出圖上<b>所有的直徑</b>。':'任務：點出圖上<b>所有的半徑</b>。')}
+f3b.addEventListener('click',e=>{if(s3b.checked)return;const p=loc(f3b,e);const G=geo3b(p.W,p.H);let best=null,bd=22;
+  s3b.segs.forEach(s=>{const[a,b]=ends(s,G);const[lx,ly]=labelPos(s,G);const dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.y-a[1])*dy)/(dx*dx+dy*dy)));
+    const d=Math.min(Math.hypot(p.x-a[0]-t*dx,p.y-a[1]-t*dy),Math.hypot(p.x-lx,p.y-ly));if(d<bd){bd=d;best=s}});
+  if(best){s3b.sel.has(best.n)?s3b.sel.delete(best.n):s3b.sel.add(best.n);draw3b()}});
+const why={d:'通過圓心，兩端都在圓周上，是直徑',r:'從圓心到圓周，是半徑',c:'兩端在圓周上，但沒有通過圓心，不是直徑',x:'從圓心出發，但沒有碰到圓周，不是半徑'};
+$('#c3bchk').onclick=()=>{if(s3b.checked)return;s3b.checked=true;const ans=s3b.segs.filter(s=>s.t===s3b.task).map(s=>s.n);
+  const ok=ans.length===s3b.sel.size&&ans.every(n=>s3b.sel.has(n));if(ok)done3b[s3b.task]=true;
+  const list=s3b.segs.slice().sort((a,b)=>a.n<b.n?-1:1).map(s=>`<li>${s.n}：${why[s.t]}</li>`).join('');
+  msg3b((ok?'<b>全部答對！</b>':'<b>再看看：</b>綠色是對的，紅色選錯了，黃色虛線是漏掉的。')+`<ul>${list}</ul>`,ok?'ok':'no');draw3b()};
+$('#c3bnew').onclick=newSegs;
+$('#task3b').onclick=e=>{const b=e.target.closest('button');if(!b)return;s3b.task=b.dataset.t;document.querySelectorAll('#task3b button').forEach(x=>x.setAttribute('aria-pressed',x===b));s3b.sel=new Set();s3b.checked=false;msg3b();draw3b()};
+
+/* ---------- 3c 摺紙找圓心 ---------- */
+const s3c={step:0,p:1,stop:null};const f3c=$('#f3c');
+function draw3c(){
+  const {W,H}=size(f3c);if(!W)return;const R=Math.min(W,H)/2-34,cx=W/2,cy=H/2;const st=s3c.step,p=ease(s3c.p);
+  const paper='fill="var(--wood2)" stroke="var(--wood)" stroke-width="3"',back='fill="var(--sun2)" stroke="var(--wood)" stroke-width="3"';
+  const bottom=`M${cx-R},${cy} A${R},${R} 0 0 0 ${cx+R},${cy} Z`,top=`M${cx-R},${cy} A${R},${R} 0 0 1 ${cx+R},${cy} Z`;
+  const qR=`M${cx},${cy} L${cx+R},${cy} A${R},${R} 0 0 1 ${cx},${cy+R} Z`,qL=`M${cx},${cy} L${cx},${cy+R} A${R},${R} 0 0 1 ${cx-R},${cy} Z`;
+  let g='';
+  if(st===0)g=`<circle cx="${cx}" cy="${cy}" r="${R}" ${paper}/><text x="${cx}" y="${cy+5}" text-anchor="middle" fill="var(--mute)">圓心在哪裡呢？</text>`;
+  else if(st===1){const s=1-2*p;g=`<path d="${bottom}" ${paper}/><path d="${top}" ${s<0?back:paper} transform="matrix(1,0,0,${s},0,${cy*(1-s)})"/>`;
+    if(p>=1)g+=`<text x="${cx}" y="${cy+R+22>H-6?H-8:cy+R+22}" text-anchor="middle" fill="var(--mute)">對摺成半圓</text>`}
+  else if(st===2){const s=1-2*p;g=`<path d="${qR}" ${back}/><path d="${qL}" ${s<0?paper:back} transform="matrix(${s},0,0,1,${cx*(1-s)},0)"/>`;
+    if(p>=1)g+=`<text x="${cx+R/2}" y="${cy-12}" text-anchor="middle" fill="var(--mute)">再對摺</text>`}
+  else{g=`<circle cx="${cx}" cy="${cy}" r="${R}" ${paper}/><line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="var(--wood)" stroke-width="2.5" stroke-dasharray="7 5"/><line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" stroke="var(--wood)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="${4+3*p}" fill="var(--coral)"/><text x="${cx+12}" y="${cy-12}" fill="var(--coral)" class="l">圓心</text><text x="${cx-R*.62}" y="${cy-10}" text-anchor="middle" fill="var(--wood)">摺痕＝直徑</text><text x="${cx+10}" y="${cy+R*.7}" fill="var(--wood)">摺痕＝直徑</text>`}
+  put(f3c,g,'摺紙找圓心');
+  document.querySelectorAll('#st3c li').forEach((li,i)=>li.classList.toggle('now',i===st));
+  $('#c3cprev').disabled=st===0;$('#c3cnext').disabled=st===3;
+}
+function go3c(st){if(s3c.stop)s3c.stop();s3c.step=st;s3c.p=st===0?1:0;draw3c();if(st>0)s3c.stop=animate(1800,p=>{s3c.p=p;draw3c()})}
+$('#c3cnext').onclick=()=>go3c(Math.min(3,s3c.step+1));$('#c3cprev').onclick=()=>go3c(Math.max(0,s3c.step-1));$('#c3cre').onclick=()=>go3c(0);
+
+/* ---------- 3d 圓規 ---------- */
+const s3d={r:4,step:0,prog:0,last:null,stop:null,drawn:false};const done3d=new Set();const f3d=$('#f3d');
+function geo3d(W,H){const k=Math.min((W-40)/12.4,(H-36)/12.4);return {k,cx:W/2,cy:H/2}}
+function draw3d(){
+  const {W,H}=size(f3d);if(!W)return;const {k}=geo3d(W,H);const R=s3d.r*k;const st=s3d.step;
+  let cx=W/2,cy=H/2,g='';
+  if(st===0){cx=W/2-3.5*k;cy=H/2-10;const y=cy+18;
+    g+=`<rect x="${cx-k*.4}" y="${y}" width="${k*7.8}" height="36" rx="5" fill="var(--wood2)" stroke="var(--wood)"/>`;
+    for(let i=0;i<=7;i++){const x=cx+i*k;g+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+14}" stroke="var(--wood)" stroke-width="2"/><text x="${x}" y="${y+31}" text-anchor="middle" fill="var(--ink)">${i}</text>`;if(i<7)g+=`<line x1="${x+k/2}" y1="${y}" x2="${x+k/2}" y2="${y+8}" stroke="var(--wood)"/>`}
+    g+=`<line x1="${cx}" y1="${y-4}" x2="${cx+R}" y2="${y-4}" stroke="var(--coral)" stroke-width="3"/><text x="${cx+R/2}" y="${y-10}" text-anchor="middle" fill="var(--coral)">${s3d.r} 公分</text>`}
+  const th=st===3?2*Math.PI:(st===2?s3d.prog:0);
+  if(st>=2&&th>0){if(th>=2*Math.PI-1e-6)g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--blue)" stroke-width="3.5"/>`;
+    else g+=`<path d="M${cx+R},${cy} A${R},${R} 0 ${th>Math.PI?1:0} 0 ${cx+R*Math.cos(th)},${cy-R*Math.sin(th)}" fill="none" stroke="var(--blue)" stroke-width="3.5"/>`}
+  if(st===3){g+=[0,72,144,216,288].map(a=>`<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(a*deg)}" y2="${cy-R*Math.sin(a*deg)}" stroke="var(--coral)" stroke-width="2.5" stroke-dasharray="5 4"/>`).join('');
+    g+=`<text x="${cx+R*0.5}" y="${cy-10}" fill="var(--coral)" text-anchor="middle">${s3d.r} 公分</text>`}
+  if(st>=1)g+=`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/><text x="${cx-10}" y="${cy+20}" text-anchor="end" fill="var(--ink)">圓心</text>`;
+  if(st<3){const px=cx+R*Math.cos(th),py=cy-R*Math.sin(th),mx=(cx+px)/2,my=(cy+py)/2,nx=-Math.sin(th),ny=-Math.cos(th);
+    const h=Math.max(46,R*0.75),hx=mx+nx*h,hy=my+ny*h;
+    g+=`<line x1="${hx}" y1="${hy}" x2="${cx}" y2="${cy}" stroke="var(--mute)" stroke-width="7" stroke-linecap="round"/><line x1="${hx}" y1="${hy}" x2="${px}" y2="${py}" stroke="var(--green)" stroke-width="7" stroke-linecap="round"/>`;
+    g+=`<circle cx="${px}" cy="${py}" r="6" fill="var(--sun)"/><circle cx="${hx}" cy="${hy}" r="9" fill="var(--wood)"/><line x1="${hx}" y1="${hy}" x2="${hx+nx*22}" y2="${hy+ny*22}" stroke="var(--wood)" stroke-width="8" stroke-linecap="round"/>`;
+    g+=`<text class="s" x="${cx-8}" y="${cy-8}" text-anchor="end" fill="var(--mute)">針尖</text><text class="s" x="${px+10}" y="${py+16}" fill="var(--green)">筆尖</text>`;
+    if(st===2)g+=`<text x="10" y="${H-10}" fill="var(--coral)">用手指按住圖，繞著圓心轉一圈 ${Math.round(th/(2*Math.PI)*100)}%</text>`}
+  if(st===3&&s3d.drawn)done3d.add(s3d.r);put(f3d,g,'圓規畫圓模擬');
+  document.querySelectorAll('#st3d li').forEach((li,i)=>li.classList.toggle('now',i===st));
+  document.querySelectorAll('#st3d .sr').forEach(s=>s.textContent=s3d.r);
+  $('#o3d2').textContent=s3d.r+' 公分';$('#c3dprev').disabled=st===0;$('#c3dnext').disabled=st===3;$('#c3dauto').disabled=st===3;
+}
+function set3d(st){if(s3d.stop){s3d.stop();s3d.stop=null}s3d.step=st;if(st<=2){s3d.prog=0;s3d.drawn=false}draw3d()}
+$('#c3dnext').onclick=()=>{if(s3d.step===2)set3d(3);else set3d(s3d.step+1)};
+$('#c3dprev').onclick=()=>set3d(Math.max(0,s3d.step-1));
+$('#c3dre').onclick=()=>set3d(0);
+$('#c3dauto').onclick=()=>{if(s3d.stop)s3d.stop();s3d.step=2;const from=s3d.prog;s3d.stop=animate(4500*(1-from/(2*Math.PI))+100,p=>{s3d.prog=from+(2*Math.PI-from)*p;draw3d()},()=>{s3d.stop=null;s3d.step=3;s3d.drawn=true;draw3d()})};
+$('#r3d').oninput=e=>{s3d.r=+e.target.value;draw3d()};
+dragOn(f3d,e=>{if(s3d.step!==2)return;const p=loc(f3d,e);const a=Math.atan2(-(p.y-p.H/2),p.x-p.W/2);
+  if(s3d.last!==null){let d=a-s3d.last;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;s3d.prog=Math.min(2*Math.PI,s3d.prog+Math.abs(d))}
+  s3d.last=a;if(s3d.prog>=2*Math.PI){s3d.step=3;s3d.drawn=true}later(draw3d)},
+  e=>{if(s3d.step===1){set3d(2)}if(s3d.step!==2)return false;if(s3d.stop){s3d.stop();s3d.stop=null}s3d.last=null},()=>{s3d.last=null});
+
+/* ---------- 3e 圓的圖案 ---------- */
+const s3e={r:2,cs:[]};const f3e=$('#f3e');const cols3e=['var(--coral)','var(--green)','var(--blue)','var(--wood)','var(--sun)'];
+function grid3e(W,H){const k=Math.max(18,Math.min(34,W/14));const nx=Math.floor((W-16)/k),ny=Math.floor((H-16)/k);return {k,nx,ny,ox:(W-nx*k)/2,oy:(H-ny*k)/2}}
+function draw3e(){
+  const {W,H}=size(f3e);if(!W)return;const G=grid3e(W,H);let g='';
+  for(let i=0;i<=G.nx;i++)g+=`<line x1="${G.ox+i*G.k}" y1="${G.oy}" x2="${G.ox+i*G.k}" y2="${G.oy+G.ny*G.k}" stroke="var(--line)" stroke-width="1"/>`;
+  for(let j=0;j<=G.ny;j++)g+=`<line x1="${G.ox}" y1="${G.oy+j*G.k}" x2="${G.ox+G.nx*G.k}" y2="${G.oy+j*G.k}" stroke="var(--line)" stroke-width="1"/>`;
+  g+=`<clipPath id="cp3e"><rect x="${G.ox}" y="${G.oy}" width="${G.nx*G.k}" height="${G.ny*G.k}"/></clipPath><g clip-path="url(#cp3e)">`;
+  s3e.cs.forEach((c,i)=>{const x=G.ox+c.i*G.k,y=G.oy+c.j*G.k;const col=cols3e[c.r%5];g+=`<circle cx="${x}" cy="${y}" r="${c.r*G.k}" fill="${col}" fill-opacity=".12" stroke="${col}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="3.5" fill="${col}"/>`});
+  g+='</g>';
+  put(f3e,g,'方格紙上的圓圖案');
+  document.querySelectorAll('#rad3e button').forEach(b=>b.classList.toggle('on',+b.dataset.r===s3e.r));
+  const n=s3e.cs.length;const by={};s3e.cs.forEach(c=>by[c.r]=(by[c.r]||0)+1);
+  $('#m3e').textContent=n?`已畫 ${n} 個圓：`+Object.keys(by).sort().map(r=>`半徑 ${r} 公分 ${by[r]} 個`).join('、'):'還沒有畫圓。點方格紙的交叉點放圓心。';
+}
+$('#rad3e').innerHTML=[1,2,3,4,5].map(r=>`<button data-r="${r}">${r} 公分</button>`).join('');
+$('#rad3e').onclick=e=>{const b=e.target.closest('button');if(b){s3e.r=+b.dataset.r;draw3e()}};
+f3e.addEventListener('click',e=>{const p=loc(f3e,e);const G=grid3e(p.W,p.H);const i=Math.round((p.x-G.ox)/G.k),j=Math.round((p.y-G.oy)/G.k);if(i<0||j<0||i>G.nx||j>G.ny)return;s3e.cs.push({i,j,r:s3e.r});draw3e()});
+$('#c3eundo').onclick=()=>{s3e.cs.pop();draw3e()};$('#c3eclr').onclick=()=>{s3e.cs=[];draw3e()};
+$('#pre3e').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {W,H}=size(f3e);const G=grid3e(W,H);const ci=Math.floor(G.nx/2),cj=Math.floor(G.ny/2);
+  const P={ring:[[0,0,1],[0,0,2],[0,0,3],[0,0,4]],flower:[[0,0,2],[2,0,2],[-2,0,2],[0,2,2],[0,-2,2]],worm:[[-5,0,1],[-3,0,1],[-1,0,1],[1,0,1],[3,0,1],[5,-1,2]]}[b.dataset.p];
+  s3e.cs=P.map(([i,j,r])=>({i:ci+i,j:cj+j,r}));draw3e()};
+
+/* ---------- 6a 量一量 ---------- */
+const objs=[{n:'瓶蓋',d:3,c:9.4},{n:'杯口',d:8,c:25.2},{n:'盤子',d:20,c:62.8},{n:'時鐘',d:25,c:78.4},{n:'呼拉圈',d:70,c:219.6}];
+const s6a={cur:null,t:0,rows:[],stop:null};const f6a=$('#f6a');
+const ratio=o=>Math.round(o.c*100/o.d)/100;
+function objDeco(o,cx,cy,R){let g='';
+  if(o.n==='瓶蓋'){for(let i=0;i<36;i++){const a=i*10*deg;g+=`<line x1="${cx+R*.86*Math.cos(a)}" y1="${cy+R*.86*Math.sin(a)}" x2="${cx+R*.98*Math.cos(a)}" y2="${cy+R*.98*Math.sin(a)}" stroke="var(--green)" stroke-width="1.5" opacity=".6"/>`}}
+  else if(o.n==='杯口'){g+=`<circle cx="${cx}" cy="${cy}" r="${R*.82}" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2" opacity=".8"/>`}
+  else if(o.n==='盤子'){g+=`<circle cx="${cx}" cy="${cy}" r="${R*.62}" fill="none" stroke="var(--green)" stroke-width="2" opacity=".55"/>`}
+  else if(o.n==='時鐘'){for(let i=0;i<12;i++){const a=i*30*deg;g+=`<line x1="${cx+R*.78*Math.cos(a)}" y1="${cy+R*.78*Math.sin(a)}" x2="${cx+R*.9*Math.cos(a)}" y2="${cy+R*.9*Math.sin(a)}" stroke="var(--ink)" stroke-width="2"/>`}
+    g+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R*.55}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx+R*.4}" y2="${cy+R*.15}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`}
+  else{g+=`<circle cx="${cx}" cy="${cy}" r="${R*.9}" fill="var(--bg)" stroke="none"/>`;for(let i=0;i<12;i++){const a0=i*30*deg;g+=`<path d="M${cx+R*.95*Math.cos(a0)},${cy+R*.95*Math.sin(a0)} A${R*.95},${R*.95} 0 0 1 ${cx+R*.95*Math.cos(a0+15*deg)},${cy+R*.95*Math.sin(a0+15*deg)}" stroke="var(--sun)" stroke-width="${Math.max(3,R*.08)}" fill="none"/>`}}
+  return g}
+function draw6a(){
+  const {W,H}=size(f6a);if(!W)return;const o=s6a.cur;
+  if(!o){put(f6a,`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" class="l">點下面的物品，開始量</text>`,'量圓周長');return}
+  const s=Math.min((W-40)/o.c,(H-170)/o.d);const D=o.d*s,R=D/2,C=o.c*s;
+  const x0=(W-C)/2,top=Math.max(30,(H-(D+170))/2+30),cx=x0+R,cy=top+R,gy=top+D+22;const t=s6a.t;
+  const seg=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));const pW=ease(seg(0,.28)),pM=ease(seg(.34,.66)),pB=seg(.7,.97);
+  let g=`<line x1="${x0-8}" y1="${gy}" x2="${x0+C+8}" y2="${gy}" stroke="var(--line)" stroke-width="2"/>`;
+  // 物品
+  const fade=1-.65*pM;
+  g+=`<g opacity="${fade}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--green2)" stroke="var(--green)" stroke-width="3"/>${objDeco(o,cx,cy,R)}</g>`;
+  g+=`<line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="var(--wood)" stroke-width="4"/><text x="${cx}" y="${cy-8}" text-anchor="middle" fill="var(--wood)">直徑 ${o.d}</text>`;
+  // 繩子：先繞一圈，再拉直（每一點從圓上移到直線上）
+  if(pW>0){const N=90,pts=[];const span=pM>0?1:pW;
+    for(let i=0;i<=N;i++){const u=i/N*span;const a=Math.PI/2+u*2*Math.PI;const xc=cx+R*Math.cos(a),yc=cy+R*Math.sin(a);const xl=x0+u*C,yl=gy;
+      pts.push(`${(xc+(xl-xc)*pM).toFixed(1)},${(yc+(yl-yc)*pM).toFixed(1)}`)}
+    g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--coral)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(pM===0)g+=`<text x="${cx+R+10}" y="${cy+5}" fill="var(--coral)">用繩子繞一圈</text>`}
+  if(pM>=1)g+=`<text x="${x0+C}" y="${gy-10}" text-anchor="end" fill="var(--coral)">圓周長 ${o.c} 公分</text>`;
+  // 直徑一段一段排在下面
+  if(pB>0){const by=gy+12;const n=Math.min(o.c/o.d,pB*(o.c/o.d+.4));
+    for(let i=0;i<4;i++){const a=i,b=Math.min(i+1,n);if(b<=a)break;const xa=x0+a*D,xb=x0+b*D;
+      g+=`<rect x="${xa}" y="${by}" width="${xb-xa}" height="16" fill="${i%2?'var(--blue)':'var(--wood)'}" stroke="var(--paper)" stroke-width="1"/>`;
+      if(b-a>=.98)g+=`<text x="${(xa+xb)/2}" y="${by+12}" text-anchor="middle" fill="#fff" style="stroke:none" class="s">${i+1}</text>`}
+    if(t>=1){const r=ratio(o);g+=`<text x="${x0+3*D+(C-3*D)/2}" y="${by+34}" text-anchor="middle" fill="var(--blue)" class="s">多一點</text>`;
+      g+=`<text x="${W/2}" y="${by+60}" text-anchor="middle" fill="var(--ink)" class="l">圓周長 ÷ 直徑 = ${o.c} ÷ ${o.d} ≈ <tspan fill="var(--coral)">${r.toFixed(2)}</tspan></text><text x="${W/2}" y="${by+84}" text-anchor="middle" fill="var(--mute)">圓周長是直徑的 3 倍多一點</text>`}}
+  g+=`<text x="12" y="20" fill="var(--wood)">${o.n}：直徑 ${o.d} 公分</text><text class="s" x="${W-10}" y="20" text-anchor="end" fill="var(--mute)">圖已縮小</text>`;
+  put(f6a,g,'用繩子量圓周長');
+}
+function table6a(){
+  $('#t6a').innerHTML=s6a.rows.map(o=>`<tr><td>${o.n}</td><td class="n">${o.d} 公分</td><td class="n">${o.c} 公分</td><td class="n">${ratio(o).toFixed(2)}</td></tr>`).join('');
+  document.querySelectorAll('#obj6a button').forEach(b=>b.classList.toggle('on',s6a.rows.some(o=>o.n===b.dataset.n)));
+  if(s6a.rows.length){const avg=s6a.rows.reduce((a,o)=>a+ratio(o),0)/s6a.rows.length;$('#m6a').innerHTML=`量了 ${s6a.rows.length} 個，「圓周長 ÷ 直徑」平均約 <b>${avg.toFixed(2)}</b>。`+(s6a.rows.length>=3?'不論圓多大，都差不多是 3.14！':'再多量幾個看看。')}
+}
+$('#obj6a').innerHTML=objs.map(o=>`<button data-n="${o.n}">${o.n}</button>`).join('');
+$('#obj6a').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=objs.find(x=>x.n===b.dataset.n);if(s6a.stop)s6a.stop();s6a.cur=o;s6a.t=0;
+  s6a.stop=animate(8000,p=>{s6a.t=p;draw6a()},()=>{if(!s6a.rows.includes(o))s6a.rows.push(o);table6a();updTasks()})};
+
+/* ---------- 6b 滾一圈 ---------- */
+const s6b={d:4,t:0,stop:null};const f6b=$('#f6b');
+function draw6b(){
+  const {W,H}=size(f6b);if(!W)return;
+  const k=Math.min((W-40)/((Math.PI+1)*5),(H-120)/5);const D=s6b.d*k,R=D/2;
+  const x0=20+R,gy=H-90;const dist=s6b.t*Math.PI*D;const cx=x0+dist,cy=gy-R,th=dist/R;
+  let g=`<line x1="10" y1="${gy}" x2="${W-10}" y2="${gy}" stroke="var(--line)" stroke-width="3"/>`;
+  g+=`<line x1="${x0}" y1="${gy}" x2="${x0+dist}" y2="${gy}" stroke="var(--coral)" stroke-width="6" stroke-linecap="round"/>`;
+  const by=gy+16;
+  for(let i=0;i<4;i++){const s=x0+i*D;const e=Math.min(s+D,x0+dist);if(e<=s)break;
+    g+=`<rect x="${s}" y="${by}" width="${e-s}" height="16" fill="${i%2?'var(--blue)':'var(--wood)'}" opacity=".85"/>`;
+    if(e-s>D*0.95)g+=`<text x="${s+D/2}" y="${by+36}" text-anchor="middle" fill="var(--ink)">${i+1}</text>`}
+  if(s6b.t>=1){g+=`<text x="${x0+3*D+(Math.PI-3)*D/2}" y="${by+56}" text-anchor="middle" fill="var(--blue)">約 0.14</text>`;
+    g+=`<text x="${x0+dist/2}" y="${Math.max(18,gy-D-22)}" text-anchor="middle" fill="var(--coral)">圓周長 ≈ ${s6b.d} × 3.14 = ${fmtH(314*s6b.d)} 公分</text>`}
+  g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--green2)" stroke="var(--green)" stroke-width="4"/>`;
+  const dx=R*Math.cos(th),dy=R*Math.sin(th);
+  g+=`<line x1="${cx-dx}" y1="${cy-dy}" x2="${cx+dx}" y2="${cy+dy}" stroke="var(--wood)" stroke-width="3"/>`;
+  g+=`<circle cx="${cx-R*Math.sin(th)}" cy="${cy+R*Math.cos(th)}" r="6" fill="var(--coral)"/><circle cx="${cx}" cy="${cy}" r="3" fill="var(--ink)"/>`;
+  if(s6b.t===0)g+=`<text x="${x0+R+12}" y="${cy}" fill="var(--wood)">直徑 ${s6b.d} 公分</text>`;
+  put(f6b,g,'圓滾一圈');
+  $('#o6b').textContent=s6b.d+' 公分';
+  $('#o6bTxt').textContent=`直徑 ${s6b.d} 公分 → 圓周長 ≈ ${s6b.d} × 3.14 = ${fmtH(314*s6b.d)} 公分`;
+}
+const rolled=new Set();$('#b6roll').onclick=()=>{if(s6b.stop)s6b.stop();s6b.stop=animate(6000,p=>{s6b.t=p;draw6b()},()=>{rolled.add(s6b.d);updTasks()})};
+$('#b6reset').onclick=()=>{if(s6b.stop)s6b.stop();s6b.t=0;draw6b()};
+$('#r6b').oninput=e=>{if(s6b.stop)s6b.stop();s6b.d=+e.target.value;s6b.t=0;draw6b()};
+
+/* ---------- 6c 數格子 ---------- */
+const s6c={r:4,sq:false};const seen6c=new Set();const f6c=$('#f6c');
+function cells(r){let full=0,part=0;const list=[];
+  for(let i=-r;i<r;i++)for(let j=-r;j<r;j++){const xs=[i,i+1],ys=[j,j+1];const far=Math.max(...xs.map(Math.abs))**2+Math.max(...ys.map(Math.abs))**2;
+    const nx=Math.max(i,Math.min(0,i+1)),ny=Math.max(j,Math.min(0,j+1));const near=nx*nx+ny*ny;
+    if(far<=r*r+1e-9){full++;list.push([i,j,'f'])}else if(near<r*r-1e-9){part++;list.push([i,j,'p'])}}
+  return {full,part,list}}
+function draw6c(){
+  const {W,H}=size(f6c);if(!W)return;const r=s6c.r;const k=(Math.min(W,H)-30)/12.6;const cx=W/2,cy=H/2;const C=cells(r);let g='';
+  const n=Math.floor(Math.min(W,H)/2/k);
+  for(let i=-n;i<=n;i++){g+=`<line x1="${cx+i*k}" y1="${cy-n*k}" x2="${cx+i*k}" y2="${cy+n*k}" stroke="var(--line)"/><line x1="${cx-n*k}" y1="${cy+i*k}" x2="${cx+n*k}" y2="${cy+i*k}" stroke="var(--line)"/>`}
+  C.list.forEach(([i,j,t])=>{g+=`<rect x="${cx+i*k+1}" y="${cy+j*k+1}" width="${k-2}" height="${k-2}" fill="${t==='f'?'var(--green)':'var(--sun)'}" opacity="${t==='f'?.55:.4}"/>`});
+  if(s6c.sq)g+=`<rect x="${cx}" y="${cy-r*k}" width="${r*k}" height="${r*k}" fill="none" stroke="var(--blue)" stroke-width="4"/><text x="${cx+r*k/2}" y="${cy-r*k/2+5}" text-anchor="middle" fill="var(--blue)">半徑×半徑</text>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${r*k}" fill="none" stroke="var(--coral)" stroke-width="3.5"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ink)"/>`;
+  seen6c.add(r);put(f6c,g,'數格子估圓面積');
+  const est=C.full+C.part/2;
+  $('#o6cf').textContent=C.full+' 格';$('#o6cp').textContent=C.part+' 格';$('#o6c').textContent=r+' 公分';
+  $('#o6cest').textContent=`估算：${C.full} + ${C.part} ÷ 2 = ${est} 平方公分`;
+  $('#o6cfor').textContent=`公式：${r} × ${r} × 3.14 = ${fmtH(314*r*r)} 平方公分`;
+}
+$('#r6c').oninput=e=>{s6c.r=+e.target.value;draw6c()};
+$('#b6sq').onclick=e=>{s6c.sq=!s6c.sq;e.currentTarget.setAttribute('aria-pressed',s6c.sq);draw6c()};
+
+/* ---------- 6d 切拼 ---------- */
+const s6d={n:8};const seen6d=new Set();const f6d=$('#f6d');
+function draw6d(){
+  const {W,H}=size(f6d);if(!W)return;const n=s6d.n;const narrow=W<620;let R,cx,cy,ox,oy;
+  if(narrow){R=Math.min((W-40)/(Math.PI+0.4),(H-80)/3);cx=W/2;cy=20+R;ox=(W-Math.PI*R)/2;oy=cy+R+40}
+  else{R=Math.min((H-60)/2,(W-90)/(2+Math.PI+0.4));cx=20+R;cy=H/2;ox=cx+R+50;oy=H/2-R/2}
+  let g='';const step=2*Math.PI/n;
+  for(let i=0;i<n;i++){const a0=i*step,top=i<n/2;g+=`<path d="${arcPath(cx,cy,R,a0,a0+step)}" fill="${top?'var(--coral2)':'var(--blue2)'}" stroke="${top?'var(--coral)':'var(--blue)'}" stroke-width="1.5"/>`}
+  const w=2*R*Math.sin(step/2),half=step/2,hc=R*Math.cos(half);
+  for(let i=0;i<n;i++){const up=i%2===0;const x=ox+w/2+i*w/2;let d;
+    if(up)d=`M${x},${oy} L${x-R*Math.sin(half)},${oy+hc} A${R},${R} 0 0 0 ${x+R*Math.sin(half)},${oy+hc} Z`;
+    else d=`M${x},${oy+hc} L${x-R*Math.sin(half)},${oy} A${R},${R} 0 0 1 ${x+R*Math.sin(half)},${oy} Z`;
+    g+=`<path d="${d}" fill="${up?'var(--blue2)':'var(--coral2)'}" stroke="${up?'var(--blue)':'var(--coral)'}" stroke-width="1.5"/>`}
+  const len=(n/2)*w;
+  g+=`<text x="${ox+w/4+len/2}" y="${oy+hc+24}" text-anchor="middle" fill="var(--ink)">長 ≈ 半徑 × 3.14，<tspan fill="var(--wood)">寬 ≈ 半徑</tspan></text>`;
+  g+=`<text x="${ox+w/4+len/2}" y="${oy-10}" text-anchor="middle" fill="var(--mute)">切成 ${n} 等分</text>`;
+  g+=`<line x1="${ox-8}" y1="${oy}" x2="${ox-8}" y2="${oy+hc}" stroke="var(--wood)" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="3" fill="var(--ink)"/>`;
+  seen6d.add(n);put(f6d,g,'圓切成扇形拼成近似長方形');
+  document.querySelectorAll('#cuts button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+}
+$('#cuts').innerHTML=[4,8,16,32,64].map(n=>`<button data-n="${n}">${n} 等分</button>`).join('');
+$('#cuts').onclick=e=>{const b=e.target.closest('button');if(b){s6d.n=+b.dataset.n;draw6d()}};
+
+/* ---------- 6e 扇形 ---------- */
+const s6e={r:6,a:120};const f6e=$('#f6e');
+function draw6e(){
+  const {W,H}=size(f6e);if(!W)return;const k=(Math.min(W,H)-60)/20;const R=s6e.r*k,cx=W/2,cy=H/2;const a=s6e.a*deg;
+  let g=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  g+=`<path d="${arcPath(cx,cy,R,0,a)}" fill="var(--coral2)" stroke="var(--coral)" stroke-width="3"/>`;
+  const ar=Math.min(28,R*0.4);g+=`<path d="M${cx+ar},${cy} A${ar},${ar} 0 ${a>Math.PI?1:0} 0 ${cx+ar*Math.cos(a)},${cy-ar*Math.sin(a)}" fill="none" stroke="var(--wood)" stroke-width="2.5"/>`;
+  const mid=a/2;g+=`<text x="${cx+(ar+22)*Math.cos(mid)}" y="${cy-(ar+22)*Math.sin(mid)+5}" text-anchor="middle" fill="var(--wood)">${s6e.a}°</text>`;
+  g+=`<path d="M${cx+R},${cy} A${R},${R} 0 ${a>Math.PI?1:0} 0 ${cx+R*Math.cos(a)},${cy-R*Math.sin(a)}" fill="none" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/>`;
+  g+=`<text x="${cx+(R+18)*Math.cos(mid)}" y="${cy-(R+18)*Math.sin(mid)+5}" text-anchor="middle" fill="var(--blue)">弧</text>`;
+  g+=`<text x="${cx+R/2}" y="${cy+20}" text-anchor="middle" fill="var(--ink)">${s6e.r} 公分</text><circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>`;
+  const hx=cx+R*Math.cos(a),hy=cy-R*Math.sin(a);g+=`<circle cx="${hx}" cy="${hy}" r="26" fill="var(--blue)" opacity=".15"/><circle cx="${hx}" cy="${hy}" r="13" fill="var(--blue)" stroke="var(--paper)" stroke-width="3"/>`;
+  put(f6e,g+`<text class="s" x="10" y="${H-10}" fill="var(--mute)">按住圖拖動，改變圓心角</text>`,'扇形');
+  const fT=fracTxt(s6e.a),r=s6e.r;
+  $('#o6ang').textContent=s6e.a;$('#o6frac').textContent=fT;$('#o6e').textContent=r+' 公分';
+  const arcH=628*r*s6e.a/360,areaH=314*r*r*s6e.a/360;
+  const show=h=>Math.abs(h-Math.round(h))<1e-6?fmtH(Math.round(h)):'約 '+fmtH(Math.round(h));
+  $('#o6arc').innerHTML=`弧長 = 半徑 × 2 × 3.14 × ${fT}<br>= ${r} × 2 × 3.14 × ${fT} = ${show(arcH)} 公分`;
+  $('#o6area').innerHTML=`扇形面積 = 半徑 × 半徑 × 3.14 × ${fT}<br>= ${r} × ${r} × 3.14 × ${fT} = ${show(areaH)} 平方公分`;
+  const pct=s6e.a/360*100;
+  $('#bars6e').innerHTML=[['圓心角',`${s6e.a} : 360`,'var(--wood)'],['弧長',`${show(arcH)} : ${fmtH(628*r)}（圓周長）`,'var(--blue)'],['扇形面積',`${show(areaH)} : ${fmtH(314*r*r)}（圓面積）`,'var(--coral)']]
+    .map(([n,t,c])=>`<div class="bar"><span>${n}</span><div class="track"><i style="width:${pct}%;background:${c}"></i></div><small>${t}</small></div>`).join('');
+  document.querySelectorAll('#angs button').forEach(b=>b.classList.toggle('on',+b.dataset.a===s6e.a));
+}
+$('#angs').innerHTML=SECTOR_ANGLES.map(a=>`<button data-a="${a}" class="${[90,180,270].includes(a)?'':'t-only'}">${a}°</button>`).join('');
+$('#angs').onclick=e=>{const b=e.target.closest('button');if(b){s6e.a=+b.dataset.a;draw6e()}};
+$('#r6e').oninput=e=>{s6e.r=+e.target.value;draw6e()};
+dragOn(f6e,e=>{const p=loc(f6e,e);let a=Math.atan2(-(p.y-p.H/2),p.x-p.W/2)/deg;if(a<0)a+=360;if(a<8&&s6e.a>200)a=360;
+  let best=SECTOR_ANGLES[0];SECTOR_ANGLES.forEach(v=>{if(Math.abs(v-a)<Math.abs(best-a))best=v});if(best!==s6e.a){s6e.a=best;later(draw6e)}});
+
+/* ---------- 年級切換 ---------- */
+let grade=prefs.grade==6?6:3;
+function setGrade(g){grade=g;$('#g3').hidden=g!==3;$('#g6').hidden=g!==6;
+  document.querySelectorAll('.tab').forEach(t=>{const on=+t.dataset.g===g;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
+  $('#qgrade').textContent=(g===3?'三':'六')+'年級題目';document.querySelectorAll('#curr [data-g]').forEach(el=>el.hidden=+el.dataset.g!==g);$('#currn').textContent=`${document.querySelectorAll('#curr li[data-g="'+g+'"]').length} 條・點開看`;store.set({grade:g});if(window._show)window._show(lvl[g]);else redrawAll();newQ()}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setGrade(+t.dataset.g));
+
+/* ---------- 闖關 ---------- */
+const qs={teams:+(prefs.teams||1),scores:[],cur:0,q:null,done:false};
+function initScores(){qs.scores=Array(qs.teams).fill(0);qs.cur=0}
+initScores();
+const teamNames=['第 1 組','第 2 組','第 3 組','第 4 組','第 5 組','第 6 組'];
+function drawTeams(){
+  $('#teamN').innerHTML=[1,2,3,4,5,6].map(n=>`<button data-t="${n}" class="${n===qs.teams?'on':''}">${n===1?'個人':n}</button>`).join('');
+  $('#teams').hidden=qs.teams===1&&!root.classList.contains('teacher');$('#teams').innerHTML=qs.scores.map((s,i)=>`<div class="team ${i===qs.cur?'cur':''}"><span>${qs.teams===1?'得分':teamNames[i]}</span><span class="num">${s}</span></div>`).join('');
+  $('#qwho').textContent=qs.teams===1?'':`輪到 ${teamNames[qs.cur]} 作答`;
+}
+$('#teamN').onclick=e=>{const b=e.target.closest('button');if(!b)return;qs.teams=+b.dataset.t;store.set({teams:qs.teams});initScores();drawTeams()};
+$('#qreset').onclick=()=>{initScores();drawTeams()};
+function miniFig(f){
+  const S=220,c=S/2;let g='';
+  if(f.k==='circle'){const R=78;g+=`<circle cx="${c}" cy="${c}" r="${R}" fill="${f.fill?'var(--coral2)':'var(--green2)'}" stroke="var(--green)" stroke-width="3"/>`;
+    if(f.show==='d'){g+=`<line x1="${c-R}" y1="${c}" x2="${c+R}" y2="${c}" stroke="var(--wood)" stroke-width="4"/><text x="${c}" y="${c-10}" text-anchor="middle" fill="var(--wood)">直徑</text><text x="${c+R/2}" y="${c+24}" text-anchor="middle" fill="var(--coral)">半徑</text><line x1="${c}" y1="${c+4}" x2="${c+R}" y2="${c+4}" stroke="var(--coral)" stroke-width="3"/>`}
+    else if(f.show==='many'){for(let i=0;i<8;i++){const a=i*45*deg;g+=`<line x1="${c}" y1="${c}" x2="${c+R*Math.cos(a)}" y2="${c-R*Math.sin(a)}" stroke="var(--coral)" stroke-width="2.5"/>`}g+=`<text x="${c}" y="${S-6}" text-anchor="middle" fill="var(--coral)">每條半徑一樣長</text>`}
+    else{g+=`<line x1="${c}" y1="${c}" x2="${c+R}" y2="${c}" stroke="var(--coral)" stroke-width="4"/><text x="${c+R/2}" y="${c-10}" text-anchor="middle" fill="var(--coral)">半徑</text>`}
+    g+=`<circle cx="${c}" cy="${c}" r="4" fill="var(--ink)"/><text x="${c-6}" y="${c+22}" text-anchor="end" fill="var(--ink)">圓心</text>`}
+  else{const R=80,a=f.a*deg;g+=`<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/><path d="${arcPath(c,c,R,0,a)}" fill="${f.fill?'var(--coral2)':'none'}" stroke="var(--coral)" stroke-width="2.5"/>`;
+    g+=`<path d="M${c+R},${c} A${R},${R} 0 ${a>Math.PI?1:0} 0 ${c+R*Math.cos(a)},${c-R*Math.sin(a)}" fill="none" stroke="var(--blue)" stroke-width="${f.fill?2.5:6}"/>`;
+    g+=`<text x="${c+28*Math.cos(a/2)}" y="${c-28*Math.sin(a/2)+5}" text-anchor="middle" fill="var(--wood)">${f.a}°</text><text x="${c+R/2}" y="${c+20}" text-anchor="middle" fill="var(--ink)">${f.r} 公分</text>`}
+  return `<svg class="mini" viewBox="0 0 ${S} ${S}" role="img" aria-label="圖解">${g}</svg>`}
+const cheers=['答對了！太棒了','完全正確！','好厲害，答對了！','正確！繼續加油'];
+function newQ(){
+  qs.q=genQ(grade,rnd);qs.done=false;const q=qs.q;
+  $('#qtext').textContent=q.text;$('#qfb').innerHTML='';
+  if(q.kind==='num'){$('#qans').innerHTML=`<form class="ans" id="qform"><input id="qin" inputmode="decimal" autocomplete="off" aria-label="答案"><span>${q.unit}</span><button class="primary">送出</button></form>`;
+    $('#qform').onsubmit=e=>{e.preventDefault();answer($('#qin').value)}}
+  else{const ch=q.choices.slice().sort(()=>rnd()-0.5);$('#qans').innerHTML=`<div class="choices">${ch.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`;
+    $('#qans').querySelectorAll('button').forEach(b=>b.onclick=()=>answer(b.dataset.c))}
+  qs.hint=0;$('#qhintbox').innerHTML='';$('#qhint').hidden=false;$('#qhint').disabled=false;pts();
+  drawTeams();
+}
+const PTS=[10,7,4];
+function maxHint(){return qs.q.steps.length>1?2:1}
+function pts(){$('#qpts').textContent=qs.done?'':`這題答對可得 ${PTS[qs.hint]} 分`+(qs.hint<maxHint()?'（看提示會少一點分數）':'')}
+function blankLast(t){const i=t.lastIndexOf('=');return i<0?t:t.slice(0,i)+'= ＿＿'+t.slice(i+1).replace(/^\s*[0-9.\/]+/,'')}
+$('#qhint').onclick=()=>{if(qs.done)return;const q=qs.q;qs.hint=Math.min(maxHint(),qs.hint+1);
+  let h=`<div class="hintbox"><b>提示 ${qs.hint}：</b>`;
+  if(qs.hint===1)h+=`先看圖，找出題目給的是什麼。<div class="fbgrid" style="margin-top:6px">${miniFig(q.fig)}<p style="margin:0">${q.steps[0]}</p></div>`;
+  else h+=`照這個步驟算，最後一格自己填：<ol style="margin:6px 0 0;padding-left:1.3em">${q.steps.map((t,i)=>`<li>${i===q.steps.length-1?blankLast(t):t}</li>`).join('')}</ol>`;
+  $('#qhintbox').innerHTML=h+'</div>';if(qs.hint>=maxHint())$('#qhint').disabled=true;pts()};
+function answer(v){
+  if(qs.done)return;const q=qs.q;const ok=checkAns(q,v);
+  if(ok===null){$('#qfb').innerHTML=`<div class="fb no">請輸入數字喔！</div>`;return}
+  qs.done=true;$('#qhint').hidden=true;$('#qpts').textContent='';const gain=PTS[qs.hint];const right=q.kind==='num'?fmtH(q.ansH)+' '+q.unit:q.ans;
+  if(ok){qs.scores[qs.cur]+=gain;$('#qfb').innerHTML=`<div class="fb ok"><h3>${pick(rnd,cheers)} +${gain} 分</h3><p style="margin:0">${q.steps[q.steps.length-1]}</p><div class="ctrl"><button class="primary" id="qnext">下一題</button></div></div>`}
+  else{$('#qfb').innerHTML=`<div class="fb no"><h3>再想想看！正確答案是 ${right}</h3><div class="fbgrid">${miniFig(q.fig)}<ol style="margin:0;padding-left:1.3em">${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div><div class="ctrl"><button class="primary" id="qnext">下一題</button></div></div>`}
+  $('#qans').querySelectorAll('button,input').forEach(el=>el.disabled=true);
+  qs.cur=(qs.cur+1)%qs.teams;drawTeams();
+  if(qs.teams>1)$('#qwho').textContent=`下一題輪到 ${teamNames[qs.cur]}`;
+  $('#qnext').onclick=newQ;$('#qnext').focus({preventScroll:true});if(ok){const q0=qs.q;setTimeout(()=>{if(qs.q===q0)newQ()},1600)}
+}
+
+/* ---------- 3f 直徑 = 2 條半徑 ---------- */
+const s3f={r:3};const f3f=$('#f3f');
+const rows3f=[{g:'r',v:2},{g:'r',v:5},{g:'r',v:7},{g:'d',v:8},{g:'d',v:12},{g:'d',v:18}];const ok3f=new Set();
+function draw3f(){
+  const {W,H}=size(f3f);if(!W)return;const r=s3f.r;const k=Math.min((W-40)/16,(H-120)/16);const R=r*k,cx=W/2,cy=Math.max(14+R,(H-(2*R+130))/2+R+6);
+  let g=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--green2)" stroke="var(--green)" stroke-width="3"/>`;
+  g+=`<line x1="${cx-R}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="var(--coral)" stroke-width="6"/><line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="var(--blue)" stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/>`;
+  const y1=cy+R+26,x0=cx-R;
+  g+=`<rect x="${x0}" y="${y1}" width="${R}" height="16" rx="3" fill="var(--coral)"/><rect x="${cx}" y="${y1}" width="${R}" height="16" rx="3" fill="var(--blue)"/>`;
+  g+=R>44?`<text x="${x0+R/2}" y="${y1-6}" text-anchor="middle" fill="var(--coral)">半徑 ${r}</text><text x="${cx+R/2}" y="${y1-6}" text-anchor="middle" fill="var(--blue)">半徑 ${r}</text>`:`<text x="${cx}" y="${y1-6}" text-anchor="middle" fill="var(--ink)">兩條半徑，每條 ${r} 公分</text>`;
+  const y2=y1+30;g+=`<rect x="${x0}" y="${y2}" width="${2*R}" height="16" rx="3" fill="var(--wood)"/>`;
+  for(let i=0;i<=2*r;i++)g+=`<line x1="${x0+i*k}" y1="${y2+16}" x2="${x0+i*k}" y2="${y2+(i%5?21:25)}" stroke="var(--mute)"/>`;
+  g+=`<text x="${cx}" y="${y2+42}" text-anchor="middle" fill="var(--wood)" class="l">直徑 = ${r} + ${r} = ${r} × 2 = ${2*r} 公分</text>`;
+  put(f3f,g,'兩條半徑接成直徑');$('#o3f').textContent=r+' 公分';
+}
+$('#r3f').oninput=e=>{s3f.r=+e.target.value;draw3f()};
+$('#t3f').innerHTML=rows3f.map((x,i)=>x.g==='r'?`<tr><td class="n">${x.v} 公分</td><td><input data-i="${i}" inputmode="numeric" aria-label="半徑 ${x.v} 公分的直徑"> 公分</td><td class="src">${x.v} × 2</td></tr>`:`<tr><td><input data-i="${i}" inputmode="numeric" aria-label="直徑 ${x.v} 公分的半徑"> 公分</td><td class="n">${x.v} 公分</td><td class="src">${x.v} ÷ 2</td></tr>`).join('');
+$('#t3f').addEventListener('input',e=>{const el=e.target;if(!el.matches('input'))return;const x=rows3f[+el.dataset.i];const want=x.g==='r'?x.v*2:x.v/2;const v=normNum(el.value);
+  el.classList.remove('ok','no');if(v==='')ok3f.delete(+el.dataset.i);else if(+v===want){el.classList.add('ok');ok3f.add(+el.dataset.i)}else{el.classList.add('no');ok3f.delete(+el.dataset.i)}
+  const m=$('#m3f');m.className='msg'+(ok3f.size===rows3f.length?' ok':'');m.textContent=ok3f.size===rows3f.length?'全部填對了！直徑 = 半徑 × 2，半徑 = 直徑 ÷ 2。':`已填對 ${ok3f.size} / ${rows3f.length} 格。看不懂可以先拉上面的半徑看圖。`;updTasks()});
+$('#m3f').textContent=`已填對 0 / ${rows3f.length} 格。`;
+
+/* ---------- 6f 公式地圖 ---------- */
+const s6f={g:'r',v:4,ai:4,route:'c'};
+function draw6f(){
+  const a=SECTOR_ANGLES[s6f.ai],fT=fracTxt(a);const giv=s6f.g;const v=s6f.v;
+  const rH=giv==='r'?v*100:v*50,dH=rH*2;const cH=dH*314/100;const r2=rH*rH/100;const aH=r2*314/100;const arcH=cH*a/360,secH=aH*a/360;
+  const sh=h=>Math.abs(h-Math.round(h))<1e-6?fmtH(Math.round(h)):'約 '+fmtH(Math.round(h));
+  const node=(name,val,how,cls,unit)=>`<div class="node ${cls}"><span>${name}</span><b>${val} ${unit}</b><small>${how}</small></div>`;
+  const R=fmtH(rH),D=fmtH(dH);
+  const row0=giv==='r'?node('半徑（已知）',R,'題目給的','giv','公分')+`<div class="arr">× 2<span class="ra"> →</span></div>`+node('直徑',D,`${R} × 2`,'der','公分')
+                     :node('直徑（已知）',D,'題目給的','giv','公分')+`<div class="arr">÷ 2<span class="ra"> →</span></div>`+node('半徑',R,`${D} ÷ 2`,'der','公分');
+  const row1=node('直徑',D,'','','公分')+`<div class="arr">× 3.14<span class="ra"> →</span></div>`+node('圓周長',sh(cH),`${D} × 3.14`,'der','公分')+`<div class="arr">× ${fT}<span class="ra"> →</span></div>`+node(`弧長（${a}°）`,sh(arcH),`${sh(cH).replace('約 ','')} × ${fT}`,'der','公分');
+  const row2=node('半徑',R,'','','公分')+`<div class="arr">× 半徑<span class="ra"> →</span></div>`+node('半徑 × 半徑',sh(r2),`${R} × ${R}`,'der','')+`<div class="arr">× 3.14<span class="ra"> →</span></div>`+node('圓面積',sh(aH),`${sh(r2)} × 3.14`,'der','平方公分')+`<div class="arr">× ${fT}<span class="ra"> →</span></div>`+node(`扇形面積（${a}°）`,sh(secH),`${sh(aH).replace('約 ','')} × ${fT}`,'der','平方公分');
+  $('#map6f').innerHTML=`<p class="mapstep">第 1 步：先找出半徑和直徑</p><div class="flow">${row0}</div><p class="mapstep">第 2 步：沿著箭頭算下去</p><div class="flow">${s6f.route==='c'?row1:row2}</div>`;document.querySelectorAll('#route6f button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===s6f.route));
+  $('#o6f').textContent=v+' 公分';$('#o6fa').textContent=a+'°';
+  document.querySelectorAll('#give6f button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===giv));updTasks();
+}
+$('#r6f').oninput=e=>{s6f.v=+e.target.value;draw6f()};$('#a6f').oninput=e=>{s6f.ai=+e.target.value;draw6f()};
+$('#route6f').onclick=e=>{const b=e.target.closest('button');if(b){s6f.route=b.dataset.r;draw6f()}};
+$('#give6f').onclick=e=>{const b=e.target.closest('button');if(b){s6f.g=b.dataset.g;draw6f()}};
+
+/* ---------- 鷹架：學習路徑 ---------- */
+const PATH={3:[['動手做','拖一拖、摺一摺、用圓規畫',['u3a','u3c','u3d']],['看圖找關係','用圖比一比，找出規律',['u3f','u3b']],['應用與說明','自己設計、說出發現、闖關',['u3e','quiz']]],
+            6:[['動手做','量一量、滾一滾',['u6a','u6b']],['看圖找關係','數格子、切拼、扇形',['u6c','u6d','u6e']],['算式與解題','公式地圖、闖關',['u6f','quiz']]]};
+const title=id=>{const h=document.querySelector('#'+id+'>h2');return h?h.childNodes[0].textContent.trim():''};
+[3,6].forEach(gr=>{
+  PATH[gr].forEach((st,i)=>st[2].forEach(id=>{const h=document.querySelector('#'+id+'>h2');if(h&&id!=='quiz')h.insertAdjacentHTML('beforeend',`<span class="chip st">第 ${i+1} 階・${st[0]}</span>`)}));
+});
+/* ---------- 一次一關 ---------- */
+const SHORT={u3a:'認識圓',u3c:'摺紙找圓心',u3d:'圓規畫圓',u3f:'直徑與半徑',u3b:'線段偵探',u3e:'圓的圖案',u6a:'量圓周率',u6b:'滾一圈',u6c:'數格子',u6d:'切拼面積',u6e:'扇形',u6f:'公式地圖',quiz:'闖關'};
+const order=g=>PATH[g].flatMap((st,i)=>st[2].map(id=>({id,s:i+1})));
+const lvl={3:0,6:0};try{const sv=store.get().lvl;if(sv){lvl[3]=+sv[3]||0;lvl[6]=+sv[6]||0}}catch(e){}
+function unitDone(id){const L=(TASKS[id]||[]).filter(x=>x.t);if(!L.length)return false;return evalT(id).n===L.length}
+function drawProg(){const O=order(grade);const cur=Math.min(lvl[grade],O.length-1);
+  $('#prog').innerHTML=O.map((u,i)=>`<button class="lv s${u.s} ${i===cur?'cur':''} ${unitDone(u.id)?'done':''}" data-i="${i}" aria-label="第 ${i+1} 關 ${SHORT[u.id]}"><i>${u.id==='quiz'?'★':(unitDone(u.id)?'✓':i+1)}</i><span>${SHORT[u.id]}</span></button>`).join('');
+  const prev=O[cur-1],next=O[cur+1];
+  $('#pager').innerHTML=(prev?`<button class="pv" data-go="${cur-1}">← 上一關：${SHORT[prev.id]}</button>`:'')+`<span class="cnt">第 ${cur+1} / ${O.length} 關</span>`+(next?`<button class="nx ${unitDone(O[cur].id)?'glow':''}" data-go="${cur+1}">下一關：${SHORT[next.id]} →</button>`:'');}
+function showLevel(i,scroll){const O=order(grade);lvl[grade]=Math.max(0,Math.min(O.length-1,i));store.set({lvl});
+  const cur=O[lvl[grade]].id;document.querySelectorAll('#g3 .unit,#g6 .unit').forEach(u=>u.hidden=u.id!==cur);$('#quiz').hidden=cur!=='quiz';
+  drawProg();redrawAll();if(scroll)$('#prog').scrollIntoView({block:'start',behavior:'smooth'});
+  const c=$('#prog .cur');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}
+$('#prog').onclick=e=>{const b=e.target.closest('.lv');if(b)showLevel(+b.dataset.i,false)};
+$('#pager').onclick=e=>{const b=e.target.closest('[data-go]');if(b)showLevel(+b.dataset.go,true)};
+
+/* ---------- 鷹架：小任務 ---------- */
+const concentric=()=>{const m={};s3e.cs.forEach(c=>{const k=c.i+','+c.j;(m[k]=m[k]||new Set()).add(c.r)});return Object.values(m).some(x=>x.size>=3)};
+const TASKS={
+ u3a:[{t:'在圖上按住拖動，把半徑變成 3 公分',c:()=>s3.r===3},{t:'再拖大一點，變成 10 公分。直徑是多少？',c:()=>s3.r===10},{t:'按「多畫幾條半徑」，比一比每條一樣長嗎？',c:()=>s3.extra.length>=3},{say:'同一個圓，所有半徑都＿＿＿；直徑是半徑的＿＿倍。',ans:'一樣長；2'}],
+ u3f:[{t:'拉下面的拉桿，把半徑變成 5 公分，看直徑多長',c:()=>s3f.r===5},{t:'把表格 6 格全部填對',c:()=>ok3f.size===rows3f.length},{say:'直徑 = 半徑 × ＿＿；半徑 = 直徑 ÷ ＿＿。',ans:'2；2'}],
+ u3b:[{t:'點出圖上所有的直徑，再按「檢查」',c:()=>done3b.d},{t:'按「找出所有半徑」，再挑戰一次',c:()=>done3b.r},{say:'直徑一定要通過＿＿＿；半徑一端在圓心，另一端在＿＿＿上。',ans:'圓心；圓周'}],
+ u3c:[{t:'按「下一步」，跟著摺紙一直到第 4 步',c:()=>s3c.step===3},{say:'兩條摺痕交叉的點是＿＿＿；每一條摺痕都是＿＿＿。',ans:'圓心；直徑'}],
+ u3d:[{t:'按「下一步」到第 3 步，用手指繞著圓心轉一圈，畫出一個圓',c:()=>done3d.size>=1},{t:'把半徑換成 6 公分，從第 1 步再畫一個',c:()=>done3d.has(6)},{say:'圓規兩腳張開的長度，就是圓的＿＿＿。',ans:'半徑'}],
+ u3e:[{t:'選「3 公分」，在方格紙上點一下，畫一個圓',c:()=>s3e.cs.some(c=>c.r===3)},{t:'在同一個點，再畫 2 個不同大小的圓',c:concentric},{t:'自己設計圖案，畫滿 6 個圓',c:()=>s3e.cs.length>=6}],
+ u6a:[{t:'點下面的物品，量 3 個',c:()=>s6a.rows.length>=3},{t:'把 5 個物品全部量完，看平均是多少',c:()=>s6a.rows.length>=5},{say:'圓周長 ÷ 直徑 大約都是＿＿＿，這個數叫做＿＿＿。',ans:'3.14；圓周率'}],
+ u6b:[{t:'把直徑拉到 2 公分，按「滾一圈」',c:()=>rolled.has(2)},{t:'把直徑拉到 5 公分，再滾一圈',c:()=>rolled.has(5)},{say:'不論圓多大，滾一圈的長度都是直徑的＿＿倍多一點。',ans:'3'}],
+ u6c:[{t:'把半徑拉到 2 公分，數一數格子',c:()=>seen6c.has(2)},{t:'按「顯示半徑 × 半徑正方形」，比一比',c:()=>s6c.sq},{say:'圓面積大約是＿＿＿個「半徑 × 半徑」的正方形。',ans:'3.14'}],
+ u6d:[{t:'按「4 等分」，看看拼起來像不像長方形',c:()=>seen6d.has(4)},{t:'按「64 等分」，再看一次',c:()=>seen6d.has(64)},{say:'拼成的長方形，長是＿＿＿，寬是＿＿＿。',ans:'圓周長的一半（半徑 × 3.14）；半徑'}],
+ u6e:[{t:'拖藍色圓點，做出 1/4 圓（90°）',c:()=>s6e.a===90},{t:'做出半圓（180°）',c:()=>s6e.a===180},{t:'做出 3/4 圓（270°）',c:()=>s6e.a===270},{say:'圓心角是 360 度的幾分之幾，弧長和面積就是整個圓的＿＿＿。',ans:'幾分之幾'}],
+ u6f:[{t:'按「已知半徑」，把數值拉到 5，再按「圓面積、扇形面積」',c:()=>s6f.g==='r'&&s6f.v===5&&s6f.route==='a'},{t:'按「已知直徑」，拉到 10，先 ÷ 2 算出半徑',c:()=>s6f.g==='d'&&s6f.v===10},{t:'把圓心角拉到 180°，看扇形面積',c:()=>SECTOR_ANGLES[s6f.ai]===180},{say:'已知直徑時，要先算出＿＿＿，才能算圓面積。',ans:'半徑（直徑 ÷ 2）'}]
+};
+const shown=new Set();const sig={};const latch={};const prevN={};const yay={};
+Object.keys(TASKS).forEach(id=>{const u=$('#'+id);if(!u)return;u.insertAdjacentHTML('beforeend',`<div class="tasks" id="tk-${id}"></div>`);u.querySelector('h2').insertAdjacentHTML('afterend',`<div class="mission" id="ms-${id}" aria-live="polite"></div>`)});
+function evalT(id){const L=(TASKS[id]||[]).filter(x=>x.t);const S=latch[id]||(latch[id]=new Set());
+  for(let i=0;i<L.length;i++){if(S.has(i))continue;let ok=false;try{ok=!!L[i].c()}catch(e){}if(ok)S.add(i);else break}return {L,n:S.size}}
+function updTasks(){Object.keys(TASKS).forEach(id=>{const el=$('#tk-'+id),ms=$('#ms-'+id);if(!el)return;
+  const {L,n}=evalT(id);const say=TASKS[id].find(x=>x.say);const key=n+'|'+shown.has(id);
+  if(prevN[id]!==undefined&&n>prevN[id]&&!yay[id]){yay[id]=1;ms.className='mission yay';ms.innerHTML=`<span class="mt">✓ 做到了！</span>`;setTimeout(()=>{yay[id]=0;sig[id]=null;updTasks();if(window._show)drawProg()},1100)}
+  prevN[id]=n;if(sig[id]===key||yay[id])return;sig[id]=key;
+  el.innerHTML=`<h3>小任務（老師檢視） <small>完成 ${n} / ${L.length}</small></h3><ol>${L.map((x,i)=>`<li class="${i<n?'ok':''}"><i>${i<n?'✓':i+1}</i><span>${x.t}</span></li>`).join('')}</ol>`+(say?`<div class="say"><b>說說看</b><span>${say.say}</span><span class="a">${say.ans}</span></div>`:'');
+  const dots=`<span class="mdots">${L.map((x,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+  if(n<L.length){ms.className='mission';ms.innerHTML=`${dots}<span class="mlab">任務 ${n+1}／${L.length}</span><span class="mt">${L[n].t}</span>`}
+  else if(say){ms.className='mission all';ms.innerHTML=`${dots}<span class="mlab">說說看</span><span class="mt">${say.say}</span>${shown.has(id)?`<span class="a t-only" style="color:var(--coral)">${say.ans}</span>`:`<button class="t-only" data-say="${id}">看答案</button>`}<span class="mlab">說完按「下一關」→</span>`}
+  else{ms.className='mission all';ms.innerHTML=`${dots}<span class="mlab">全部完成！</span><span class="mt">按下方「下一關」繼續 →</span>`}});}
+window._updT=()=>{updTasks();if(window._show)drawProg()};window._show=i=>showLevel(i,false);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){shown.add(b.dataset.say);updTasks()}});
+
+function redrawAll(){if(grade===3){draw3a();draw3f();draw3b();draw3c();draw3d();draw3e()}else{draw6a();draw6b();draw6c();draw6d();draw6e();draw6f()}updTasks()}
+const ro=new ResizeObserver(()=>later(redrawAll));[f3a,f3f,f3b,f3c,f3d,f3e,f6a,f6b,f6c,f6d,f6e].forEach(f=>ro.observe(f));
+newSegs();msg3b();
+applyTheme(prefs.theme==='dark'?'dark':'light');applyTeach(!!prefs.teacher);
+applyFs(['15','17','20','23'].includes(String(prefs.fs))?prefs.fs:'17');
+setGrade(grade);
+}
+</script>
+
+</body></html>

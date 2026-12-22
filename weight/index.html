@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light" data-fs="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重量｜公斤・公克・公噸</title>
+<meta name="claude:search" content="國小數學互動教學網頁「重量」，分三年級公斤與公克、五年級公噸。學生把物品拖到秤盤上看指針轉動、轉動指針練習報讀刻度、先估測再秤秤看、做單位換算與概數估算，並有分組計分的練習闖關。日系溫暖教室風的指針秤與卡片，可切換深色與字級，頁尾附課綱對照表。也可稱為磅秤教具、重量單位換算練習。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 溫暖、耐心的教室語氣，給孩子看得懂的短句
+   IDEA 像教室講台上那台廚房指針秤：秤盤、表面、紅指針
+   PICTURE 大大的秤就是主角，可以拖東西上去、可以轉指針
+   COLOUR+TYPE 米色紙底、灰綠秤身、陶土紅指針、芥末黃重點；Huninn 標題 + Noto Sans TC 內文
+   LAYOUT 上方切換年級，秤與操作並排，平板直向與手機改成上下 */
+:root{--bg:#f5efe4;--card:#fffaf2;--soft:#efe6d7;--ink:#3a332e;--mute:#76695e;--line:#e0d3bf;--clay:#c47a5e;--clay2:#f5e1d6;--sage:#5f8a6e;--sage2:#dfeae1;--mus:#d4a84e;--mus2:#f7ebcb;--body:#a8c5b7;color-scheme:light}
+:root[data-theme=dark]{--bg:#221e1b;--card:#2d2824;--soft:#38312c;--ink:#f0e7db;--mute:#b8aa9b;--line:#4a413a;--clay:#e3a184;--clay2:#4a3329;--sage:#9cc2a8;--sage2:#2e3d33;--mus:#e8c77a;--mus2:#463a20;--body:#5d7b6e;color-scheme:dark}
+html{font-size:17px}:root[data-fs=s]{font-size:15px}:root[data-fs=l]{font-size:19px}:root[data-fs=xl]{font-size:22px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hn{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.2;margin:0}
+h2{font-size:clamp(1.55rem,3.2vw,2.1rem);text-wrap:balance}h3{font-size:1.2rem;margin-bottom:.4em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+.btn{min-height:48px;padding:.35em 1.05em;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 1rem/1.2 "Noto Sans TC",sans-serif;cursor:pointer;touch-action:manipulation}
+.btn:hover{border-color:var(--clay)}.btn.pri{background:var(--clay);border-color:var(--clay);color:#fff}.btn.sm{min-height:44px;font-size:.92rem;padding:.3em .8em}
+:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--soft);padding:4px;border-radius:16px}
+.seg button{min-height:44px;min-width:44px;padding:.3em .9em;border:0;border-radius:12px;background:transparent;color:var(--ink);font:700 .95rem "Noto Sans TC",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002;color:var(--clay)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:1.1rem 1.2rem}
+.mute{color:var(--mute)}.small{font-size:.88rem}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-g="g3">
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brand svg{width:46px;height:46px;flex:none}
+.brand h1{font-size:clamp(1.6rem,3vw,2.1rem)}.brand p{margin:0;color:var(--mute);font-size:.85rem}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.iconbtn{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.grades{display:flex;gap:10px;flex-wrap:wrap;padding:16px 0 6px}
+.grades button{flex:1 1 220px;min-height:58px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:1.15rem Huninn,"Noto Sans TC",sans-serif;cursor:pointer}
+.grades button[aria-selected=true]{background:var(--clay);border-color:var(--clay);color:#fff}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:6px 0 4px}.jump button{flex:none;min-height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);padding:0 14px;font:500 .9rem "Noto Sans TC";cursor:pointer}
+body[data-g=g3] .g5,body[data-g=g5] .g3{display:none!important}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="16" width="44" height="40" rx="10" fill="var(--body)"/><path d="M10 12h40l-3 5H13z" fill="#cfd8d3"/><circle cx="30" cy="36" r="14" fill="#fffdf7" stroke="#b9ab98" stroke-width="2"/><line x1="30" y1="36" x2="38" y2="27" stroke="#d0563c" stroke-width="3" stroke-linecap="round"/></svg>
+    <div><h1>重量</h1><p>公斤・公克・公噸　互動教室</p></div>
+  </div>
+  <div class="tools">
+    <div class="seg" id="fsSeg" role="group" aria-label="字級"><button data-fs="s">小</button><button data-fs="m">中</button><button data-fs="l">大</button><button data-fs="xl">特大</button></div>
+    <button class="iconbtn" id="themeBtn" aria-label="切換深色模式"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path id="themeIco" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <nav class="grades" role="tablist" aria-label="選擇年級">
+    <button role="tab" data-g="g3" aria-selected="true">三年級｜公斤與公克</button>
+    <button role="tab" data-g="g5" aria-selected="false">五年級｜公噸</button>
+  </nav>
+  <nav class="jump g3"><button data-to="s-lab">秤與報讀</button><button data-to="s-kg">1 公斤＝1000 公克</button><button data-to="s-est">量感與估測</button><button data-to="s-calc">計算</button><button data-to="s-quiz">練習闖關</button><button data-to="s-std">課綱對照</button></nav>
+  <nav class="jump g5"><button data-to="s-ton">認識公噸</button><button data-to="s-tcalc">換算與概數</button><button data-to="s-quiz">練習闖關</button><button data-to="s-std">課綱對照</button></nav>
+</div>
+
+<style>
+.sec{padding:clamp(22px,3.5vw,44px) 0;border-bottom:1px dashed var(--line)}
+.sh{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.gtag,.code{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;font-size:.82rem;font-weight:700}
+.gtag{background:var(--clay);color:#fff}.code{background:var(--sage2);color:var(--sage)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:16px;align-items:start}
+.labL{display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:90px}
+.labR{display:flex;flex-direction:column;gap:14px}
+.dialbox{width:100%;max-width:440px}.dialbox.sm{max-width:380px;margin-inline:auto}
+.dial{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}.dial.drag{touch-action:none;cursor:grab}
+.dial .sb{fill:var(--body)}.dial .sp{fill:#8f9c95}.dial .pn{fill:#d5ddd8;stroke:#9aa8a0;stroke-width:2}
+.dial .rim{fill:#efe7da;stroke:#b4a692;stroke-width:4}.dial .face{fill:#fffdf7}
+.t0{stroke:#62584f;stroke-width:1.3}.t1{stroke:#3a332e;stroke-width:2.2}.t2{stroke:#2a2420;stroke-width:3.2}.t3{stroke:#c0603f;stroke-width:4.6}
+.dial text,.mag text{text-anchor:middle;font-family:"Noto Sans TC",sans-serif}
+.lb{fill:#2a2420;font-weight:700}.lk{fill:#b5573a;font-weight:700}.dial .cp{fill:#8a7d70;font-size:15px}
+.nd line{stroke:#d0563c;stroke-width:5;stroke-linecap:round}.nd circle{fill:#d0563c;stroke:#fff;stroke-width:3}
+.gh line{stroke:#3f9a63;stroke-width:5;stroke-dasharray:10 7;stroke-linecap:round}
+.pi{cursor:pointer}
+.mag{width:100%;height:auto;display:block;margin:.4rem 0}.mf{fill:#fffdf7;stroke:#d8ccb9}.mn{stroke:#d0563c;stroke-width:3}.mnh{fill:#d0563c}
+.info ul{margin:0;padding-left:1.2em}.info li{margin:.25em 0}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}
+.item{touch-action:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:16px;border:2px dashed var(--line);background:var(--bg);color:var(--ink);font:500 .85rem "Noto Sans TC";cursor:grab;min-height:92px}
+.item svg{width:52px;height:52px}.item.on{border-style:solid;border-color:var(--sage);background:var(--sage2)}
+.ghost{position:fixed;left:0;top:0;width:72px;height:72px;pointer-events:none;z-index:60;filter:drop-shadow(0 6px 8px #0003)}.ghost svg{width:72px;height:72px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.reading{background:var(--mus2);border-radius:16px;padding:.7rem 1rem;margin:.5rem 0;transition:filter .2s}
+.reading .big{font:clamp(1.6rem,3.4vw,2.2rem) Huninn,"Noto Sans TC";white-space:nowrap}.reading .alt{color:var(--mute);font-weight:700}
+.reading.hide{filter:blur(12px)}
+.hint{background:var(--soft);border-radius:14px;padding:.6rem .9rem;margin:.4rem 0}
+.over{min-height:1.6em;margin:0;color:var(--clay);font-weight:700;text-align:center}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}.labL{position:static}}
+</style>
+<main class="wrap">
+<section class="sec g3" id="s-lab">
+  <div class="sh"><span class="gtag">三年級</span><span class="code">N-3-16</span><span class="code">n-II-9</span></div>
+  <h2>認識秤・放東西上秤・報讀刻度</h2>
+  <div class="lab">
+    <div class="labL">
+      <div class="seg" id="labType" role="group" aria-label="選擇秤"><button data-k="k1" aria-pressed="true">1 公斤秤</button><button data-k="k3" aria-pressed="false">3 公斤秤</button></div>
+      <div class="dialbox" id="labDial"></div>
+      <p class="over" id="labOver" role="status"></p>
+      <button class="btn" id="labZero">歸零（清空秤盤）</button>
+    </div>
+    <div class="labR">
+      <div class="card info"><h3>① 認識秤</h3><ul id="labInfo"></ul></div>
+      <div class="card"><h3>② 放東西上秤</h3><p class="mute small" style="margin:0">把東西拖到秤盤上，或點一下放上去；點秤盤上的東西可以拿下來。東西越重，指針轉得越多。</p><div class="tray" id="tray"></div></div>
+      <div class="card">
+        <div class="rh"><h3>③ 報讀刻度</h3><button class="btn sm" id="rdToggle" aria-pressed="false">遮住讀數</button></div>
+        <div class="reading" id="reading"><div class="big" id="rdA">0 公克</div><div class="alt" id="rdB"></div></div>
+        <svg class="mag" id="labMag" viewBox="0 0 600 100" role="img" aria-label="指針附近放大的刻度"></svg>
+        <p class="hint" id="rdHint"></p>
+        <p class="mute small" style="margin:0">也可以直接用手指轉動紅色指針，練習報讀。物品重量為教學示意，課堂上可以拿真的東西秤秤看。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;margin-top:16px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.sugbox{display:grid;gap:8px;margin:14px 0}
+.sugrow{display:grid;grid-template-columns:4.6em repeat(10,minmax(0,1fr));gap:4px;align-items:center}
+.sugrow b{font-size:.85rem;color:var(--mute);font-weight:700}
+.slot{aspect-ratio:3/4;border-radius:8px;border:2px dashed var(--line);display:grid;place-items:center}
+.slot svg{width:100%;height:100%}.slot.on{border-color:transparent}
+.eq{font:1.25rem Huninn,"Noto Sans TC";background:var(--mus2);border-radius:16px;padding:.7rem 1rem;margin:0}
+.eq.win{background:var(--sage2);color:var(--sage)}
+</style>
+<section class="sec g3" id="s-kg">
+  <div class="sh"><span class="gtag">三年級</span><span class="code">N-3-16</span><span class="code">n-II-9</span></div>
+  <h2>1 公斤＝1000 公克</h2>
+  <div class="two">
+    <div class="dialbox sm" id="sugDial"></div>
+    <div>
+      <p style="margin-top:0">一包糖重 <b>100 公克</b>。把糖一包一包放到 3 公斤秤上，看看幾包合起來是 1 公斤。</p>
+      <div class="row"><button class="btn pri" id="sugAdd">放 1 包</button><button class="btn" id="sugSub">拿走 1 包</button><button class="btn" id="sugTen">一次放 10 包</button><button class="btn" id="sugClr">清空</button></div>
+      <div class="sugbox" id="sugBox"></div>
+      <p class="eq" id="sugEq" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.estobj{display:flex;align-items:center;gap:14px}.estobj svg{width:84px;height:84px;flex:none}
+.estobj .hn{font-size:1.5rem}
+.guess{display:grid;grid-template-columns:repeat(2,auto) minmax(0,1fr) repeat(2,auto);gap:6px;align-items:center;margin:.5rem 0}
+.guess button{min-height:48px;min-width:54px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 1rem "Noto Sans TC";cursor:pointer}
+.guess output{text-align:center;font:1.45rem Huninn,"Noto Sans TC";white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--clay)}
+.fb{border-radius:16px;padding:.7rem 1rem;margin:.7rem 0;display:none}.fb.show{display:block}
+.fb.ok{background:var(--sage2)}.fb.ng{background:var(--clay2)}.fb.info{background:var(--mus2)}
+.fb b{font-family:Huninn,"Noto Sans TC";font-weight:400;font-size:1.2rem}
+table{border-collapse:collapse;width:100%}th,td{padding:.45em .6em;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+</style>
+<section class="sec g3" id="s-est">
+  <div class="sh"><span class="gtag">三年級</span><span class="code">N-3-16</span><span class="code">n-II-9</span></div>
+  <h2>量感與估測：先猜，再秤</h2>
+  <div class="two">
+    <div>
+      <div class="card estobj"><svg viewBox="0 0 60 60" aria-hidden="true"><use id="estUse" href="#i-apple"/></svg><div><div class="hn" id="estName">蘋果</div><button class="btn sm" id="estNew" style="margin-top:6px">換一樣東西</button></div></div>
+      <p style="margin:.9rem 0 0">用手掂掂看，我猜它大約重：</p>
+      <div class="guess"><button data-d="-100">−100</button><button data-d="-10">−10</button><output id="estOut">500 公克</output><button data-d="10">+10</button><button data-d="100">+100</button></div>
+      <input type="range" id="estRange" min="0" max="3000" step="10" value="500" aria-label="猜測的重量">
+      <button class="btn pri" id="estGo">放上秤驗證</button>
+      <div class="fb" id="estRes" role="status"></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>物品</th><th class="n">我猜</th><th class="n">實際</th><th class="n">差多少</th></tr></thead><tbody id="estHist"><tr><td colspan="4" class="mute">還沒有紀錄，猜猜看吧！</td></tr></tbody></table></div>
+    </div>
+    <div class="dialbox sm" id="estDial"></div>
+  </div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.cv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.1rem;margin:.5rem 0}
+.num{width:6.2em;min-height:48px;font:700 1.1rem "Noto Sans TC";padding:0 .5em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.cv strong{font:1.35rem Huninn,"Noto Sans TC";color:var(--clay);white-space:nowrap}
+.vt{width:auto;margin:.6rem 0;font:1.25rem Huninn,"Noto Sans TC"}
+.vt th,.vt td{border:0;padding:.15em .7em;text-align:right;white-space:nowrap}.vt th{font:700 .85rem "Noto Sans TC";color:var(--mute)}
+.vt .mk td{font-size:.8rem;color:var(--clay);font-family:"Noto Sans TC";font-weight:700}
+.vt .res td{border-top:2px solid var(--ink)}.vt s{color:var(--mute)}
+.steps{margin:.3rem 0;padding-left:1.3em}.steps li{margin:.2em 0}
+.prob{font-size:1.15rem;background:var(--soft);border-radius:14px;padding:.7rem 1rem;margin:.6rem 0}
+</style>
+<section class="sec g3" id="s-calc">
+  <div class="sh"><span class="gtag">三年級</span><span class="code">N-3-16</span><span class="code">n-II-9</span></div>
+  <h2>公斤和公克的換算與計算</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>換算小幫手</h3>
+      <div class="cv"><input class="num" id="cvK" type="number" inputmode="numeric" min="0" value="2" aria-label="公斤"> 公斤 <input class="num" id="cvG" type="number" inputmode="numeric" min="0" value="50" aria-label="公克"> 公克 ＝ <strong id="cvT"></strong></div>
+      <p class="hint" id="cvS1"></p>
+      <div class="cv"><input class="num" id="cvN" type="number" inputmode="numeric" min="0" value="3080" aria-label="公克"> 公克 ＝ <strong id="cvR"></strong></div>
+      <p class="hint" id="cvS2"></p>
+    </div>
+    <div class="card">
+      <h3>複名數加減</h3>
+      <div class="row"><div class="seg" id="calcOp" role="group" aria-label="題型"><button data-op="+" aria-pressed="false">加法</button><button data-op="-" aria-pressed="false">減法</button><button data-op="?" aria-pressed="true">隨機</button></div><button class="btn pri" id="calcNew">出一題</button></div>
+      <div class="prob" id="calcProb"></div>
+      <div class="cv">答：<input class="num" id="calcK" type="number" inputmode="numeric" min="0" aria-label="公斤"> 公斤 <input class="num" id="calcG" type="number" inputmode="numeric" min="0" aria-label="公克"> 公克</div>
+      <div class="row"><button class="btn" id="calcChk">檢查</button><button class="btn" id="calcHow">看解法</button></div>
+      <div class="fb" id="calcFb" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin-top:16px}
+.ton{display:flex;flex-direction:column;gap:4px}.ton svg{width:70px;height:70px}
+.ton .w{font:1.3rem Huninn,"Noto Sans TC";color:var(--clay);white-space:nowrap}
+.fill{margin-top:18px}
+.tok{display:flex;flex-wrap:wrap;gap:4px;margin:.6rem 0;min-height:40px;max-height:240px;overflow:auto}
+.tok svg{width:30px;height:30px}.tok i{width:7px;height:7px;border-radius:50%;background:var(--sky,#7e9fb2);display:block}
+.bar{position:relative;height:30px;border-radius:999px;background:var(--soft);overflow:hidden;margin:.4rem 0 1.6rem}
+.bar>span{position:absolute;inset:0 auto 0 0;background:var(--mus);border-radius:999px;transition:width .3s}
+.bar>em{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--clay)}
+.barwrap{position:relative}.barwrap small{position:absolute;top:34px;transform:translateX(-50%);white-space:nowrap;color:var(--clay);font-weight:700}
+</style>
+<section class="sec g5" id="s-ton">
+  <div class="sh"><span class="gtag">五年級</span><span class="code">N-5-13</span><span class="code">n-III-11</span></div>
+  <h2>認識公噸：1 公噸＝1000 公斤</h2>
+  <p class="mute" style="max-width:62ch">很重的東西，用公斤說數字會太大，所以用「公噸」。生活中的重量看看：（重量為約略值，教學示意）</p>
+  <div class="tons" id="tons"></div>
+  <div class="card fill">
+    <h3>湊湊看，多少個合起來是 1 公噸？</h3>
+    <div class="seg" id="fillSeg" role="group" aria-label="選擇物品"></div>
+    <input type="range" id="fillRange" min="0" max="50" value="10" aria-label="數量">
+    <div class="tok" id="fillTok"></div>
+    <div class="barwrap"><div class="bar"><span id="fillBar"></span><em id="fillMark"></em></div><small id="fillLab">1 公噸</small></div>
+    <p class="eq" id="fillEq" role="status"></p>
+  </div>
+</section>
+
+<section class="sec g5" id="s-tcalc">
+  <div class="sh"><span class="gtag">五年級</span><span class="code">N-5-13</span><span class="code">n-III-11</span></div>
+  <h2>公噸和公斤的換算・用概數估算</h2>
+  <style>.pv{display:flex;gap:6px;flex-wrap:wrap;margin:.5rem 0}.pv div{flex:1 1 60px;text-align:center;background:var(--soft);border-radius:12px;padding:.4rem}.pv b{display:block;font:1.6rem Huninn,"Noto Sans TC"}.pv span{font-size:.78rem;color:var(--mute)}.pv .t{background:var(--clay2)}</style>
+  <div class="cols">
+    <div class="card">
+      <h3>換算小幫手</h3>
+      <div class="cv"><input class="num" id="tT" type="number" inputmode="numeric" min="0" value="3" aria-label="公噸"> 公噸 <input class="num" id="tK" type="number" inputmode="numeric" min="0" value="250" aria-label="公斤"> 公斤</div>
+      <div class="cv">＝ <input class="num" id="tAll" type="number" inputmode="numeric" min="0" aria-label="全部是幾公斤"> 公斤</div>
+      <div class="cv">＝ <input class="num" id="tDec" type="text" inputmode="decimal" aria-label="小數公噸"> 公噸</div>
+      <div class="pv" id="tPv"></div>
+      <p class="hint" id="tStep"></p>
+      <p class="mute small" style="margin:0">三個格子都可以改，其他格子會跟著換算。</p>
+    </div>
+    <div class="card">
+      <h3>用概數估一估</h3>
+      <div class="seg" id="apSeg" role="group" aria-label="情境"><button data-s="lift" aria-pressed="true">電梯限重</button><button data-s="truck" aria-pressed="false">貨車載重</button></div>
+      <p class="prob" id="apLim"></p>
+      <label class="small" id="apL1"></label><input type="range" id="apN">
+      <label class="small" id="apL2"></label><input type="range" id="apW">
+      <div class="hint" id="apEst"></div>
+      <div class="barwrap"><div class="bar"><span id="apBar"></span><em id="apMark"></em></div><small id="apMarkLab">限重</small></div>
+      <div class="row"><button class="btn" id="apExact">看精算</button></div>
+      <div class="fb" id="apFb"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qset{display:grid;gap:12px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--mute);font:700 .92rem "Noto Sans TC";cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--sage);background:var(--sage2);color:var(--sage)}
+select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 1rem "Noto Sans TC";padding:0 .6em}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.team{border:2px solid var(--line);border-radius:18px;padding:.5rem .7rem;background:var(--card);text-align:center}
+.team.now{border-color:var(--mus);background:var(--mus2)}
+.team .sc{font:2.2rem/1.1 Huninn,"Noto Sans TC"}.team .row{justify-content:center;gap:6px}
+.team button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.qcard{margin-top:14px}.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.qtext{font:clamp(1.25rem,2.6vw,1.6rem)/1.45 Huninn,"Noto Sans TC";margin:.6rem 0}
+.qbody{display:grid;gap:12px;justify-items:center}.qdial{width:100%;max-width:360px}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;width:100%}
+.ch{min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:1.15rem Huninn,"Noto Sans TC";cursor:pointer;padding:.3em .6em}
+.ch.sel{border-color:var(--clay);background:var(--clay2)}
+.ch.right{border-color:var(--sage);background:var(--sage2)}
+.qact{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+</style>
+<section class="sec" id="s-quiz">
+  <div class="sh"><span class="gtag" id="qGrade">三年級</span><span class="code g3">N-3-16</span><span class="code g3">n-II-9</span><span class="code g5">N-5-13</span><span class="code g5">n-III-11</span></div>
+  <h2>練習闖關</h2>
+  <div class="qset">
+    <div><span class="small mute">題型（可多選）</span><div class="chips" id="qTypes"></div></div>
+    <div class="row"><label for="teamN" class="small mute">分組比賽</label><select id="teamN"><option value="0">不分組</option><option value="2">2 組</option><option value="3">3 組</option><option value="4" selected>4 組</option><option value="5">5 組</option><option value="6">6 組</option></select><button class="btn sm" id="teamReset">分數歸零</button></div>
+    <div class="board" id="board"></div>
+  </div>
+  <div class="card qcard">
+    <div class="qhead"><div class="row"><span class="code" id="qTag"></span><span class="mute small" id="qNo"></span></div><span class="hn" id="qTurn" style="color:var(--clay)"></span></div>
+    <div class="qtext" id="qText"></div>
+    <div class="qbody" id="qBody"></div>
+    <div class="qact"><button class="btn pri" id="qSubmit">送出答案</button><button class="btn" id="qNext">下一題</button></div>
+    <div class="fb" id="qFb" role="status"></div>
+  </div>
+</section>
+
+<style>
+.std tr.on td{background:var(--mus2)}.std td:first-child{white-space:nowrap;font-weight:700}
+footer{padding:28px 0 40px;text-align:center;color:var(--mute)}footer b{font-family:Huninn,"Noto Sans TC";font-weight:400;font-size:1.15rem;color:var(--ink)}
+</style>
+<section class="sec" id="s-std" style="border:0">
+  <h2>課綱對照（十二年國教數學領域）</h2>
+  <p class="mute small">目前年級對應的條目會以黃色標示。</p>
+  <div class="scroll"><table class="stack std">
+    <thead><tr><th>條目</th><th>類別</th><th>年級／階段</th><th>課綱內容</th><th>本頁對應</th></tr></thead>
+    <tbody>
+      <tr class="r3"><td>N-3-16</td><td>學習內容</td><td>三年級</td><td>重量：「公斤」、「公克」。實測、量感、估測與計算。單位換算。</td><td>認識秤、放東西上秤、報讀刻度、1 公斤＝1000 公克、量感與估測、換算與計算、練習闖關（三年級）</td></tr>
+      <tr class="r3"><td>n-II-9</td><td>學習表現</td><td>第二學習階段（三、四年級）</td><td>理解長度、角度、面積、容量、重量的常用單位與換算，培養量感與估測能力，並能做計算和應用解題。認識體積。</td><td>秤的實測與報讀、估測誤差、複名數加減、生活應用題</td></tr>
+      <tr class="r5"><td>N-5-13</td><td>學習內容</td><td>五年級</td><td>重量：「公噸」。生活實例之應用。含與「公斤」的換算與計算。使用概數。</td><td>認識公噸、湊滿 1 公噸、公噸與公斤換算、概數估算（電梯限重、貨車載重）、練習闖關（五年級）</td></tr>
+      <tr class="r5"><td>n-III-11</td><td>學習表現</td><td>第三學習階段（五、六年級）</td><td>認識量的常用單位及其換算，並處理相關的應用問題。</td><td>公噸、公斤換算（含小數）、應用題與概數判斷</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+<footer><b>Dora 製作</b><div class="small">重量互動教室・三年級公斤與公克／五年級公噸</div></footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-apple" viewBox="0 0 60 60"><path d="M30 18c-6-5-20-4-21 10-1 13 8 25 15 24 3 0 4-2 6-2s3 2 6 2c7 1 16-11 15-24-1-14-15-15-21-10z" fill="#d9806c"/><path d="M30 18c0-5 2-9 5-11" stroke="#7a5a44" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 12c4-6 11-6 13-4-3 5-9 6-13 4z" fill="#86a874"/><ellipse cx="20" cy="28" rx="3" ry="6" fill="#fff" opacity=".35"/></symbol>
+  <symbol id="i-banana" viewBox="0 0 60 60"><path d="M10 20c3 18 18 30 40 26 3-1 3-4 0-4-17 1-28-8-33-24-1-3-7-2-7 2z" fill="#e9c662"/><path d="M8 18l2-6 5 2-2 5z" fill="#7a5a44"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 60 60"><rect x="8" y="22" width="44" height="18" rx="4" fill="#f6f1e8" stroke="#cfc3b2" stroke-width="2"/><rect x="26" y="20" width="20" height="22" rx="2" fill="#7fa3bf"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 60 60"><rect x="5" y="20" width="50" height="24" rx="10" fill="#8fb0c8"/><path d="M12 27h36" stroke="#5e7f96" stroke-width="2" stroke-dasharray="3 2"/><circle cx="47" cy="27" r="3" fill="#e3bf6a"/></symbol>
+  <symbol id="i-book" viewBox="0 0 60 60"><rect x="12" y="12" width="38" height="40" rx="3" fill="#f7efe2" stroke="#d8c8b0"/><rect x="9" y="10" width="36" height="40" rx="3" fill="#d79f7e"/><rect x="15" y="18" width="24" height="7" rx="2" fill="#f7efe2"/></symbol>
+  <symbol id="i-bottle" viewBox="0 0 60 60"><rect x="23" y="5" width="14" height="8" rx="2" fill="#6f8f80"/><rect x="18" y="12" width="24" height="44" rx="8" fill="#9cc3c9"/><rect x="18" y="28" width="24" height="10" fill="#7fa9b0"/></symbol>
+  <symbol id="i-milk" viewBox="0 0 60 60"><rect x="24" y="3" width="12" height="6" rx="1" fill="#7e9fb2"/><path d="M18 17l6-8h12l6 8v39H18z" fill="#f7f3ea" stroke="#cfc3b2" stroke-width="2"/><rect x="18" y="31" width="24" height="12" fill="#86a6b8"/></symbol>
+  <symbol id="i-melon" viewBox="0 0 60 60"><ellipse cx="30" cy="32" rx="25" ry="21" fill="#89ad78"/><path d="M14 21c4 8 4 19 0 24M24 12c4 10 4 30 0 40M36 12c-4 10-4 30 0 40M46 21c-4 8-4 19 0 24" stroke="#5b7f4f" stroke-width="3" fill="none"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 60 60"><path d="M20 15c0-9 20-9 20 0" stroke="#8b5e48" stroke-width="4" fill="none"/><rect x="11" y="14" width="38" height="43" rx="9" fill="#d08f72"/><path d="M11 23h38v7c0 4-4 6-8 6H19c-4 0-8-2-8-6z" fill="#b87459"/><rect x="26" y="41" width="8" height="5" rx="2" fill="#e3bf6a"/></symbol>
+  <symbol id="i-sugar" viewBox="0 0 60 60"><path d="M15 8h30l-3 7 5 38c0 3-2 5-5 5H18c-3 0-5-2-5-5l5-38z" fill="#f3e7d2" stroke="#c9b08c" stroke-width="2"/><text x="30" y="41" text-anchor="middle" font-size="12" font-weight="700" fill="#a6765a" font-family="sans-serif">100g</text></symbol>
+  <symbol id="i-car" viewBox="0 0 60 60"><path d="M14 30l7-11h18l9 11z" fill="#9dbccd"/><rect x="22" y="21" width="15" height="8" fill="#e8f0f2"/><rect x="4" y="29" width="52" height="16" rx="6" fill="#7e9fb2"/><circle cx="16" cy="46" r="6" fill="#3a332e"/><circle cx="44" cy="46" r="6" fill="#3a332e"/></symbol>
+  <symbol id="i-elephant" viewBox="0 0 60 60"><ellipse cx="33" cy="31" rx="21" ry="15" fill="#aaa69f"/><rect x="19" y="38" width="8" height="16" rx="2" fill="#aaa69f"/><rect x="41" y="38" width="8" height="16" rx="2" fill="#aaa69f"/><circle cx="15" cy="25" r="10" fill="#b7b3ac"/><path d="M8 28c-4 8-3 16 2 21" stroke="#aaa69f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M19 17c7 0 9 11 2 15-4 2-6-2-6-6z" fill="#9b978f"/><circle cx="11" cy="23" r="1.8" fill="#3a332e"/></symbol>
+  <symbol id="i-scooter" viewBox="0 0 60 60"><path d="M14 44h20l6-16h6" stroke="#c98468" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M17 37h18v-7H22z" fill="#c98468"/><path d="M45 28l2-11" stroke="#3a332e" stroke-width="3"/><circle cx="14" cy="45" r="7" fill="#3a332e"/><circle cx="46" cy="45" r="7" fill="#3a332e"/></symbol>
+  <symbol id="i-kid" viewBox="0 0 60 60"><circle cx="30" cy="13" r="8" fill="#e8c4a6"/><path d="M26 5c4-3 12-1 12 6-4-3-9-3-12-6z" fill="#3a332e"/><path d="M18 31c0-7 24-7 24 0v12H18z" fill="#6f957d"/><rect x="21" y="43" width="7" height="14" fill="#5f6f86"/><rect x="32" y="43" width="7" height="14" fill="#5f6f86"/></symbol>
+  <symbol id="i-rice" viewBox="0 0 60 60"><path d="M15 8h30l5 42c0 4-3 7-7 7H17c-4 0-7-3-7-7z" fill="#f4efe6" stroke="#cfc3b2" stroke-width="2"/><text x="30" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#6f957d" font-family="sans-serif">米</text></symbol>
+  <symbol id="i-bus" viewBox="0 0 60 60"><rect x="2" y="13" width="56" height="32" rx="6" fill="#6f957d"/><rect x="6" y="18" width="48" height="11" rx="2" fill="#e8f0f2"/><circle cx="14" cy="46" r="5" fill="#3a332e"/><circle cx="46" cy="46" r="5" fill="#3a332e"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 60 60"><rect x="3" y="15" width="35" height="27" rx="2" fill="#d4a84e"/><path d="M38 23h10l9 9v10H38z" fill="#c98468"/><rect x="42" y="26" width="7" height="6" fill="#e8f0f2"/><circle cx="13" cy="45" r="6" fill="#3a332e"/><circle cx="47" cy="45" r="6" fill="#3a332e"/></symbol>
+</svg>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+</script>
+<style>
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-weight:700}.stack td[colspan]{padding-inline-start:0}.stack td[colspan]::before{content:none}}
+</style>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=(v,B,S)=>{const k=Math.floor(v/1000),s=v%1000;return k?(s?`${k} ${B} ${s} ${S}`:`${k} ${B}`):`${s} ${S}`};
+const fG=v=>fmt(v,'公斤','公克'),fT=v=>fmt(v,'公噸','公斤');
+const fBig=kg=>kg>=1000?`${+(kg/1000).toFixed(3)} 公噸`:`${+kg.toFixed(2)} 公斤`;
+
+/* ---------- 外觀設定 ---------- */
+const moon='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',sun='M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2m10-10 2-2';
+function setTheme(t){root.dataset.theme=t;store.set('w-theme',t);$('#themeIco').setAttribute('d',t==='dark'?sun:moon);const ic=$('#themeIco');ic.setAttribute('fill',t==='dark'?'none':'currentColor');ic.setAttribute('stroke',t==='dark'?'currentColor':'none');ic.setAttribute('stroke-width','2');ic.setAttribute('stroke-linecap','round');$('#themeBtn').setAttribute('aria-label',t==='dark'?'切換淺色模式':'切換深色模式')}
+function setFs(f){root.dataset.fs=f;store.set('w-fs',f);$$('#fsSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fs===f))}
+setTheme(store.get('w-theme')||'light');setFs(store.get('w-fs')||'m');
+$('#themeBtn').onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark');
+$$('#fsSeg button').forEach(b=>b.onclick=()=>setFs(b.dataset.fs));
+$$('.jump button').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.to).scrollIntoView({behavior:RM?'auto':'smooth'}));
+
+/* ---------- 秤面設定 ---------- */
+const CFG={
+ k1:{cap:1000,minor:10,mid:50,major:100,caption:'1 公斤秤',kind:'g1',outer:v=>String(v),inner:()=>'',big:v=>v===0,mag:v=>v===1000?'1公斤':String(v)},
+ k3:{cap:3000,minor:10,mid:50,major:100,caption:'3 公斤秤',kind:'g3',outer:v=>v%1000?String(v%1000):'',inner:v=>v%1000?'':(v?v/1000+'公斤':'0'),big:v=>v%1000===0,mag:v=>v%1000?String(v%1000):(v?v/1000+'公斤':'0')},
+ t5:{cap:5000,minor:100,mid:0,major:500,caption:'5 公噸磅秤',kind:'t',outer:v=>v%1000?'500':'',inner:v=>v%1000?'':(v?v/1000+'公噸':'0'),big:v=>v%1000===0,mag:v=>v%1000?String(v%1000):(v?v/1000+'公噸':'0')}
+};
+
+function Dial(host,cfg,o={}){
+ const pan=!!o.pan,cx=200,cy=pan?305:200,H=pan?500:400;
+ host.innerHTML=`<svg class="dial${o.drag?' drag':''}" viewBox="0 0 400 ${H}" role="img" aria-label="${o.label||'秤面'}"${o.drag?' tabindex="0"':''}>
+ ${pan?`<rect x="34" y="130" width="332" height="358" rx="44" class="sb"/><rect x="184" y="100" width="32" height="34" class="sp"/><path d="M66 90 Q200 112 334 90 L322 104 Q200 124 78 104Z" class="pn"/><g class="items"></g>`:''}
+ <circle cx="${cx}" cy="${cy}" r="162" class="rim"/><circle cx="${cx}" cy="${cy}" r="150" class="face"/>
+ <g class="tk"></g><text class="cp" x="${cx}" y="${cy+90}"></text>
+ <g class="gh" style="display:none"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-132}"/></g>
+ <g class="nd"><line x1="${cx}" y1="${cy+24}" x2="${cx}" y2="${cy-134}"/><circle cx="${cx}" cy="${cy}" r="11"/></g></svg>`;
+ const svg=host.firstElementChild,tk=$('.tk',svg),nd=$('.nd',svg),gh=$('.gh',svg),it=$('.items',svg);
+ let C,cur=0,raf=0,drag=false;
+ function build(c){C=c;let s='';const n=C.cap/C.minor;
+  for(let i=0;i<n;i++){const v=i*C.minor,a=v/C.cap*Math.PI*2,sn=Math.sin(a),cs=-Math.cos(a);
+   const maj=v%C.major===0,md=C.mid&&v%C.mid===0,bg=C.big(v)&&C.cap>1000;
+   const L=bg?28:maj?22:md?15:9,r1=142,r2=r1-L;
+   s+=`<line x1="${(cx+r1*sn).toFixed(1)}" y1="${(cy+r1*cs).toFixed(1)}" x2="${(cx+r2*sn).toFixed(1)}" y2="${(cy+r2*cs).toFixed(1)}" class="${bg?'t3':maj?'t2':md?'t1':'t0'}"/>`;
+   if(maj){const ot=C.outer(v),inn=C.inner(v);
+    if(ot){const r=C.cap>1000?108:103,fs=C.cap>1000?12:21;s+=`<text x="${(cx+r*sn).toFixed(1)}" y="${(cy+r*cs+fs*.36).toFixed(1)}" font-size="${fs}" class="lb"${C.cap>1000?' letter-spacing="-.6"':''}>${ot}</text>`}
+    if(inn){const r=70;s+=`<text x="${(cx+r*sn).toFixed(1)}" y="${(cy+r*cs+6).toFixed(1)}" font-size="17" class="lk">${inn}</text>`}}}
+  tk.innerHTML=s;const cp=$('.cp',svg);cp.textContent=C.caption;cp.setAttribute('y',cy+(C.kind==='t'?40:62));draw(Math.min(cur,C.cap))}
+ function draw(v){v=Math.max(0,Math.min(v,C.cap));nd.setAttribute('transform',`rotate(${(v/C.cap*360).toFixed(2)} ${cx} ${cy})`);o.onDraw&&o.onDraw(v,Math.round(v/C.minor)*C.minor)}
+ function set(t,anim=true){cancelAnimationFrame(raf);const over=t>C.cap,to=Math.max(0,Math.min(t,C.cap));
+  if(!anim||RM){cur=to;draw(cur);o.onSettle&&o.onSettle(cur,over);return}
+  const from=cur,t0=performance.now(),D=600+Math.min(700,Math.abs(to-from)/C.cap*1000);
+  const step=now=>{const p=Math.min(1,(now-t0)/D),c1=1.3,c3=c1+1,e=1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2);
+   cur=from+(to-from)*e;draw(cur);if(p<1)raf=requestAnimationFrame(step);else{cur=to;draw(cur);o.onSettle&&o.onSettle(cur,over)}};
+  raf=requestAnimationFrame(step)}
+ function ghost(v){if(v==null){gh.style.display='none'}else{gh.style.display='';gh.setAttribute('transform',`rotate(${v/C.cap*360} ${cx} ${cy})`)}}
+ function items(list){if(!it)return;const n=list.length;let s='';
+  list.forEach((L,i)=>{let sz,x,y;
+   if(n<=6){sz=58;const gap=n>1?Math.min(62,250/(n-1)):0;x=200-(n-1)*gap/2+i*gap-sz/2;y=96-sz}
+   else{sz=30;const r=Math.floor(i/9),c=i%9,m=Math.min(9,n-r*9);x=200-(m-1)*16+c*32-sz/2;y=96-sz-r*25}
+   s+=`<use href="#i-${L.icon}" x="${x}" y="${y}" width="${sz}" height="${sz}" data-id="${L.id}" class="pi"><title>${L.name||''}</title></use>`});
+  it.innerHTML=s}
+ function pt(e){const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*400,y:(e.clientY-r.top)/r.height*H}}
+ function mv(p){let a=Math.atan2(p.x-cx,-(p.y-cy));if(a<0)a+=Math.PI*2;let v=Math.round(a/(Math.PI*2)*C.cap/C.minor)*C.minor;
+  if(cur>C.cap*.75&&v<C.cap*.25)v=C.cap;else if(cur<C.cap*.25&&v>C.cap*.75)v=0;
+  cur=v;draw(v);o.onChange&&o.onChange(v)}
+ svg.addEventListener('pointerdown',e=>{const u=e.target.closest('[data-id]');if(u&&o.onItem){o.onItem(u.dataset.id);return}
+  if(!o.drag)return;const p=pt(e);if(Math.hypot(p.x-cx,p.y-cy)>172)return;e.preventDefault();drag=true;cancelAnimationFrame(raf);svg.setPointerCapture(e.pointerId);mv(p)});
+ svg.addEventListener('pointermove',e=>{if(drag)mv(pt(e))});
+ const end=()=>{if(drag){drag=false;o.onSettle&&o.onSettle(cur,false)}};
+ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ if(o.drag)svg.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();cur=Math.max(0,Math.min(C.cap,cur+d*(e.shiftKey?C.major:C.minor)));draw(cur);o.onChange&&o.onChange(cur)});
+ build(cfg);
+ return{set,get:()=>cur,ghost,items,build,cfg:()=>C}}
+
+function drawMag(svg,v,C){const half=C.minor*12,sc=300/half;let s=`<rect x="1" y="1" width="598" height="98" rx="14" class="mf"/>`;
+ const a=Math.max(0,Math.ceil((v-half)/C.minor)*C.minor),b=Math.min(C.cap,v+half);
+ for(let u=a;u<=b+1e-6;u+=C.minor){const x=(300+(u-v)*sc).toFixed(1),maj=u%C.major===0,md=C.mid&&u%C.mid===0,bg=C.big(u)&&C.cap>1000;
+  s+=`<line x1="${x}" x2="${x}" y1="6" y2="${6+(maj?36:md?24:14)}" class="${bg?'t3':maj?'t2':md?'t1':'t0'}"/>`;
+  if(maj)s+=`<text x="${x}" y="72" font-size="19" class="${bg?'lk':'lb'}">${C.mag(u)}</text>`}
+ svg.innerHTML=s+`<path d="M300 2V90" class="mn"/><path d="M291 98h18l-9-11z" class="mnh"/>`}
+
+function hint(v,C){
+ if(C.kind==='t'){if(v===0)return '指針指在 0，磅秤上沒有東西。';const k=Math.floor(v/1000),r=v%1000,kl=k?k+'公噸':'0';
+  return `先看公噸：指針過了「${kl}」，還沒到「${k+1}公噸」，是 ${k} 公噸。再看公斤：一小格是 100 公斤，從「${kl}」往後數 ${r/100} 小格是 ${r} 公斤。合起來是 ${fT(v)}，也就是 ${v} 公斤。`}
+ if(v===0)return '指針指在「0」：表示秤上沒有東西，不是東西重 0 公克。';
+ if(C.kind==='g1'&&v===1000)return '指針轉了一整圈回到「0」，表示 1 公斤，也就是 1000 公克。';
+ const k=C.kind==='g3'?Math.floor(v/1000):0,r=C.kind==='g3'?v%1000:v,base=Math.floor(r/100)*100,t=(r-base)/10;
+ const bl=base===0?(k?k+'公斤':'0'):String(base),nl=base+100===1000?(C.kind==='g1'?'0（1 公斤）':(k+1)+'公斤'):String(base+100);
+ let g;
+ if(r===0)g=`剛好在「${bl}」，沒有多的公克。`;
+ else if(t===0)g=`指針剛好指在「${bl}」的大刻度，是 ${r} 公克。`;
+ else if(t<=5)g=`找最近的數字刻度「${bl}」，再往後數 ${t} 小格（一小格 10 公克）：${base}＋${t*10}＝${r} 公克。`;
+ else g=`最近的數字刻度是「${nl}」，往前數 ${10-t} 小格（一小格 10 公克）：${base+100}－${(10-t)*10}＝${r} 公克。`;
+ if(C.kind==='g1')return g+`所以是 ${v} 公克。`;
+ return `先看公斤：指針過了「${k?k+'公斤':'0'}」，還沒到「${k+1}公斤」，是 ${k} 公斤。再看公克：${g}合起來是 ${fG(v)}，也就是 ${v} 公克。`}
+
+/* ---------- 三年級：秤與報讀 ---------- */
+const ITEMS=[{id:'eraser',name:'橡皮擦',w:30,icon:'eraser'},{id:'banana',name:'香蕉',w:150,icon:'banana'},{id:'apple',name:'蘋果',w:250,icon:'apple'},{id:'pencil',name:'鉛筆盒',w:350,icon:'pencil'},{id:'book',name:'故事書',w:420,icon:'book'},{id:'bottle',name:'水壺（裝水）',w:680,icon:'bottle'},{id:'milk',name:'鮮奶一大瓶',w:1050,icon:'milk'},{id:'melon',name:'小玉西瓜',w:1860,icon:'melon'},{id:'bag',name:'書包',w:2350,icon:'bag'}];
+const INFO={k1:['秤上沒有東西時，指針要先指在「0」（歸零）。「0」表示秤上沒有東西，不是東西重 0 公克。','1 公斤秤：指針轉一整圈是 1 公斤，也就是 1000 公克。','一大格是 100 公克，一大格分成 10 小格，一小格是 10 公克。'],
+ k3:['秤上沒有東西時，指針要先指在「0」（歸零）。','3 公斤秤：指針轉一整圈是 3 公斤。裡圈紅字是公斤，外圈數字是公克。','每 1 公斤之間有 10 大格，一大格 100 公克；一小格 10 公克。報讀時先看過了幾公斤，再數公克。']};
+let labK='k1',onPan=[],labOver=false,hideRd=false;
+const labDial=Dial($('#labDial'),CFG.k1,{pan:true,drag:true,label:'可以轉動指針的秤',
+ onDraw:(raw,v)=>{drawMag($('#labMag'),raw,CFG[labK]);if(labOver){$('#rdA').textContent='秤不出來';$('#rdB').textContent='';$('#rdHint').textContent='東西太重，超過這個秤最多能秤的重量了。';return}
+  $('#rdA').textContent=fG(v);$('#rdB').textContent=v>=1000?`＝ ${v} 公克`:'不到 1 公斤，用公克來說';$('#rdHint').textContent=hint(v,CFG[labK])},
+ onChange:()=>{if(labOver){labOver=false;$('#labOver').textContent=''}},
+ onSettle:(v,over)=>{$('#labOver').textContent=over?`超過 ${CFG[labK].cap/1000} 公斤了！${labK==='k1'?'換 3 公斤秤試試看。':'這個秤秤不出來。'}`:''},
+ onItem:id=>togglePan(id)});
+function panSum(){return onPan.reduce((s,id)=>s+ITEMS.find(x=>x.id===id).w,0)}
+function refreshPan(){const sum=panSum();labOver=sum>CFG[labK].cap;labDial.items(onPan.map(id=>ITEMS.find(x=>x.id===id)));$$('#tray .item').forEach(b=>{b.classList.toggle('on',onPan.includes(b.dataset.id));b.setAttribute('aria-pressed',onPan.includes(b.dataset.id))});labDial.set(sum)}
+function togglePan(id,force){const i=onPan.indexOf(id);if(i>=0&&force!==true)onPan.splice(i,1);else if(i<0)onPan.push(id);refreshPan()}
+function setLab(k){labK=k;$$('#labType button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#labInfo').innerHTML=INFO[k].map(t=>`<li>${t}</li>`).join('');labDial.build(CFG[k]);refreshPan()}
+$('#tray').innerHTML=ITEMS.map(it=>`<button class="item" data-id="${it.id}" aria-pressed="false"><svg viewBox="0 0 60 60" aria-hidden="true"><use href="#i-${it.icon}"/></svg>${it.name}</button>`).join('');
+function trayDrag(btn,onDrop,onTap){let st=null,gh=null;
+ btn.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY};try{btn.setPointerCapture(e.pointerId)}catch(_){}});
+ btn.addEventListener('pointermove',e=>{if(!st)return;if(!gh&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){gh=document.createElement('div');gh.className='ghost';gh.innerHTML=btn.querySelector('svg').outerHTML;document.body.appendChild(gh)}
+  if(gh)gh.style.transform=`translate(${e.clientX-36}px,${e.clientY-36}px)`});
+ const end=e=>{if(!st)return;if(gh){gh.remove();gh=null;onDrop(e.clientX,e.clientY)}else if(e.type==='pointerup')onTap();st=null};
+ btn.addEventListener('pointerup',end);btn.addEventListener('pointercancel',end);
+ btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onTap()}})}
+$$('#tray .item').forEach(b=>trayDrag(b,(x,y)=>{const r=$('#labDial').getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)togglePan(b.dataset.id,true)},()=>togglePan(b.dataset.id)));
+$$('#labType button').forEach(b=>b.onclick=()=>setLab(b.dataset.k));
+$('#labZero').onclick=()=>{onPan=[];refreshPan()};
+$('#rdToggle').onclick=()=>{hideRd=!hideRd;$('#reading').classList.toggle('hide',hideRd);$('#rdHint').classList.toggle('reading',false);$('#rdHint').style.filter=hideRd?'blur(10px)':'';$('#rdToggle').setAttribute('aria-pressed',hideRd);$('#rdToggle').textContent=hideRd?'顯示讀數':'遮住讀數'};
+setLab('k1');
+
+/* ---------- 1 公斤 = 1000 公克 ---------- */
+let bags=0;
+const sugDial=Dial($('#sugDial'),CFG.k3,{pan:true,label:'放糖的 3 公斤秤'});
+function sug(){bags=Math.max(0,Math.min(20,bags));sugDial.items(Array.from({length:bags},(_,i)=>({id:'s'+i,icon:'sugar',name:'100 公克的糖'})));sugDial.set(bags*100);
+ let h='';for(let r=0;r<2;r++){h+=`<div class="sugrow"><b>第 ${r+1} 公斤</b>`;for(let i=0;i<10;i++){const on=r*10+i<bags;h+=`<div class="slot${on?' on':''}">${on?'<svg viewBox="0 0 60 60"><use href="#i-sugar"/></svg>':''}</div>`}h+='</div>'}
+ $('#sugBox').innerHTML=h;const g=bags*100,e=$('#sugEq');
+ e.classList.toggle('win',bags>0&&bags%10===0);
+ e.innerHTML=bags===0?'秤上還沒有糖，指針在 0。':bags%10===0?`${bags} 包 100 公克合起來是 ${g} 公克，就是 <b>${bags/10} 公斤</b>！`:`${bags} 包 × 100 公克 ＝ ${g} 公克 ＝ ${fG(g)}`+(bags<10?`，再 ${10-bags} 包就是 1 公斤`:'')}
+$('#sugAdd').onclick=()=>{bags++;sug()};$('#sugSub').onclick=()=>{bags--;sug()};$('#sugTen').onclick=()=>{bags+=10;sug()};$('#sugClr').onclick=()=>{bags=0;sug()};
+sug();
+
+/* ---------- 量感與估測 ---------- */
+let estObj=ITEMS[2],guess=500,estPending=false;const hist=[];
+const estDial=Dial($('#estDial'),CFG.k3,{pan:true,label:'驗證用的 3 公斤秤',onSettle:v=>{if(!estPending)return;estPending=false;
+ const d=Math.abs(guess-estObj.w),msg=d<=50?'好厲害，非常接近！':d<=150?'很不錯，只差一點點。':d<=400?'差了一些，再用手掂掂看。':'差很多喔，想想 1 公斤（一大瓶鮮奶）大約有多重？';
+ const r=$('#estRes');r.className='fb show '+(d<=150?'ok':'info');
+ r.innerHTML=`<b>${estObj.name}重 ${fG(estObj.w)}</b><br>你猜 ${fG(guess)}，${guess===estObj.w?'完全猜中！':`猜得${guess>estObj.w?'太重':'太輕'}了 ${d} 公克。`}${msg}`;
+ hist.unshift([estObj.name,guess,estObj.w,d]);if(hist.length>6)hist.pop();
+ $('#estHist').innerHTML=hist.map(h=>`<tr><td>${h[0]}</td><td class="n">${fG(h[1])}</td><td class="n">${fG(h[2])}</td><td class="n">${h[3]} 公克</td></tr>`).join('')}});
+function setGuess(g){guess=Math.max(0,Math.min(3000,g));$('#estOut').textContent=fG(guess);$('#estRange').value=guess}
+function newEst(){let o;do{o=pick(ITEMS)}while(o===estObj);estObj=o;$('#estUse').setAttribute('href','#i-'+o.icon);$('#estName').textContent=o.name;estDial.items([]);estDial.set(0);$('#estRes').className='fb'}
+$$('.guess button').forEach(b=>b.onclick=()=>setGuess(guess+ +b.dataset.d));
+$('#estRange').oninput=e=>setGuess(+e.target.value);
+$('#estNew').onclick=newEst;
+$('#estGo').onclick=()=>{estPending=true;estDial.items([estObj]);estDial.set(estObj.w)};
+setGuess(500);
+
+/* ---------- 換算與計算 ---------- */
+const val=id=>{const v=$(id).value.trim();return v===''?NaN:+v};
+function cv1(){const k=Math.max(0,Math.floor(val('#cvK')||0)),g=Math.max(0,Math.floor(val('#cvG')||0)),t=k*1000+g;
+ $('#cvT').textContent=t+' 公克';$('#cvS1').textContent=`1 公斤＝1000 公克，${k} 公斤＝${k*1000} 公克，再加上 ${g} 公克：${k*1000}＋${g}＝${t} 公克。`+(g>0&&g<100?`（${g} 公克不到 100，百位要記得補 0）`:'')+(g>=1000?`（${g} 公克已經超過 1 公斤了，可以再換成 ${fG(g)}）`:'')}
+function cv2(){const n=Math.max(0,Math.floor(val('#cvN')||0)),k=Math.floor(n/1000),g=n%1000;
+ $('#cvR').textContent=k?`${k} 公斤 ${g} 公克`:`${g} 公克`;$('#cvS2').textContent=k?`${n} 公克裡有 ${k} 個 1000 公克，就是 ${k} 公斤，剩下 ${g} 公克。`:`${n} 公克不到 1000 公克，還不到 1 公斤。`}
+['#cvK','#cvG'].forEach(i=>$(i).oninput=cv1);$('#cvN').oninput=cv2;cv1();cv2();
+
+function genCalc(op,big){let a,b;
+ if(!big){a=rnd(1,6)*1000+rnd(1,99)*10;b=(Math.random()<.3?0:rnd(1,4))*1000+rnd(1,99)*10}else{a=rnd(2,5)*1000+rnd(1,99)*10;b=rnd(1,3)*1000+rnd(1,99)*10}
+ if(op==='-'){if(a<b)[a,b]=[b,a];if(a===b)a+=1000}
+ return{a,b,op,r:op==='+'?a+b:a-b}}
+function solve(p,B,S){const{a,b,op,r}=p,ka=Math.floor(a/1000),ga=a%1000,kb=Math.floor(b/1000),gb=b%1000,kr=Math.floor(r/1000),gr=r%1000,st=[];let mk=['','',''],top=[ka,ga];
+ if(op==='+'){const s=ga+gb,c=s>=1000;st.push(`先算${S}：${ga}＋${gb}＝${s} ${S}。`);if(c){st.push(`${s} ${S}＝1 ${B} ${s-1000} ${S}，滿 1000 ${S}進 1 ${B}。`);mk[1]='進 1'}
+  st.push(`再算${B}：${ka}＋${kb}${c?'＋1（進位）':''}＝${kr} ${B}。`)}
+ else{const bw=ga<gb;if(bw){st.push(`${ga} ${S}不夠減 ${gb} ${S}，向${B}借 1 ${B}＝1000 ${S}，變成 ${ga+1000} ${S}。`);mk=['',ka-1,ga+1000];top=[`<s>${ka}</s>`,`<s>${ga}</s>`]}
+  st.push(`先算${S}：${ga+(bw?1000:0)}－${gb}＝${gr} ${S}。`);st.push(`再算${B}：${ka}${bw?'－1（借走）':''}－${kb}＝${kr} ${B}。`)}
+ st.push(`答：${fmt(r,B,S)}`);
+ return`<table class="vt"><tr><th></th><th>${B}</th><th>${S}</th></tr><tr class="mk"><td></td><td>${mk[1]}</td><td>${mk[2]}</td></tr><tr><td></td><td>${top[0]}</td><td>${top[1]}</td></tr><tr><td>${op==='+'?'＋':'－'}</td><td>${kb}</td><td>${gb}</td></tr><tr class="res"><td></td><td>${kr}</td><td>${gr}</td></tr></table><ol class="steps">${st.map(s=>`<li>${s}</li>`).join('')}</ol>`}
+function story3(p){const add=[['一袋蘋果','一袋橘子'],['媽媽買的豬肉','雞肉'],['書包','便當袋'],['一箱文具','一箱圖書']],sub=[['西瓜','鳳梨'],['一箱書','一箱玩具'],['哥哥的書包','妹妹的書包'],['一袋米','一袋麵粉']];
+ const[x,y]=pick(p.op==='+'?add:sub);return p.op==='+'?`${x}重 ${fG(p.a)}，${y}重 ${fG(p.b)}。兩樣合起來共重幾公斤幾公克？`:`${x}重 ${fG(p.a)}，${y}重 ${fG(p.b)}。${x}比${y}重多少公斤多少公克？`}
+let cP=null,calcOp='?';
+function newCalc(){cP=genCalc(calcOp==='?'?pick(['+','-']):calcOp,false);$('#calcProb').textContent=story3(cP);$('#calcK').value='';$('#calcG').value='';$('#calcFb').className='fb'}
+$$('#calcOp button').forEach(b=>b.onclick=()=>{calcOp=b.dataset.op;$$('#calcOp button').forEach(x=>x.setAttribute('aria-pressed',x===b));newCalc()});
+$('#calcNew').onclick=newCalc;
+$('#calcChk').onclick=()=>{const k=val('#calcK'),g=val('#calcG'),f=$('#calcFb');if(isNaN(k)&&isNaN(g)){f.className='fb show info';f.textContent='先把答案填進格子裡喔（沒有就填 0）。';return}
+ const ok=(k||0)*1000+(g||0)===cP.r&&(g||0)<1000;f.className='fb show '+(ok?'ok':'ng');f.innerHTML=ok?'<b>答對了！</b>':(((k||0)*1000+(g||0)===cP.r)?'<b>重量對了，但公克要小於 1000</b>，滿 1000 公克要換成 1 公斤喔。':'<b>再想想看～</b> 可以按「看解法」。')};
+$('#calcHow').onclick=()=>{const f=$('#calcFb');f.className='fb show info';f.innerHTML=solve(cP,'公斤','公克')};
+newCalc();
+
+/* ---------- 五年級：公噸 ---------- */
+const TONS=[{icon:'kid',name:'五年級學生',kg:40,t:'約 25 個學生合起來約 1 公噸'},{icon:'rice',name:'一大袋米',kg:25,t:'40 袋合起來是 1 公噸'},{icon:'scooter',name:'機車',kg:100,t:'約 10 台合起來約 1 公噸'},{icon:'car',name:'小汽車',kg:1500,t:'比 1 公噸還重，約 1 公噸 500 公斤'},{icon:'elephant',name:'亞洲象（成年）',kg:4000,t:'約 3～5 公噸，約 4 個 1 公噸'},{icon:'bus',name:'公車',kg:12000,t:'約 12 個 1 公噸'}];
+$('#tons').innerHTML=TONS.map(x=>`<div class="card ton"><svg viewBox="0 0 60 60" aria-hidden="true"><use href="#i-${x.icon}"/></svg><div class="hn">${x.name}</div><div class="w">約 ${x.kg>=1000?fBig(x.kg)+'（'+x.kg+' 公斤）':x.kg+' 公斤'}</div><div class="small mute">${x.t}</div></div>`).join('');
+const FILL=[{id:'kid',name:'學生',kg:40,u:'人',max:50},{id:'rice',name:'米',kg:25,u:'袋',max:80},{id:'scooter',name:'機車',kg:100,u:'台',max:20},{id:'milk',name:'1 公斤鮮奶',kg:1,u:'瓶',max:1500}];
+let fillK=FILL[0];
+$('#fillSeg').innerHTML=FILL.map((f,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${f.name}（約 ${f.kg} 公斤）</button>`).join('');
+function fill(){const n=+$('#fillRange').value,tot=n*fillK.kg,maxT=fillK.max*fillK.kg;
+ $('#fillTok').innerHTML=fillK.kg>=10?Array.from({length:n},()=>`<svg viewBox="0 0 60 60"><use href="#i-${fillK.id}"/></svg>`).join(''):'<i></i>'.repeat(n);
+ $('#fillBar').style.width=(tot/maxT*100)+'%';const m=1000/maxT*100;$('#fillMark').style.left=m+'%';$('#fillLab').style.left=m+'%';
+ const e=$('#fillEq');e.classList.toggle('win',tot===1000);
+ e.innerHTML=`${n} ${fillK.u} × ${fillK.kg} 公斤 ＝ ${tot} 公斤 ＝ ${fT(tot)}　`+(tot===1000?'<b>剛好 1 公噸！</b>':tot<1000?`還差 ${1000-tot} 公斤才到 1 公噸`:`比 1 公噸多 ${tot-1000} 公斤`)}
+$$('#fillSeg button').forEach(b=>b.onclick=()=>{fillK=FILL[+b.dataset.i];$$('#fillSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));const r=$('#fillRange');r.max=fillK.max;r.step=fillK.kg===1?10:1;r.value=fillK.kg===1?500:Math.round(fillK.max/3);fill()});
+$('#fillRange').oninput=fill;fill();
+
+function tUpd(src){let tot;
+ if(src==='tk'){tot=Math.max(0,Math.floor(val('#tT')||0))*1000+Math.max(0,Math.floor(val('#tK')||0))}
+ else if(src==='all'){tot=Math.max(0,Math.floor(val('#tAll')||0))}
+ else{const d=parseFloat($('#tDec').value);tot=isNaN(d)?0:Math.max(0,Math.round(d*1000))}
+ if(src!=='tk'){$('#tT').value=Math.floor(tot/1000);$('#tK').value=tot%1000}
+ if(src!=='all')$('#tAll').value=tot;
+ if(src!=='dec')$('#tDec').value=+(tot/1000).toFixed(3);
+ const t=Math.floor(tot/1000),r=String(tot%1000).padStart(3,'0');
+ $('#tPv').innerHTML=`<div class="t"><b>${t}</b><span>公噸</span></div><div><b>${r[0]}</b><span>百公斤</span></div><div><b>${r[1]}</b><span>十公斤</span></div><div><b>${r[2]}</b><span>一公斤</span></div>`;
+ $('#tStep').textContent=`1 公噸＝1000 公斤。${fT(tot)} ＝ ${t}×1000＋${tot%1000} ＝ ${tot} 公斤；把公斤換成公噸，就是除以 1000（小數點往左移 3 位）：${tot} 公斤 ＝ ${+(tot/1000).toFixed(3)} 公噸。`}
+$('#tT').oninput=$('#tK').oninput=()=>tUpd('tk');$('#tAll').oninput=()=>tUpd('all');$('#tDec').oninput=()=>tUpd('dec');tUpd('tk');
+
+const r10=x=>Math.round(x/10)*10;
+const AP={lift:{lim:1000,limT:'電梯限重 1000 公斤（1 公噸）',n:[1,20,13,'人數','人'],w:[25,90,68,'平均每人體重','公斤'],est:(n,w)=>[n,r10(w)]},
+ truck:{lim:3500,limT:'貨車限載 3 公噸 500 公斤（3500 公斤）',n:[10,90,48,'箱數','箱'],w:[20,99,62,'每箱重','公斤'],est:(n,w)=>[r10(n),r10(w)]}};
+let apS='lift';
+function apSet(s){apS=s;const c=AP[s];$$('#apSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+ [['#apN',c.n],['#apW',c.w]].forEach(([id,a])=>{const e=$(id);e.min=a[0];e.max=a[1];e.value=a[2]});$('#apLim').textContent=c.limT;ap()}
+function ap(){const c=AP[apS],n=+$('#apN').value,w=+$('#apW').value,[en,ew]=c.est(n,w),est=en*ew,maxV=c.lim*1.6;
+ $('#apL1').textContent=`${c.n[3]}：${n} ${c.n[4]}`;$('#apL2').textContent=`${c.w[3]}：${w} 公斤`;
+ const parts=[];if(en!==n)parts.push(`${n} ${c.n[4]} ≈ ${en} ${c.n[4]}`);if(ew!==w)parts.push(`${w} 公斤 ≈ ${ew} 公斤`);
+ const close=Math.abs(est-c.lim)/c.lim<.05;
+ $('#apEst').innerHTML=`<b>概數（四捨五入到十位）：</b>${parts.length?parts.join('，'):'數字已經是整十'}<br>${en} × ${ew} ＝ ${est} 公斤（${fT(est)}）<br>估一估：<b>${est>c.lim?'可能超過':'不會超過'}</b>${close?'，但很接近，最好再精算一下！':''}`;
+ $('#apBar').style.width=Math.min(100,est/maxV*100)+'%';$('#apBar').style.background=est>c.lim?'var(--clay)':'var(--sage)';
+ const m=c.lim/maxV*100;$('#apMark').style.left=m+'%';$('#apMarkLab').style.left=m+'%';$('#apMarkLab').textContent=apS==='lift'?'限重':'限載';$('#apFb').className='fb'}
+$$('#apSeg button').forEach(b=>b.onclick=()=>apSet(b.dataset.s));$('#apN').oninput=ap;$('#apW').oninput=ap;
+$('#apExact').onclick=()=>{const c=AP[apS],n=+$('#apN').value,w=+$('#apW').value,ex=n*w,f=$('#apFb');f.className='fb show '+(ex>c.lim?'ng':'ok');f.innerHTML=`精算：${n} × ${w} ＝ ${ex} 公斤（${fT(ex)}），${ex>c.lim?`超過了 ${ex-c.lim} 公斤`:`還可以再 ${c.lim-ex} 公斤`}。`};
+apSet('lift');
+
+/* ---------- 練習闖關 ---------- */
+const QB=$('#qBody');let Qdone=false,Qcur=null,Qn=0,turn=0,teams=[],grade='g3';
+const choiceUI=opts=>`<div class="chs">${opts.map((t,i)=>`<button class="ch" data-i="${i}" type="button">${t}</button>`).join('')}</div>`;
+function bindCh(){$$('.ch',QB).forEach(b=>b.onclick=()=>{if(Qdone)return;$$('.ch',QB).forEach(x=>x.classList.toggle('sel',x===b))})}
+const selI=()=>{const b=$('.ch.sel',QB);return b?+b.dataset.i:-1};
+const markRight=i=>{const b=$$('.ch',QB)[i];b&&b.classList.add('right')};
+function mcq(right,cands,f){const c=shuffle([...new Set(cands.filter(x=>x!==right))]).slice(0,3),opts=shuffle([right,...c]);QB.insertAdjacentHTML('beforeend',choiceUI(opts.map(f)));bindCh();return opts.indexOf(right)}
+const inp=(id,u,mode='numeric')=>`<input class="num" id="${id}" type="${mode==='decimal'?'text':'number'}" inputmode="${mode}" min="0" aria-label="${u}"> ${u}`;
+const iv=id=>{const v=$('#'+id).value.trim();return v===''?null:+v};
+
+function qRead(key){const C=CFG[key],v=key==='t5'?rnd(1,49)*100:key==='k1'?rnd(3,97)*10:rnd(5,295)*10,f=key==='k1'?(x=>x+' 公克'):key==='t5'?fT:fG;
+ QB.innerHTML='<div class="qdial"></div>';Dial($('.qdial',QB),C).set(v,false);
+ const step=C.minor,cands=[v+step*10,v-step*10,v+step*rnd(1,3),v-step*rnd(1,3),v+step*5,key==='k1'?v+step*20:(v>=1000?v%1000:v+1000)].filter(x=>x>0&&x<C.cap);
+ const ans=mcq(v,cands,f);
+ return{text:`這是 <b>${C.caption}</b>，指針指在${key==='k1'?'幾公克':key==='t5'?'幾公噸幾公斤':'幾公斤幾公克'}？`,check(){const s=selI();if(s<0)return null;markRight(ans);return{ok:s===ans,ans:f(v),why:hint(v,C)}}}}
+function qSet(key){const C=CFG[key],v=key==='t5'?rnd(1,49)*100:key==='k1'?rnd(3,97)*10:rnd(5,295)*10,lab=key==='k1'?v+' 公克':key==='t5'?fT(v):fG(v);
+ QB.innerHTML='<div class="qdial"></div><p class="mute small" style="margin:0">用手指拖動紅色指針（電腦也可以用方向鍵）。</p>';const d=Dial($('.qdial',QB),C,{drag:true,label:'請轉動指針'});
+ return{text:`請把 <b>${C.caption}</b> 的指針撥到「<b>${lab}</b>」。`,check(){const g=d.get();if(g===0)return null;const ok=g===v;d.ghost(v);return{ok,ans:lab,why:(ok?'':`你撥到的是 ${key==='t5'?fT(g):fG(g)}，綠色虛線是正確的位置。`)+hint(v,C)}}}}
+function qConv3(){const f=rnd(1,3);
+ if(f===1){const k=rnd(1,9),g=pick([rnd(1,9)*10,rnd(11,99)*10,rnd(1,9)*100,rnd(101,999)]),a=k*1000+g;QB.innerHTML=`<div class="cv">${inp('a1','公克')}</div>`;
+  return{text:`${k} 公斤 ${g} 公克 ＝ ? 公克`,check(){const x=iv('a1');if(x==null)return null;return{ok:x===a,ans:a+' 公克',why:`1 公斤＝1000 公克，${k} 公斤＝${k*1000} 公克，再加 ${g} 公克：${k*1000}＋${g}＝${a} 公克。`+(g<100?`${g} 公克不到 100，百位要補 0。`:'')}}}}
+ if(f===2){const n=pick([rnd(1001,9999),rnd(1,9)*1000+rnd(1,9)*10,rnd(1,9)*1000+rnd(1,9)]),k=Math.floor(n/1000),g=n%1000;QB.innerHTML=`<div class="cv">${inp('a1','公斤')} ${inp('a2','公克')}</div>`;
+  return{text:`${n} 公克 ＝ ? 公斤 ? 公克`,check(){const x=iv('a1'),y=iv('a2');if(x==null&&y==null)return null;return{ok:(x||0)===k&&(y||0)===g,ans:`${k} 公斤 ${g} 公克`,why:`${n} 公克裡有 ${k} 個 1000 公克，就是 ${k} 公斤，剩下 ${g} 公克。`}}}}
+ const k=rnd(2,9);QB.innerHTML=`<div class="cv">${inp('a1','公克')}</div>`;
+ return{text:`${k} 公斤 ＝ ? 公克`,check(){const x=iv('a1');if(x==null)return null;return{ok:x===k*1000,ans:k*1000+' 公克',why:`1 公斤＝1000 公克，${k} 個 1000 公克是 ${k*1000} 公克。`}}}}
+const EST3=[['一顆蘋果',250],['一根香蕉',150],['一塊橡皮擦',30],['一本故事書',400],['一顆雞蛋',60],['一瓶 1 公升的鮮奶',1000],['一個小玉西瓜',2000],['一枝鉛筆',5]];
+function qEst3(){if(Math.random()<.3){const near=EST3[5],others=shuffle(EST3.filter(x=>x[1]<=400||x[1]>=2000)).slice(0,3),opts=shuffle([near,...others]),ans=opts.indexOf(near);QB.innerHTML=choiceUI(opts.map(x=>x[0]));bindCh();
+  return{text:'下面哪一樣東西最接近 <b>1 公斤</b>？',check(){const s=selI();if(s<0)return null;markRight(ans);return{ok:s===ans,ans:near[0],why:'1 公斤＝1000 公克，大約是一瓶 1 公升鮮奶的重量；蘋果、雞蛋都只有幾百或幾十公克。'}}}}
+ const[n,w]=pick(EST3);QB.innerHTML='';const ans=mcq(w,[w/100,w/10,w*10,w*100,w*1000].filter(x=>x>=1&&Number.isInteger(x)),fG);
+ return{text:`${n}大約重多少？`,check(){const s=selI();if(s<0)return null;markRight(ans);return{ok:s===ans,ans:'約 '+fG(w),why:`${n}大約重 ${fG(w)}。想一想：1 公斤（1000 公克）大約是一大瓶鮮奶，${w<1000?'它比 1 公斤輕很多':'它比 1 公斤重'}。`}}}}
+function qApp(big){const p=genCalc(pick(['+','-']),big),B=big?'公噸':'公斤',S=big?'公斤':'公克';
+ let text;if(big)text=p.op==='+'?`一輛貨車空車重 ${fT(p.a)}，載了 ${fT(p.b)} 的貨物。現在共重幾公噸幾公斤？`:`一頭大象重 ${fT(p.a)}，一頭河馬重 ${fT(p.b)}。大象比河馬重幾公噸幾公斤？`;else text=story3(p);
+ QB.innerHTML=`<div class="cv">${inp('a1',B)} ${inp('a2',S)}</div>`;
+ return{text,check(){const x=iv('a1'),y=iv('a2');if(x==null&&y==null)return null;return{ok:(x||0)*1000+(y||0)===p.r&&(y||0)<1000,ans:fmt(p.r,B,S),why:solve(p,B,S)}}}}
+function qConvT(){const f=rnd(1,4);
+ if(f===1){const t=rnd(1,9),k=pick([rnd(1,9)*10,rnd(11,99)*10,rnd(101,999)]),a=t*1000+k;QB.innerHTML=`<div class="cv">${inp('a1','公斤')}</div>`;
+  return{text:`${t} 公噸 ${k} 公斤 ＝ ? 公斤`,check(){const x=iv('a1');if(x==null)return null;return{ok:x===a,ans:a+' 公斤',why:`1 公噸＝1000 公斤，${t} 公噸＝${t*1000} 公斤，再加 ${k} 公斤，共 ${a} 公斤。`}}}}
+ if(f===2){const n=pick([rnd(1001,9999),rnd(1,9)*1000+rnd(1,9)*10]),t=Math.floor(n/1000),k=n%1000;QB.innerHTML=`<div class="cv">${inp('a1','公噸')} ${inp('a2','公斤')}</div>`;
+  return{text:`${n} 公斤 ＝ ? 公噸 ? 公斤`,check(){const x=iv('a1'),y=iv('a2');if(x==null&&y==null)return null;return{ok:(x||0)===t&&(y||0)===k,ans:fT(n),why:`${n} 公斤裡有 ${t} 個 1000 公斤，是 ${t} 公噸，剩下 ${k} 公斤。`}}}}
+ if(f===3){const d=pick([rnd(11,95)/10,rnd(101,999)/100]),a=Math.round(d*1000);QB.innerHTML=`<div class="cv">${inp('a1','公斤')}</div>`;
+  return{text:`${d} 公噸 ＝ ? 公斤`,check(){const x=iv('a1');if(x==null)return null;return{ok:x===a,ans:a+' 公斤',why:`1 公噸＝1000 公斤，${d} 公噸＝${d}×1000＝${a} 公斤（小數點往右移 3 位）。`}}}}
+ const n=rnd(1,99)*50,a=n/1000;QB.innerHTML=`<div class="cv">${inp('a1','公噸','decimal')}</div>`;
+ return{text:`${n} 公斤 ＝ ? 公噸（用小數表示）`,check(){const v=$('#a1').value.trim();if(v==='')return null;return{ok:Math.abs(parseFloat(v)-a)<1e-9,ans:a+' 公噸',why:`公斤換成公噸要除以 1000：${n}÷1000＝${a}（小數點往左移 3 位）。`}}}}
+const ESTT=[['一輛小汽車',1500],['一頭成年亞洲象',4000],['一台機車',100],['一位五年級學生',40],['一輛公車',12000]];
+function qEstT(){if(Math.random()<.35){const opts=shuffle(['10 台機車','10 位五年級學生','10 袋 1 公斤的米','10 輛小汽車']),ans=opts.indexOf('10 台機車');QB.innerHTML=choiceUI(opts);bindCh();
+  return{text:'下面哪一組合起來最接近 <b>1 公噸</b>？',check(){const s=selI();if(s<0)return null;markRight(ans);return{ok:s===ans,ans:'10 台機車',why:'一台機車約 100 公斤，10 台約 1000 公斤＝1 公噸。10 位學生約 400 公斤，10 袋米 10 公斤，10 輛小汽車約 15 公噸。'}}}}
+ const[n,kg]=pick(ESTT);QB.innerHTML='';const ans=mcq(kg,[kg/100,kg/10,kg*10,kg*100].filter(x=>x>=1&&Number.isInteger(x)),x=>'約 '+fBig(x));
+ return{text:`${n}大約重多少？`,check(){const s=selI();if(s<0)return null;markRight(ans);return{ok:s===ans,ans:'約 '+fBig(kg),why:`${n}大約重 ${fBig(kg)}。記住：1 公噸＝1000 公斤，大約是 10 台機車的重量。`}}}}
+function qApprox(){let s,L,n,w,est,ex,en,ew;
+ for(let k=0;k<60;k++){s=pick(['lift','truck']);if(s==='lift'){L=pick([800,1000,1200]);n=rnd(8,18);w=rnd(41,79);en=n;ew=r10(w)}else{L=pick([3000,3500,5000]);n=rnd(21,79);w=rnd(31,89);en=r10(n);ew=r10(w)}
+  est=en*ew;ex=n*w;if((est>L)===(ex>L)&&Math.abs(est-L)/L>.06)break}
+ const over=est>L,opts=['會超過','不會超過'],ans=over?0:1;QB.innerHTML=choiceUI(opts);bindCh();
+ const text=s==='lift'?`電梯限重 ${L} 公斤。有 ${n} 個人，平均每人 ${w} 公斤。用概數估一估，全部一起搭電梯會不會超過限重？`:`貨車限載 ${fT(L)}。要載 ${n} 箱貨，每箱 ${w} 公斤。用概數估一估，會不會超過限載？`;
+ return{text,check(){const x=selI();if(x<0)return null;markRight(ans);return{ok:x===ans,ans:opts[ans],why:`四捨五入到十位：${en!==n?`${n} 箱 ≈ ${en} 箱，`:''}${w} 公斤 ≈ ${ew} 公斤。${en} × ${ew} ＝ ${est} 公斤，比 ${L} 公斤${over?'多':'少'}，所以${opts[ans]}。（精算：${n} × ${w} ＝ ${ex} 公斤）`}}}}
+const TYPES={g3:[['read','報讀秤面',()=>qRead(pick(['k1','k3']))],['set','撥指針',()=>qSet(pick(['k1','k3']))],['conv','單位換算',qConv3],['est','估測',qEst3],['app','應用題',()=>qApp(false)]],
+ g5:[['read','報讀磅秤',()=>qRead('t5')],['set','撥指針',()=>qSet('t5')],['conv','單位換算',qConvT],['est','量感估測',qEstT],['approx','概數估算',qApprox],['app','應用題',()=>qApp(true)]]};
+const qSel={g3:new Set(TYPES.g3.map(t=>t[0])),g5:new Set(TYPES.g5.map(t=>t[0]))};
+function renderChips(){$('#qTypes').innerHTML=TYPES[grade].map(t=>`<button class="chip" data-t="${t[0]}" aria-pressed="${qSel[grade].has(t[0])}">${t[1]}</button>`).join('');
+ $$('#qTypes .chip').forEach(b=>b.onclick=()=>{const s=qSel[grade];if(s.has(b.dataset.t)){if(s.size>1)s.delete(b.dataset.t)}else s.add(b.dataset.t);b.setAttribute('aria-pressed',s.has(b.dataset.t))})}
+function renderBoard(){$('#board').innerHTML=teams.map((t,i)=>`<div class="team${i===turn?' now':''}"><div class="small">${t.name}</div><div class="sc">${t.s}</div><div class="row"><button data-i="${i}" data-d="-1" aria-label="${t.name}減一分">−</button><button data-i="${i}" data-d="1" aria-label="${t.name}加一分">＋</button></div></div>`).join('');
+ $$('#board button').forEach(b=>b.onclick=()=>{const t=teams[+b.dataset.i];t.s=Math.max(0,t.s+ +b.dataset.d);renderBoard()});
+ $('#qTurn').textContent=teams.length?`輪到：${teams[turn].name}`:''}
+function setTeams(n){teams=Array.from({length:n},(_,i)=>({name:`第 ${i+1} 組`,s:0}));turn=0;renderBoard()}
+$('#teamN').onchange=e=>setTeams(+e.target.value);$('#teamReset').onclick=()=>{teams.forEach(t=>t.s=0);turn=0;renderBoard()};
+function nextQ(){if(Qdone&&teams.length)turn=(turn+1)%teams.length;renderBoard();
+ const list=TYPES[grade].filter(t=>qSel[grade].has(t[0])),t=pick(list);Qdone=false;Qn++;$('#qFb').className='fb';
+ Qcur=t[2]();$('#qTag').textContent=t[1];$('#qNo').textContent=`第 ${Qn} 題`;$('#qText').innerHTML=Qcur.text;$('#qSubmit').disabled=false}
+$('#qSubmit').onclick=()=>{if(Qdone)return;const r=Qcur.check(),f=$('#qFb');
+ if(!r){f.className='fb show info';f.textContent='先作答再送出喔！';return}
+ Qdone=true;$('#qSubmit').disabled=true;$$('input',QB).forEach(i=>i.disabled=true);
+ if(r.ok&&teams.length){teams[turn].s++;renderBoard()}
+ f.className='fb show '+(r.ok?'ok':'ng');f.innerHTML=(r.ok?`<b>答對了！${teams.length?teams[turn].name+' 加 1 分':''}</b>`:`<b>再想想看～正確答案是 ${r.ans}</b>`)+`<div style="margin-top:.4rem">${r.why}</div>`};
+$('#qNext').onclick=nextQ;
+
+/* ---------- 年級切換 ---------- */
+function setGrade(g,push){grade=g;document.body.dataset.g=g;$$('.grades button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));
+ $('#qGrade').textContent=g==='g3'?'三年級':'五年級';$$('.std tbody tr').forEach(r=>r.classList.toggle('on',r.classList.contains(g==='g3'?'r3':'r5')));
+ if(push&&location.hash!=='#'+g)history.replaceState(null,'','#'+g);Qn=0;Qdone=false;renderChips();nextQ()}
+$$('.grades button').forEach(b=>b.onclick=()=>setGrade(b.dataset.g,true));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='g3'||h==='g5')&&h!==grade)setGrade(h)});
+setTeams(4);setGrade(location.hash==='#g5'?'g5':'g3');
+}
+</script>
+</body>
+</html>

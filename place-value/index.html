@@ -1,0 +1,568 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>整數與位值</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom, warm and calm for grade 1-5 students and projection
+   IDEA a Japanese-style wooden classroom: chalkboard green, paper, wooden place-value blocks
+   PICTURE the live block tray / place-value board, large, changing as students act
+   COLOUR warm paper ground, chalkboard sage, wood, block colours peach/sage/blue-grey/mustard
+   TYPE Huninn display + Noto Sans TC text
+   LAYOUT sticky top bar with grade tabs; sections stacked as wide panels; phone stacks */
+:root{color-scheme:light;--fs:1;
+--bg:#f5efe4;--paper:#fffaf1;--ink:#3d3a34;--soft:#6f6a60;--line:#e2d6c2;
+--board:#5d7466;--boardink:#f4f1e8;--wood:#c8a57a;--wood2:#e9d8bd;
+--c1:#e4b7a2;--c10:#a8c3b1;--c100:#b4c0dc;--c1000:#e0cb93;--c1e4:#cdb4d6;--c1e8:#9fc6cf;--c1e12:#e6a9a9;
+--accent:#c9785d;--ok:#5f8f6b;--bad:#b9604d;--hl:#f3dc9a}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#1f2320;--paper:#2a2f2b;--ink:#ece6da;--soft:#b5ae9f;--line:#414840;
+--board:#3e5246;--boardink:#eef0e6;--wood:#8f7656;--wood2:#3a3a32;
+--c1:#b88672;--c10:#7c9a87;--c100:#8592b3;--c1000:#ab9a66;--c1e4:#9c84a8;--c1e8:#6d98a2;--c1e12:#b07878;
+--accent:#e0957a;--ok:#86bb92;--bad:#e08b78;--hl:#6b5a2c}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(16px*var(--fs))}
+body{background:var(--bg);color:var(--ink);font:1rem/1.6 "Noto Sans TC","Huninn",sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Huninn","Noto Sans TC",sans-serif;font-weight:400;letter-spacing:-.01em}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0;line-height:1.15}
+h2{font-size:clamp(1.4rem,3vw,1.9rem);margin:0 0 .3em;line-height:1.3}
+h3{font-size:1.15rem;margin:.6em 0 .3em}
+p{margin:.4em 0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--board);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--board);color:var(--boardink);box-shadow:0 2px 0 var(--wood)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-block:10px}
+.top h1{font-size:clamp(1.3rem,3vw,1.8rem);flex:1 1 auto}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:44px;min-width:44px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;touch-action:manipulation}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.tile:focus-visible,.pcell:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.on{background:var(--hl);border-color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+header .btn{background:transparent;color:var(--boardink);border-color:color-mix(in srgb,var(--boardink) 40%,transparent)}
+header .btn.on{background:var(--boardink);color:var(--board)}
+.grades{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+.grades .btn{flex:0 0 auto;font-family:"Huninn",sans-serif;font-size:1.05rem}
+.fsz{display:flex;border-radius:12px;overflow:hidden}
+.fsz .btn{border-radius:0;padding:6px 8px}
+nav.jump{display:flex;gap:6px;flex-wrap:wrap;padding-block:14px 4px}
+nav.jump a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+section.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);margin-block:18px;scroll-margin-top:170px}
+.lead{color:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.grid2.wide{grid-template-columns:minmax(0,1fr)}
+.readout{background:var(--board);color:var(--boardink);border-radius:14px;padding:18px 20px;font-size:1.1rem;line-height:2}
+@media(max-width:600px){header{position:static}section.panel{scroll-margin-top:12px;padding:18px 16px}.readout{padding:16px}}
+.readout b{font-family:"Huninn",sans-serif;font-weight:400;font-size:1.6rem}
+.big{font-family:"Huninn",sans-serif;font-size:clamp(1.8rem,5vw,3rem);line-height:1.2;overflow-wrap:anywhere}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+ruby{display:inline-flex;align-items:center;vertical-align:baseline;margin-right:.06em}
+rt{display:inline-flex;align-items:center;font-size:.42em;line-height:1.02;font-family:"Noto Sans TC",sans-serif;letter-spacing:0;margin-left:.1em;text-align:center}
+.zs{display:flex;flex-direction:column;align-items:center}
+.zt{display:block;margin-left:.05em}
+/* blocks */
+.tray{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:10px;--u:12px;background:var(--wood2);border-radius:14px;padding:12px;border:2px solid var(--wood)}
+.col{background:var(--paper);border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:calc(var(--u)*11 + 110px)}
+@media(max-width:600px){.tray[data-n="3"],.tray[data-n="4"]{grid-template-columns:minmax(0,1fr)}.tray{padding:8px;gap:8px}}
+.col.glow{box-shadow:0 0 0 4px var(--hl)}
+.colh{font-family:"Huninn",sans-serif;font-size:1.05rem;text-align:center;line-height:2}
+.area.ones{display:grid;grid-template-columns:repeat(5,var(--u));justify-content:center}
+.area{flex:1;width:100%;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:flex-start;position:relative}
+.cnt{font-size:.95rem;color:var(--soft)}
+.b1{width:var(--u);height:var(--u);background:var(--c1);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:2px}
+.b10{width:var(--u);height:calc(var(--u)*10);background:var(--c10);border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--u) - 1px),color-mix(in srgb,var(--ink) 30%,transparent) calc(var(--u) - 1px) var(--u));border-radius:2px}
+.pile{position:relative;width:calc(var(--u)*11 + 16px)}
+.b100{position:absolute;width:calc(var(--u)*10);height:calc(var(--u)*10);background:var(--c100);border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);background-image:repeating-linear-gradient(to right,transparent 0 calc(var(--u) - 1px),color-mix(in srgb,var(--ink) 25%,transparent) calc(var(--u) - 1px) var(--u)),repeating-linear-gradient(to bottom,transparent 0 calc(var(--u) - 1px),color-mix(in srgb,var(--ink) 25%,transparent) calc(var(--u) - 1px) var(--u))}
+.b1000{position:absolute;width:calc(var(--u)*11);height:calc(var(--u)*11)}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.pop,.flash{animation:none!important}}
+.ctrl{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.ctrl .btn{padding:4px 8px}
+.msg{min-height:2.4em;font-family:"Huninn",sans-serif;font-size:1.15rem;color:var(--accent)}
+/* place board */
+.scroll{overflow-x:auto}
+.pboard{display:flex;flex-wrap:wrap;gap:8px}
+.pgrp{display:grid;gap:4px;background:var(--board);padding:8px;border-radius:14px}
+.ph{color:var(--boardink);text-align:center;font-family:"Huninn",sans-serif;font-size:1rem;line-height:2;white-space:nowrap}
+.pcell{width:clamp(44px,8vw,70px);height:clamp(54px,9vw,80px);background:var(--paper);border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-family:"Huninn",sans-serif;font-size:clamp(1.6rem,4vw,2.4rem);cursor:pointer;justify-self:center}
+.pcell.fill{border-style:solid;border-color:var(--wood)}
+.pcell.over{background:var(--hl)}
+.pval{color:var(--boardink);text-align:center;font-size:.72rem;line-height:1.2;overflow-wrap:anywhere;min-height:1.4em;max-width:clamp(44px,8vw,70px);justify-self:center}
+.pm{display:flex;flex-direction:column;gap:3px;align-items:center}
+.pm .btn{min-width:44px;padding:2px;background:var(--wood2);border-color:transparent}
+.tiles{display:flex;gap:8px;flex-wrap:wrap;margin-block:12px}
+.tile{width:52px;height:56px;border-radius:12px;background:var(--wood2);border:2px solid var(--wood);display:flex;align-items:center;justify-content:center;font-family:"Huninn",sans-serif;font-size:1.8rem;cursor:grab;touch-action:none;user-select:none}
+.tile.sel{background:var(--hl);border-color:var(--accent)}
+.ghost{position:fixed;pointer-events:none;z-index:99;opacity:.9;transform:translate(-50%,-50%) scale(1.1);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.vals{display:grid;gap:2px;margin:8px 0 6px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--boardink) 30%,transparent);font-size:1rem}
+.vals>span{color:var(--boardink)}
+/* big numbers */
+.chunks{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}
+.chunk{border-radius:12px;padding:8px 12px 4px;text-align:center}
+.chunk .d{font-family:"Huninn",sans-serif;font-size:clamp(1.6rem,4.5vw,2.6rem);letter-spacing:.06em}
+.chunk .u{font-size:1rem;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+.card{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:44px;cursor:pointer}
+.card .n{font-family:"Huninn",sans-serif;font-size:1.3rem}
+.inp{min-height:44px;font-size:1.2rem;padding:6px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);width:min(100%,18em)}
+/* compare */
+.cmp{display:block}
+.crow{display:flex;flex-wrap:wrap;gap:8px 14px}
+.crow>.cgrp{flex:none}
+.cgrp{display:grid;gap:4px}
+.cgrp>.ra,.na{background:color-mix(in srgb,var(--c100) 45%,var(--paper))}
+.cgrp>.rb,.nb{background:color-mix(in srgb,var(--c1) 45%,var(--paper))}
+.cgrp>.lab{font-size:1rem;font-family:"Noto Sans TC",sans-serif;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;color:var(--ink)}
+.na,.nb{display:inline-block;white-space:nowrap;border-radius:12px;padding:0 .3em;color:var(--ink)}
+.sym .q{color:var(--ink);margin-inline:.3em;font-size:1.15em;font-weight:700}
+.cleg{flex-basis:100%;font-size:1.05rem;line-height:2.2}
+.cleg .na,.cleg .nb{font-family:"Huninn",sans-serif;font-size:1.3rem;padding:0 .4em}
+#cmpSym{font-size:clamp(1.7rem,7vw,2.6rem);line-height:1.5}
+@media(max-width:600px){.dense .crow{flex-wrap:nowrap;gap:5px}.dense .cgrp{gap:2px}.dense .cgrp>div{padding:2px 0;min-width:21px;font-size:1.25rem}.dense .h{font-size:.62rem!important;white-space:nowrap}}
+.cgrp>div{text-align:center;padding:4px 8px;border-radius:8px;font-family:"Huninn",sans-serif;font-size:clamp(1.4rem,3.5vw,2rem)}
+.cmp .h{font-size:.9rem;font-family:"Noto Sans TC",sans-serif;color:var(--soft)}
+.cmp .hi{background:var(--hl)}
+.cmp .dif{background:var(--accent);color:#fff}
+.steps{margin:.5em 0;padding-left:1.3em;line-height:2}
+.sym{font-family:"Huninn",sans-serif;font-size:2.6rem;color:var(--accent);text-align:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:48px;padding:6px 14px;border-radius:12px;background:var(--bg);border:2px solid var(--line);font-family:"Huninn",sans-serif;font-size:1.3rem;cursor:pointer}
+.chip.used{opacity:.35}
+/* quiz */
+.teams{display:flex;gap:8px;flex-wrap:wrap}
+.team{border-radius:12px;padding:6px 12px;border:2px solid var(--line);background:var(--bg);min-width:6em}
+.team.cur{border-color:var(--accent);background:var(--hl)}
+.team b{font-family:"Huninn",sans-serif;font-size:1.5rem;font-weight:400;margin-left:6px}
+.q{font-size:1.3rem;margin-block:12px;line-height:2.2}
+.q .big{font-size:clamp(1.6rem,4.5vw,2.4rem)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px}
+.opt{min-height:56px;font-size:1.25rem;font-family:"Huninn",sans-serif;text-align:center;overflow-wrap:anywhere}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{margin-top:12px;border-radius:14px;padding:12px 16px;line-height:2}
+.fb.good{background:color-mix(in srgb,var(--ok) 18%,var(--paper))}
+.fb.miss{background:color-mix(in srgb,var(--bad) 14%,var(--paper))}
+.mini{display:inline-grid;gap:2px;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-block:6px;min-width:max-content}
+.mini div{padding:2px 8px;text-align:center;background:var(--paper)}
+.mini .h{background:var(--board);color:var(--boardink);font-size:.85rem}
+.mini .x{background:var(--hl)}
+.flash{animation:flash .6s ease}
+@keyframes flash{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* table */
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-weight:700;white-space:nowrap}
+tr.mine td{background:color-mix(in srgb,var(--hl) 45%,transparent)}
+.curr{padding-block:10px}
+.curr summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-height:44px;align-content:center;cursor:pointer;font-size:1.1rem}
+.curr summary .src{font-size:.9rem}
+.curr summary::-webkit-details-marker{display:none}
+.curr summary::after{content:"展開 ▾";margin-left:auto;color:var(--accent);font-size:.9rem}
+.curr details[open] summary::after{content:"收起 ▴"}
+.clist{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.clist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;padding:6px 10px;border-radius:10px;background:var(--bg);font-size:.92rem;line-height:1.6}
+.clist li.mine{background:color-mix(in srgb,var(--hl) 45%,var(--bg))}
+.clist .code{grid-row:span 2;align-self:start}
+.ctag{font-size:.8rem;color:var(--soft)}
+.code{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.src{font-size:.9rem;color:var(--soft)}
+.src a{color:var(--accent)}
+footer{text-align:center;padding:28px 16px calc(28px + env(safe-area-inset-bottom,0px));color:var(--soft);font-family:"Huninn",sans-serif;font-size:1.1rem}
+@media(max-width:600px){table{font-size:.9rem}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 4px}}
+#setBtn{display:none}
+@media(max-width:600px){#setBtn{display:inline-flex;align-items:center;margin-left:auto}.top{flex-wrap:nowrap}.top h1{flex:1 1 auto}.tools{display:none}header.open .top{flex-wrap:wrap}header.open .tools{display:flex;flex-basis:100%}.grades{gap:4px}.grades .btn{padding:6px 9px;font-size:1rem}.grades .rg{display:none}.cgrp>div{padding:4px 3px}.cmp .h{font-size:.78rem}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>整數與位值</h1>
+      <button class="btn" id="setBtn" aria-expanded="false">設定</button>
+      <div class="tools">
+        <div class="fsz" role="group" aria-label="字級">
+          <button class="btn" data-fs="0.9">小</button><button class="btn" data-fs="1">中</button><button class="btn" data-fs="1.15">大</button><button class="btn" data-fs="1.3">特大</button>
+        </div>
+        <button class="btn" id="themeBtn" aria-label="切換深色或淺色">深色模式</button>
+      </div>
+    </div>
+    <div class="grades" role="tablist" aria-label="年級" id="grades"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="jump" id="jump"></nav>
+
+  <section class="panel" id="blocks">
+    <h2 class="zyline" data-z="數數與位值">數數與位值</h2>
+    <p class="lead zyline" id="blocksLead"></p>
+    <div class="grid2">
+      <div>
+        <div class="tray" id="tray"></div>
+        <div class="row" style="margin-top:10px">
+          <label class="row"><input type="checkbox" id="autoEx" checked style="width:24px;height:24px"> <span id="autoLbl">滿十自動換</span></label>
+          <button class="btn" id="blkClear">全部清空</button>
+        </div>
+      </div>
+      <div>
+        <div class="msg" id="blkMsg" aria-live="polite"></div>
+        <div class="readout zyline" id="blkOut"></div>
+        <p class="lead zyline" id="blkTip"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="board">
+    <h2 class="zyline" id="boardH">定位板</h2>
+    <p class="lead zyline" id="boardLead"></p>
+    <div class="tiles" id="tiles" aria-label="數字卡"></div>
+    <div class="scroll"><div class="pboard" id="pboard"></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="pbRand">隨機一個數</button><button class="btn" id="pbClear">清空</button></div>
+    <div class="readout zyline" id="pbOut" style="margin-top:12px"></div>
+  </section>
+
+  <section class="panel" id="bignum">
+    <h2>大數：萬、億<span id="bigH"></span></h2>
+    <p class="lead">從個位往左，每四位分成一節：個、萬、億<span id="bigH2"></span>。讀的時候從左邊的節開始，每節照「千、百、十、個」讀，再加上這一節的單位。</p>
+    <div class="grid2">
+      <div>
+        <label for="bigIn">輸入一個數：</label>
+        <div class="row"><input class="inp num" id="bigIn" inputmode="numeric" autocomplete="off"><button class="btn" id="bigRand">換一個</button></div>
+        <div class="chunks" id="chunks"></div>
+        <div class="readout" id="bigOut"></div>
+      </div>
+      <div>
+        <h3>生活中的大數</h3>
+        <div class="cards" id="bigCards"></div>
+        <p class="src">標「約」的是大約的數。點一下卡片，可以放進左邊看讀法。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="compare">
+    <h2 class="zyline" data-z="比大小與排序">比大小與排序</h2>
+    <p class="lead zyline" id="cmpLead"></p>
+    <div class="grid2">
+      <div>
+        <div class="scroll"><div class="cmp" id="cmpTab"></div></div>
+        <div class="sym" id="cmpSym" aria-live="polite"></div>
+        <div class="row"><button class="btn pri" id="cmpNext">下一步</button><button class="btn" id="cmpPlay">自動播放</button><button class="btn" id="cmpNew">換一題</button></div>
+      </div>
+      <div><ol class="steps zyline" id="cmpSteps"></ol></div>
+    </div>
+    <h3 class="zyline" id="sortH">排一排</h3>
+    <p class="zyline" id="sortLead"></p>
+    <div class="chips" id="sortPool"></div>
+    <div class="chips" id="sortAns" style="margin-top:10px;min-height:52px"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="sortUndo">退一步</button><button class="btn" id="sortNew">換一組</button></div>
+    <div class="msg" id="sortMsg" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="convert">
+    <h2 class="zyline" id="cvH">化聚：單位換一換</h2>
+    <p class="lead zyline" id="cvLead"></p>
+    <div class="grid2">
+      <div>
+        <div class="row" id="cvBig" aria-label="大單位"></div>
+        <div class="row" id="cvSmall" style="margin-top:8px" aria-label="小單位"></div>
+        <div class="row" style="margin-top:8px"><button class="btn" id="cvMinus" aria-label="少一個">－</button><span class="big num" id="cvK" style="min-width:2ch;text-align:center">3</span><button class="btn" id="cvPlus" aria-label="多一個">＋</button></div>
+      </div>
+      <div class="readout zyline" id="cvOut"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="quiz">
+    <h2 class="zyline" data-z="練習闖關">練習闖關</h2>
+    <div class="row">
+      <label for="teamN">分組：</label>
+      <select class="btn" id="teamN"><option value="1">不分組</option><option value="2">2 組</option><option value="3">3 組</option><option value="4">4 組</option><option value="5">5 組</option><option value="6">6 組</option></select>
+      <button class="btn" id="qReset">分數歸零</button>
+    </div>
+    <div class="row" id="qTypes" style="margin-top:8px"></div>
+    <div class="teams" id="teams" style="margin-top:10px"></div>
+    <div class="q zyline" id="qText" aria-live="polite"></div>
+    <div class="opts" id="qOpts"></div>
+    <div id="qFb"></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="qNext">下一題</button></div>
+  </section>
+
+  <section class="panel curr" id="curr">
+    <details id="currD">
+      <summary><span class="disp">課綱對照</span><span class="src" id="currSum"></span></summary>
+      <ul class="clist" id="currBody"></ul>
+      <label class="row src"><input type="checkbox" id="currAll" style="width:22px;height:22px"> 顯示全部年級</label>
+      <p class="src">來源：<a href="https://www.naer.edu.tw/upload/1/16/doc/815/十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校-數學領域.pdf">十二年國教數學領域課綱（國教院，107 年 6 月）</a>，並與<a href="https://tten.tp.edu.tw/Login/Downment?grade=99&spid=10bb8b16-ae2a-4c39-b682-da4e56ff5125&subject=Mathematics">北市大附小</a>、<a href="https://tten.tp.edu.tw/Login/Downment?grade=5&spid=6f5d6f42-97ad-47c4-922b-d5c18dbe7bd7&subject=Mathematics">蓬萊國小</a>、<a href="https://tten.tp.edu.tw/Login/Downment?grade=3&spid=249e0570-bb2e-4c51-b0a9-5470799036c1&subject=Mathematics">景興國小</a>課程計畫核對。N-5-1 本頁只含整數部分。</p>
+    </details>
+  </section>
+</main>
+<footer>Dora 製作</footer>
+
+<script>
+{
+/*CORE-START*/
+const DIG='零一二三四五六七八九';
+const GUNIT=['','萬','億','兆'];
+const PLACE=['個','十','百','千','萬','十萬','百萬','千萬','億','十億','百億','千億','兆'];
+const UNITNAME={1:'一',10:'十',100:'百',1000:'千',1e4:'萬',1e5:'十萬',1e6:'百萬',1e7:'千萬',1e8:'億',1e9:'十億',1e10:'百億',1e11:'千億',1e12:'兆'};
+function readGroup(g,started){let s='',zero=false;for(const [v,nm] of [[1000,'千'],[100,'百'],[10,'十'],[1,'']]){const d=Math.floor(g/v)%10;if(d===0){if(s)zero=true;continue}if(zero){s+='零';zero=false}if(v===10&&d===1&&!s&&!started)s+='十';else s+=DIG[d]+nm}return s}
+function readNum(n){if(n===0)return '零';const gs=[];let m=n;while(m>0){gs.push(m%10000);m=Math.floor(m/10000)}let s='',started=false,need=false;for(let i=gs.length-1;i>=0;i--){const g=gs[i];if(g===0){if(started)need=true;continue}if(started&&(need||g<1000))s+='零';s+=readGroup(g,started)+GUNIT[i];started=true;need=false}return s}
+function mixedForm(n){const gs=[];let m=n;while(m>0){gs.push(m%10000);m=Math.floor(m/10000)}let s='';for(let i=gs.length-1;i>=0;i--){if(gs[i])s+=gs[i]+GUNIT[i]}return s||'0'}
+function placeName(k){return PLACE[k]+'位'}
+function digitsOf(n){return String(n).split('').reverse().map(Number)}
+const GR={
+ 1:{max:100,cols:2,units:[1,10]},
+ 2:{max:1000,cols:3,units:[1,10,100]},
+ 3:{max:10000,cols:4,units:[1,10,100,1000]},
+ 4:{max:1e8,cols:8,units:[1,10,100,1000,1e4,1e5,1e6,1e7]},
+ 5:{max:1e13-1,cols:13,units:[1e4,1e5,1e6,1e7,1e8,1e9,1e10,1e11,1e12]}};
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function numOfLen(len,pz){let s=String(ri(1,9));for(let i=1;i<len;i++)s+=Math.random()<pz?'0':String(ri(1,9));return Number(s)}
+function genNum(g){
+ if(g===1){if(Math.random()<.05)return 100;return Math.random()<.2?ri(1,9):numOfLen(2,.25)}
+ if(g===2){if(Math.random()<.04)return 1000;return Math.random()<.15?numOfLen(2,.3):numOfLen(3,.35)}
+ if(g===3){if(Math.random()<.04)return 10000;return Math.random()<.12?numOfLen(3,.35):numOfLen(4,.4)}
+ if(g===4){if(Math.random()<.03)return 1e8;return numOfLen(ri(5,8),.45)}
+ return numOfLen(ri(9,13),.5)}
+function compareSteps(a,b,g){
+ const la=String(a).length,lb=String(b).length,st=[];
+ const gt=g===1?'比較大':'>' ,lt=g===1?'比較小':'<';
+ if(la!==lb){st.push({k:null,t:`${a} 是 ${la} 位數，${b} 是 ${lb} 位數。`});st.push({k:null,t:`位數多的數比較大，所以 ${la>lb?a:b} 比較大。`});return {steps:st,res:la>lb?1:-1}}
+ st.push({k:null,t:`兩個數都是 ${la} 位數，從最高位開始比。`});
+ const da=digitsOf(a),db=digitsOf(b);
+ for(let k=la-1;k>=0;k--){
+  if(da[k]===db[k]){st.push({k,t:`${placeName(k)}：${da[k]} 和 ${db[k]} 一樣，再比下一位。`});continue}
+  st.push({k,t:`${placeName(k)}：${da[k]} ${da[k]>db[k]?'比':'比'} ${db[k]} ${da[k]>db[k]?'大':'小'}，所以 ${da[k]>db[k]?a:b} 比較大。`});
+  return {steps:st,res:da[k]>db[k]?1:-1}}
+ st.push({k:null,t:'每一位都一樣，兩個數一樣大。'});return {steps:st,res:0}}
+function mutate(n,g){
+ const s=String(n).split('');const L=s.length;const t=Math.random();
+ if(t<.35&&L>1){const i=ri(1,L-1);s[i]=s[i]==='0'?String(ri(1,9)):'0'}
+ else if(t<.6&&L>1){const i=ri(0,L-2);[s[i],s[i+1]]=[s[i+1],s[i]];if(s[0]==='0')return null}
+ else if(t<.8){const i=ri(0,L-1);const d=+s[i];s[i]=String(Math.max(i===0?1:0,Math.min(9,d+(Math.random()<.5?1:-1))))}
+ else{if(L<2)return null;const i=ri(1,L-1);s.splice(i,1);s.splice(ri(1,L-1),0,'0');}
+ const v=Number(s.join(''));if(!(v>0)||v>GR[g].max||v===n)return null;return v}
+function distinctNums(n,g,k){const out=new Set();let guard=0;while(out.size<k&&guard++<400){const v=mutate(n,g);if(v!=null&&v!==n&&String(v).length>=(g===1?1:String(n).length-1))out.add(v)}
+ let d=1;while(out.size<k){const v=n+d*(d%2?1:-1)*Math.pow(10,ri(0,String(n).length-1));if(v>0&&v<=GR[g].max&&v!==n)out.add(v);d++}return [...out]}
+function convPairs(g){const u=GR[g].units,ps=[];for(let i=0;i<u.length;i++)for(let j=0;j<i;j++){const r=u[i]/u[j];if(r<=1000)ps.push([u[i],u[j]])}return ps}
+function genQ(g,type){
+ if(type==='read'){const n=genNum(g);const ans=readNum(n);const set=new Set([ans]);
+  if(ans.includes('零'))set.add(ans.replace(/零/g,''));
+  for(const v of distinctNums(n,g,6)){if(set.size>=4)break;set.add(readNum(v))}
+  const opts=shuffle([...set].slice(0,4));return {type,n,text:`<span class="big num">${n}</span> 讀作什麼？`,opts,ans}}
+ if(type==='write'){const n=genNum(g);const opts=shuffle([n,...distinctNums(n,g,3)]).map(String);return {type,n,text:`「<span class="big">${readNum(n)}</span>」寫成數字是多少？`,opts,ans:String(n)}}
+ if(type==='place'){let n,k,d,guard=0;do{n=genNum(g);if(n<10)continue;const ds=digitsOf(n);k=ri(0,ds.length-1);d=ds[k]}while((n<10||d===0||digitsOf(n).filter(x=>x===d).length>1)&&guard++<500);
+  if(d===0||n<10){n=g===1?47:g===2?385:g===3?6274:g===4?35281046:820579314602;k=1;d=digitsOf(n)[1]}
+  const L=String(n).length;const fmt=(p,q)=>`${placeName(p)}，表示 ${d*Math.pow(10,q)}`;const ans=fmt(k,k);const set=new Set([ans]);const cand=[];
+  for(const p of [k-1,k,k+1])for(const q of [k-1,k,k+1])if(p>=0&&q>=0&&p<L&&q<L&&!(p===k&&q===k))cand.push(fmt(p,q));
+  for(const c of shuffle(cand)){if(set.size>=4)break;set.add(c)}
+  return {type,n,k,d,text:`在 <span class="big num">${n}</span> 裡，數字 ${d} 在哪一位？表示多少？`,opts:shuffle([...set]),ans}}
+ if(type==='compare'){const a=genNum(g);let b;const r=Math.random();if(r<.1)b=a;else if(r<.75){b=null;for(let i=0;i<50&&b==null;i++){const s=String(a).split('');const j=ri(0,s.length-1);s[j]=String(j===0?ri(1,9):ri(0,9));const v=Number(s.join(''));if(v!==a&&v<=GR[g].max)b=v}if(b==null)b=a}else{b=genNum(g)}
+  const c=compareSteps(a,b,g);
+  if(g===1){const opts=[String(a),String(b),'一樣大'];const ans=c.res===0?'一樣大':String(c.res>0?a:b);return {type,a,b,text:`<span class="big num">${a}</span> 和 <span class="big num">${b}</span>，哪一個比較大？`,opts:a===b?['一樣大',String(a)]:opts,ans}}
+  return {type,a,b,text:`<span class="big num">${a}</span> ○ <span class="big num">${b}</span>，○ 裡要填什麼？`,opts:['>','<','='],ans:c.res>0?'>':c.res<0?'<':'='}}
+ const ps=convPairs(g);const [B,S]=pick(ps);const r=B/S;let k=ri(2,9);if(k*B>GR[g].max)k=1;
+ if(Math.random()<.5){const ans=k*r;const set=new Set([ans]);for(const v of shuffle([ans*10,ans/10,k,ans*100,ans/100])){if(set.size>=4)break;if(Number.isInteger(v)&&v>0)set.add(v)}let z=2;while(set.size<4)set.add(ans+z++);
+  return {type,B,S,k,dir:1,text:`${k} 個${UNITNAME[B]} ＝ ？ 個${UNITNAME[S]}`,opts:shuffle([...set]).map(String),ans:String(ans)}}
+ const m=k*r;const set=new Set([k]);for(const v of shuffle([k*10,m,k*100,k+1,m/100])){if(set.size>=4)break;if(Number.isInteger(v)&&v>0)set.add(v)}let z=2;while(set.size<4)set.add(k+z++);
+ return {type,B,S,k,dir:-1,text:`${m} 個${UNITNAME[S]} ＝ ？ 個${UNITNAME[B]}`,opts:shuffle([...set]).map(String),ans:String(k)}}
+/*CORE-END*/
+
+const $=s=>document.querySelector(s);
+const store={get(){try{return JSON.parse(localStorage.getItem('dora-place-value')||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem('dora-place-value',JSON.stringify(o))}catch(e){}}};
+const S=Object.assign({theme:'light',fs:1,grade:1},store.get());
+const ZY={'個位':['ㄍㄜˋ','ㄨㄟˋ'],'十位':['ㄕˊ','ㄨㄟˋ'],'百位':['ㄅㄞˇ','ㄨㄟˋ'],'積木':['ㄐㄧ','ㄇㄨˋ'],'位值':['ㄨㄟˋ','ㄓˊ'],'讀作':['ㄉㄨˊ','ㄗㄨㄛˋ'],'數字':['ㄕㄨˋ','ㄗˋ'],'定位板':['ㄉㄧㄥˋ','ㄨㄟˋ','ㄅㄢˇ'],'比大小':['ㄅㄧˇ','ㄉㄚˋ','ㄒㄧㄠˇ'],'換一換':['ㄏㄨㄢˋ','ㄧ','ㄏㄨㄢˋ'],'練習':['ㄌㄧㄢˋ','ㄒㄧˊ'],'闖關':['ㄔㄨㄤˇ','ㄍㄨㄢ'],'數數看':['ㄕㄨˇ','ㄕㄨˇ','ㄎㄢˋ'],'數數':['ㄕㄨˇ','ㄕㄨˋ'],'排序':['ㄆㄞˊ','ㄒㄩˋ'],'答對':['ㄉㄚˊ','ㄉㄨㄟˋ'],'再想想':['ㄗㄞˋ','ㄒㄧㄤˇ','ㄒㄧㄤˇ']};
+function zyMark(z){const m=z.match(/^(˙?)(.*?)([ˊˇˋ]?)$/);return `<span class="zs">${m[1]?`<span>${m[1]}</span>`:''}${[...m[2]].map(c=>`<span>${c}</span>`).join('')}</span>${m[3]?`<span class="zt">${m[3]}</span>`:''}`}
+const ZYRE=new RegExp(Object.keys(ZY).sort((a,b)=>b.length-a.length).join('|'),'g');
+function zy(t){if(S.grade>2)return t;return t.replace(ZYRE,w=>[...w].map((c,i)=>`<ruby>${c}<rt>${zyMark(ZY[w][i])}</rt></ruby>`).join(''))}
+const SECS=[['blocks','數數與位值',[1,2,3]],['board','定位板',[1,2,3,4,5]],['bignum','大數',[4,5]],['compare','比大小',[1,2,3,4,5]],['convert','化聚',[1,2,3,4,5]],['quiz','練習闖關',[1,2,3,4,5]],['curr','課綱對照',[1,2,3,4,5]]];
+const GNAME={1:'一年級',2:'二年級',3:'三年級',4:'四年級',5:'五年級'};
+const RANGE={1:'100 以內',2:'1000 以內',3:'10000 以內',4:'一億以內',5:'到兆位'};
+
+function applySettings(){document.documentElement.dataset.theme=S.theme;document.documentElement.style.setProperty('--fs',S.fs);$('#themeBtn').textContent=S.theme==='dark'?'淺色模式':'深色模式';document.querySelectorAll('[data-fs]').forEach(b=>b.classList.toggle('on',+b.dataset.fs===+S.fs));store.set(S)}
+$('#setBtn').onclick=()=>{const h=document.querySelector('header');const o=h.classList.toggle('open');$('#setBtn').setAttribute('aria-expanded',o)};
+function closeSet(){const h=document.querySelector('header');if(h.classList.contains('open')){h.classList.remove('open');$('#setBtn').setAttribute('aria-expanded','false')}}
+$('#themeBtn').onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';applySettings();closeSet()};
+document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{S.fs=+b.dataset.fs;applySettings();closeSet()});
+
+function setGrade(g){S.grade=g;store.set(S);document.body.classList.toggle('low',g<=2);
+ $('#grades').innerHTML=[1,2,3,4,5].map(i=>`<button class="btn ${i===g?'on':''}" role="tab" aria-selected="${i===g}" data-g="${i}">${GNAME[i]}<span class="rg" style="font-size:.8em;opacity:.8">・${RANGE[i]}</span></button>`).join('');
+ $('#grades').querySelectorAll('button').forEach(b=>b.onclick=()=>setGrade(+b.dataset.g));
+ for(const [id,,gs] of SECS)$('#'+id).hidden=!gs.includes(g);
+ $('#jump').innerHTML=SECS.filter(s=>s[2].includes(g)).map(s=>`<a href="#${s[0]}">${zy(s[1])}</a>`).join('');
+ document.querySelectorAll('[data-z]').forEach(h=>h.innerHTML=zy(h.dataset.z));
+ initBlocks();initBoard();initBig();newCompare();newSort();initConvert();initQuiz();renderCurr()}
+
+/* ---------- blocks ---------- */
+let BL={};
+const BUNIT={1:'一',10:'十',100:'百',1000:'千'};
+const BNAME={1:'個',10:'十',100:'百',1000:'千'};
+function cube(){return `<svg class="b1000" viewBox="0 0 110 110" aria-hidden="true"><polygon points="10,25 25,10 110,10 95,25" fill="var(--c1000)" stroke="var(--ink)" stroke-opacity=".45"/><polygon points="95,25 110,10 110,95 95,110" fill="color-mix(in srgb,var(--c1000) 70%,var(--ink))" stroke="var(--ink)" stroke-opacity=".45"/><rect x="10" y="25" width="85" height="85" fill="var(--c1000)" stroke="var(--ink)" stroke-opacity=".45"/><g stroke="var(--ink)" stroke-opacity=".2">${Array.from({length:9},(_,i)=>`<line x1="${10+8.5*(i+1)}" y1="25" x2="${10+8.5*(i+1)}" y2="110"/><line x1="10" y1="${25+8.5*(i+1)}" x2="95" y2="${25+8.5*(i+1)}"/>`).join('')}</g></svg>`}
+function blockHTML(u,c,popIdx){if(u===1)return Array.from({length:c},(_,i)=>`<div class="b1 ${i===popIdx?'pop':''}"></div>`).join('');
+ if(u===10)return Array.from({length:c},(_,i)=>`<div class="b10 ${i===popIdx?'pop':''}"></div>`).join('');
+ if(!c)return '';const off=Math.min(4,16/Math.max(1,c-1));return `<div class="pile" style="height:calc(var(--u)*${u===100?10:11} + ${off*(c-1)}px)">`+Array.from({length:c},(_,i)=>u===100?`<div class="b100 ${i===popIdx?'pop':''}" style="left:${off*i}px;top:${off*i}px"></div>`:`<div style="position:absolute;left:${off*i}px;top:${off*i}px" class="${i===popIdx?'pop':''}">${cube()}</div>`).join('')+'</div>'}
+function initBlocks(){const g=S.grade;if(g>3)return;const us=GR[g].units.slice().reverse();BL={units:us,c:Object.fromEntries(us.map(u=>[u,0])),pop:null};
+ if(g===1){BL.c[10]=2;BL.c[1]=7}else if(g===2){BL.c[100]=1;BL.c[10]=4;BL.c[1]=8}else{BL.c[1000]=1;BL.c[100]=2;BL.c[10]=0;BL.c[1]=9}
+ $('#blocksLead').innerHTML=zy(g===1?'按「＋」放進一個積木。10 個一可以換成 1 條十，這就是位值！':g===2?'用個、十、百的積木數數看。10 個一換 1 個十，10 個十換 1 個百。':'用個、十、百、千的積木數數看。每滿十個，就換成左邊的 1 個大單位。');
+ $('#autoLbl').innerHTML=zy('滿十自動換');
+ $('#tray').style.setProperty('--n',us.length);$('#blocks .grid2').classList.toggle('wide',g>=2);$('#tray').dataset.n=us.length;renderBlocks();sizeBlocks()}
+function sizeBlocks(){const col=document.querySelector('#tray .col');if(!col)return;const W=col.clientWidth-12;const k=S.grade===1?8:11.5;const u=Math.max(6,Math.min(22,Math.floor(W/k)));$('#tray').style.setProperty('--u',u+'px')}
+const trayRO=new ResizeObserver(()=>sizeBlocks());trayRO.observe($('#tray'));
+function blkTotal(){return BL.units.reduce((s,u)=>s+u*BL.c[u],0)}
+function renderBlocks(){const g=S.grade,max=GR[g].max,us=BL.units;
+ $('#tray').innerHTML=us.map(u=>{const c=BL.c[u];const higher=us.includes(u*10);
+  return `<div class="col ${c>=10?'glow':''}" data-u="${u}"><div class="colh">${zy(BNAME[u]+'位')}</div><div class="area ${u===1?'ones':''}">${blockHTML(u,c,BL.pop&&BL.pop[0]===u?BL.pop[1]:-1)}</div><div class="cnt">${c} 個${BUNIT[u]}</div><div class="ctrl"><button class="btn" data-a="add" data-u="${u}" aria-label="加 1 個${BUNIT[u]}" ${blkTotal()+u>max?'disabled':''}>＋</button><button class="btn" data-a="sub" data-u="${u}" aria-label="拿走 1 個${BUNIT[u]}" ${c<1?'disabled':''}>－</button>${c>=10&&higher?`<button class="btn pri" data-a="ex" data-u="${u}">${zy('換一換')}</button>`:''}${u>1&&c>0?`<button class="btn" data-a="brk" data-u="${u}">拆開</button>`:''}</div></div>`}).join('');
+ BL.pop=null;const t=blkTotal();
+ const parts=us.filter(u=>BL.c[u]).map(u=>`${BL.c[u]} 個${BUNIT[u]}`);
+ $('#blkOut').innerHTML=`${parts.length?parts.join('、'):'還沒有積木'}<br>合起來是 <b class="num">${t}</b>　${zy('讀作')}「${readNum(t)}」`;
+ $('#blkTip').innerHTML=zy(t===max?`數到 ${max} 了！10 個${BUNIT[max/10]}就是${readNum(max)}。`:'按「拆開」可以把 1 個大單位換成 10 個小單位。');}
+$('#tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const u=+b.dataset.u,a=b.dataset.a,us=BL.units,max=GR[S.grade].max;
+ if(a==='add'){if(blkTotal()+u>max)return;BL.c[u]++;BL.pop=[u,BL.c[u]-1];renderBlocks();if(BL.c[u]>=10&&$('#autoEx').checked)autoEx(u)}
+ if(a==='sub'&&BL.c[u]>0){BL.c[u]--;renderBlocks();$('#blkMsg').textContent=''}
+ if(a==='ex')doEx(u);
+ if(a==='brk'&&BL.c[u]>0){BL.c[u]--;BL.c[u/10]+=10;$('#blkMsg').innerHTML=zy(`1 個${BUNIT[u]}拆成 10 個${BUNIT[u/10]}`);renderBlocks()}});
+function doEx(u){if(BL.c[u]<10||!BL.units.includes(u*10))return;BL.c[u]-=10;BL.c[u*10]++;BL.pop=[u*10,BL.c[u*10]-1];$('#blkMsg').innerHTML=zy(`10 個${BUNIT[u]}換成 1 個${BUNIT[u*10]}！`);renderBlocks();if(BL.c[u*10]>=10&&$('#autoEx').checked)autoEx(u*10)}
+let exT=null;function autoEx(u){if(!BL.units.includes(u*10)){$('#blkMsg').innerHTML=zy(`10 個${BUNIT[u]}是${readNum(u*10)}`);return}$('#blkMsg').innerHTML=zy(`滿 10 個${BUNIT[u]}了，換成 1 個${BUNIT[u*10]}…`);clearTimeout(exT);exT=setTimeout(()=>doEx(u),900)}
+$('#blkClear').onclick=()=>{for(const u of BL.units)BL.c[u]=0;$('#blkMsg').textContent='';renderBlocks()};
+
+/* ---------- place board ---------- */
+let PB={cells:[],sel:null};
+function initBoard(){const g=S.grade,n=GR[g].cols;PB.cells=Array(n).fill(null);PB.sel=null;
+ $('#boardH').innerHTML=zy('定位板');
+ $('#boardLead').innerHTML=zy(g<=2?'把下面的數字卡拖到定位板上（也可以先點數字卡，再點格子）。按＋或－，看看數字怎麼變。':'把數字卡拖進定位板（或先點卡再點格子），看讀法和各位的值；按某一位的＋／－，看數字怎麼變。');
+ $('#tiles').innerHTML=Array.from({length:10},(_,d)=>`<div class="tile" tabindex="0" role="button" data-d="${d}" aria-label="數字卡 ${d}">${d}</div>`).join('');
+ const start=g===1?36:g===2?305:g===3?4072:g===4?30051200:2300000000000;setBoardNum(start);}
+function boardNum(){let s='';for(let k=PB.cells.length-1;k>=0;k--)s+=PB.cells[k]==null?(s?'0':''):String(PB.cells[k]);s=s.replace(/^0+(?=\d)/,'');return s===''?null:Number(s)}
+function setBoardNum(n){const ds=digitsOf(n);PB.cells=PB.cells.map((_,k)=>k<ds.length?ds[k]:null);renderBoard()}
+function placeGroups(n){const gs=[];for(let k=n-1;k>=0;k--){const gi=Math.floor(k/4);if(!gs.length||gs[gs.length-1].gi!==gi)gs.push({gi,ks:[]});gs[gs.length-1].ks.push(k)}return gs}
+function shortVal(x){return x>=10000?mixedForm(x):String(x)}
+function renderBoard(){const g=S.grade,n=PB.cells.length,max=Math.pow(10,n)-1;const v=boardNum();
+ $('#pboard').innerHTML=placeGroups(n).map(({ks})=>`<div class="pgrp" style="grid-template-columns:repeat(${ks.length},auto)">`+ks.map(k=>`<div class="ph">${zy(placeName(k))}</div>`).join('')+ks.map(k=>`<div class="pcell ${PB.cells[k]!=null?'fill':''}" tabindex="0" role="button" data-k="${k}" aria-label="${placeName(k)}">${PB.cells[k]??''}</div>`).join('')+
+ ks.map(k=>`<div class="pval">${v!=null&&k<String(v).length?shortVal(digitsOf(v)[k]*Math.pow(10,k)):''}</div>`).join('')+
+ ks.map(k=>`<div class="pm"><button class="btn" data-k="${k}" data-s="1" aria-label="${placeName(k)}加 1" ${v!=null&&v+Math.pow(10,k)>max?'disabled':''}>＋</button><button class="btn" data-k="${k}" data-s="-1" aria-label="${placeName(k)}減 1" ${v==null||v-Math.pow(10,k)<0?'disabled':''}>－</button></div>`).join('')+'</div>').join('');
+ document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('sel',+t.dataset.d===PB.sel));
+ if(v==null){$('#pbOut').innerHTML=zy('把數字卡放進定位板吧！');return}
+ const ds=digitsOf(v);const vals=ds.map((d,k)=>[d,k]).reverse().filter(([d])=>d).map(([d,k])=>`<span>${d} 在${zy(placeName(k))}，表示 ${d} 個${UNITNAME[Math.pow(10,k)]} ＝ ${d*Math.pow(10,k)}</span>`).join('');
+ $('#pbOut').innerHTML=`寫作 <b class="num">${v}</b>${g>=4&&v>=10000?`（也可寫成 ${mixedForm(v)}）`:''}<br>${zy('讀作')}「${readNum(v)}」<div class="vals">${vals||'<span>0</span>'}</div>${v>0?`<div style="font-size:.95rem">${ds.map((d,k)=>d*Math.pow(10,k)).reverse().filter(x=>x).join(' ＋ ')} ＝ ${v}</div>`:''}`}
+function setCell(k,d){PB.cells[k]=d;PB.sel=null;renderBoard();const c=document.querySelector(`.pcell[data-k="${k}"]`);c&&c.classList.add('pop')}
+$('#pboard').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const k=+b.dataset.k,s=+b.dataset.s;const v=boardNum()||0;const nv=v+s*Math.pow(10,k);if(nv<0||nv>Math.pow(10,PB.cells.length)-1)return;setBoardNum(nv);const pv=document.querySelectorAll('.pval');pv.forEach(x=>x.classList.add('flash'));return}
+ const c=e.target.closest('.pcell');if(!c)return;const k=+c.dataset.k;if(PB.sel!=null)setCell(k,PB.sel);else if(PB.cells[k]!=null){PB.cells[k]=null;renderBoard()}});
+$('#pboard').addEventListener('keydown',e=>{const c=e.target.closest('.pcell');if(!c)return;if(/^[0-9]$/.test(e.key))setCell(+c.dataset.k,+e.key);if(e.key==='Backspace'||e.key==='Delete'){PB.cells[+c.dataset.k]=null;renderBoard()}});
+let drag=null;
+$('#tiles').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t)return;e.preventDefault();const gh=t.cloneNode(true);gh.classList.add('ghost');gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';document.body.appendChild(gh);drag={d:+t.dataset.d,gh,x0:e.clientX,y0:e.clientY,moved:false}});
+window.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x0)+Math.abs(e.clientY-drag.y0)>6)drag.moved=true;drag.gh.style.left=e.clientX+'px';drag.gh.style.top=e.clientY+'px';document.querySelectorAll('.pcell.over').forEach(c=>c.classList.remove('over'));const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('.pcell');if(c)c.classList.add('over')});
+function endDrag(e,cancel){if(!drag)return;const {gh,d,moved}=drag;gh.remove();drag=null;document.querySelectorAll('.pcell.over').forEach(c=>c.classList.remove('over'));if(cancel)return;if(!moved){PB.sel=PB.sel===d?null:d;renderBoard();return}const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest('.pcell');if(c)setCell(+c.dataset.k,d)}
+window.addEventListener('pointerup',e=>endDrag(e,false));window.addEventListener('pointercancel',e=>endDrag(e,true));
+$('#tiles').addEventListener('keydown',e=>{const t=e.target.closest('.tile');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();PB.sel=+t.dataset.d;renderBoard()}});
+$('#pbRand').onclick=()=>{let n;do{n=genNum(S.grade)}while(String(n).length>PB.cells.length);setBoardNum(n)};
+$('#pbClear').onclick=()=>{PB.cells=PB.cells.map(()=>null);renderBoard()};
+
+/* ---------- big numbers ---------- */
+const FACTS={4:[[86400,'一天有幾秒','24 × 60 × 60 秒'],[31536000,'一年（365 天）有幾秒','365 × 86400 秒'],[384400,'地球到月球的平均距離','約 384400 公里'],[36197,'臺澎金馬的面積','約 36197 平方公里（行政院國情簡介）'],[23235002,'臺灣的人口','2026 年 7 月內政部統計'],[100000000,'一億','10000 個萬']],
+ 5:[[100000000,'一億','10000 個萬'],[149600000,'地球到太陽的平均距離','約 1 億 4960 萬公里'],[8000000000,'全世界的人口','超過 80 億人'],[1000000000000,'一兆','10000 個億'],[9460000000000,'光走一年的距離（1 光年）','約 9 兆 4600 億公里']]};
+const CCOL=['var(--c1)','var(--c1e4)','var(--c1e8)','var(--c1e12)'];
+function showBig(n){const g=S.grade;if(!(n>=0))return;const s=String(n);const gs=[];for(let i=s.length;i>0;i-=4)gs.unshift(s.slice(Math.max(0,i-4),i));
+ $('#chunks').innerHTML=gs.map((x,i)=>{const idx=gs.length-1-i;return `<div class="chunk" style="background:${CCOL[idx]}"><div class="d num">${x}</div><div class="u">${GUNIT[idx]||'&nbsp;'}</div></div>`}).join('');
+ $('#bigOut').innerHTML=`讀作 <b>${readNum(n)}</b><br>也可寫成 ${mixedForm(n)}<br>${String(n).length} 位數，最高位是${placeName(String(n).length-1)}`}
+function initBig(){const g=S.grade;if(g<4)return;$('#bigH').textContent=g===5?'、兆':'';$('#bigH2').textContent=g===5?'、兆':'';
+ const mx=g===4?9:13;$('#bigIn').maxLength=mx;$('#bigIn').value=g===4?'30051200':'2300450000000';showBig(+$('#bigIn').value);
+ $('#bigCards').innerHTML=FACTS[g].map(([n,t,d])=>`<button class="card" data-n="${n}"><div>${t}</div><div class="n num">${n}</div><div class="src">${d}・${readNum(n)}</div></button>`).join('')}
+$('#bigIn').addEventListener('input',e=>{const g=S.grade;let v=e.target.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');e.target.value=v;if(!v){$('#chunks').innerHTML='';$('#bigOut').textContent='請輸入數字';return}const n=Number(v);if(n>GR[g].max){$('#bigOut').textContent=g===4?'四年級學到一億，請輸入一億以內的數。':'請輸入兆位以內的數。';$('#chunks').innerHTML='';return}showBig(n)});
+$('#bigRand').onclick=()=>{const n=genNum(S.grade);$('#bigIn').value=n;showBig(n)};
+$('#bigCards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;$('#bigIn').value=c.dataset.n;showBig(+c.dataset.n);$('#bigIn').scrollIntoView({block:'center',behavior:'smooth'})});
+
+/* ---------- compare ---------- */
+let CP={};
+function cmpPair(g){const a=genNum(g);let b;for(let i=0;i<60;i++){const s=String(a).split('');const j=ri(0,Math.min(s.length-1,Math.floor(s.length/2)));s[j]=String(j===0?ri(1,9):ri(0,9));b=Number(s.join(''));if(b!==a&&b<=GR[g].max)break}if(Math.random()<.25||b===a)b=genNum(g);return [a,b]}
+function newCompare(){const g=S.grade;clearInterval(CP.t);const [a,b]=cmpPair(g);CP={a,b,...compareSteps(a,b,g),i:0,t:null};$('#cmpPlay').textContent='自動播放';
+ $('#cmpLead').innerHTML=zy(g===1?'先看是幾位數，位數多的比較大；位數一樣，就從十位開始比。':'先比位數，位數多的數比較大；位數一樣時，從最高位開始一位一位比。');renderCompare()}
+function renderCompare(){const g=S.grade,{a,b,steps,res,i}=CP;const L=Math.max(String(a).length,String(b).length);const cur=steps[i-1];
+ const da=digitsOf(a),db=digitsOf(b);const done=i>=steps.length;
+ const cell=(ds,k,r)=>{const d=ds[k];const isCur=cur&&cur.k===k;const dif=isCur&&da[k]!==db[k];return `<div class="${r} ${dif?'dif':isCur?'hi':''}">${d??''}</div>`};
+ const dense=L>6;$('#cmpTab').classList.toggle('dense',dense);
+ $('#cmpTab').innerHTML=`<div class="cleg">上排：<span class="na">${a}</span>　下排：<span class="nb">${b}</span></div><div class="crow">`+placeGroups(L).map(({ks})=>`<div class="cgrp" style="grid-template-columns:repeat(${ks.length},auto)">`+ks.map(k=>`<div class="h">${dense?PLACE[k]+(k===0?'':''):zy(placeName(k))}</div>`).join('')+ks.map(k=>cell(da,k,'ra')).join('')+ks.map(k=>cell(db,k,'rb')).join('')+'</div>').join('')+'</div>';
+ $('#cmpSteps').innerHTML=steps.slice(0,i).map(s=>`<li>${zy(s.t)}</li>`).join('')||`<li>${zy('按「下一步」開始比一比。')}</li>`;
+ const A=`<span class="na">${a}</span>`,B=`<span class="nb">${b}</span>`;
+ $('#cmpSym').innerHTML=done?(g===1?(res===0?`${A} 和 ${B} 一樣大`:`${res>0?A:B} 比較大`):`${A}<span class="q">${res>0?'&gt;':res<0?'&lt;':'='}</span>${B}`):`${A}<span class="q">？</span>${B}`;
+ $('#cmpNext').disabled=done}
+$('#cmpNext').onclick=()=>{if(CP.t)stopPlay();if(CP.i<CP.steps.length){CP.i++;renderCompare()}};
+$('#cmpNew').onclick=newCompare;
+function stopPlay(){clearInterval(CP.t);CP.t=null;$('#cmpPlay').textContent='自動播放'}
+$('#cmpPlay').onclick=()=>{if(CP.t){stopPlay();return}if(CP.i>=CP.steps.length){CP.i=0;renderCompare()}$('#cmpPlay').textContent='暫停';const tick=()=>{if(CP.i>=CP.steps.length){stopPlay();return}CP.i++;renderCompare();if(CP.i>=CP.steps.length)stopPlay()};tick();CP.t=setInterval(tick,3000)};
+let SO={};
+function newSort(){const g=S.grade;const set=new Set();const base=genNum(g);let guard=0;while(set.size<4&&guard++<200){const v=Math.random()<.6?mutate(base,g):genNum(g);if(v)set.add(v)}while(set.size<4)set.add(genNum(g));SO={pool:shuffle([...set]),ans:[]};
+ $('#sortH').innerHTML=zy('排一排');$('#sortLead').innerHTML=zy('從最小的開始，依序點一點，把數排好。');renderSort()}
+function renderSort(){$('#sortPool').innerHTML=SO.pool.map((n,i)=>`<button class="chip num ${SO.ans.includes(i)?'used':''}" data-i="${i}" ${SO.ans.includes(i)?'disabled':''}>${n}</button>`).join('');
+ $('#sortAns').innerHTML=SO.ans.length?'':`<span class="src" style="align-self:center">${zy('從小到大點，數字會排到這裡')}</span>`;$('#sortAns').innerHTML+=SO.ans.map(i=>`<span class="chip num" style="cursor:default">${SO.pool[i]}</span>`).join(`<span class="sym" style="font-size:1.6rem;align-self:center">${S.grade===1?'，':'<'}</span>`);
+ if(SO.ans.length===4){const seq=SO.ans.map(i=>SO.pool[i]);const ok=seq.every((v,j)=>j===0||seq[j-1]<v);$('#sortMsg').innerHTML=zy(ok?'答對了！從小排到大。':'再想想：先比位數，再從最高位比。');if(!ok)$('#sortMsg').innerHTML+=`<br>正確順序：${seq.slice().sort((x,y)=>x-y).join(S.grade===1?'，':' < ')}`}else $('#sortMsg').textContent=''}
+$('#sortPool').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||SO.ans.length>=4)return;SO.ans.push(+b.dataset.i);renderSort()});
+$('#sortUndo').onclick=()=>{SO.ans.pop();renderSort()};$('#sortNew').onclick=newSort;
+
+/* ---------- convert ---------- */
+let CV={};
+function initConvert(){const g=S.grade;const us=GR[g].units;CV={B:us[1]===undefined?us[0]:us[Math.min(us.length-1,g===5?4:us.length-1)],S:null,k:3};CV.S=us[us.indexOf(CV.B)-1];
+ $('#cvH').innerHTML=zy(g<=2?'換一換：單位換算':'化聚：單位換算');
+ $('#cvLead').innerHTML=zy(g===1?'10 個一是 1 個十。選好單位，按＋或－看看能換成多少。':'先選大單位，再選小單位，看看幾個大單位等於多少個小單位。');renderConvert()}
+function renderConvert(){const g=S.grade,us=GR[g].units;const big=us.slice(1);
+ $('#cvBig').innerHTML='大單位：'+big.map(u=>`<button class="btn ${u===CV.B?'on':''}" data-b="${u}">${u===1?'一（個）':UNITNAME[u]}</button>`).join('');
+ const small=us.filter(u=>u<CV.B&&CV.B/u<=1000);if(!small.includes(CV.S))CV.S=small[small.length-1];
+ $('#cvSmall').innerHTML='小單位：'+small.map(u=>`<button class="btn ${u===CV.S?'on':''}" data-s="${u}">${u===1?'一（個）':UNITNAME[u]}</button>`).join('');
+ const maxK=Math.max(1,Math.min(99,Math.floor(GR[g].max/CV.B)));if(CV.k>maxK)CV.k=maxK;$('#cvK').textContent=CV.k;
+ const r=CV.B/CV.S,B=UNITNAME[CV.B],Sm=UNITNAME[CV.S];
+ $('#cvOut').innerHTML=`1 個${B} ＝ ${r} 個${Sm}<br><b>${CV.k} 個${B} ＝ ${CV.k*r} 個${Sm}</b><br>反過來：${CV.k*r} 個${Sm} ＝ ${CV.k} 個${B}<br>${CV.k} 個${B}就是 ${CV.k*CV.B}，${zy('讀作')}「${readNum(CV.k*CV.B)}」`}
+$('#cvBig').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CV.B=+b.dataset.b;CV.S=null;renderConvert()});
+$('#cvSmall').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CV.S=+b.dataset.s;renderConvert()});
+$('#cvPlus').onclick=()=>{CV.k++;renderConvert()};$('#cvMinus').onclick=()=>{CV.k=Math.max(1,CV.k-1);renderConvert()};
+
+/* ---------- quiz ---------- */
+const QT=[['read','讀數'],['write','寫數'],['place','位值'],['compare','比大小'],['convert','化聚']];
+let QZ={types:new Set(QT.map(t=>t[0])),teams:[0],cur:0,q:null,answered:false};
+function initQuiz(){renderTypes();renderTeams();nextQ()}
+function renderTypes(){$('#qTypes').innerHTML='題型：'+QT.map(([k,n])=>`<button class="btn ${QZ.types.has(k)?'on':''}" data-t="${k}" aria-pressed="${QZ.types.has(k)}">${S.grade<=2&&k==='convert'?'換一換':n}</button>`).join('')}
+$('#qTypes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(QZ.types.has(t)&&QZ.types.size>1)QZ.types.delete(t);else QZ.types.add(t);renderTypes();nextQ()});
+function renderTeams(){const n=QZ.teams.length;$('#teams').innerHTML=n<2?`<div class="team cur">得分<b>${QZ.teams[0]}</b></div>`:QZ.teams.map((s,i)=>`<div class="team ${i===QZ.cur?'cur':''}">第 ${i+1} 組<b>${s}</b></div>`).join('')}
+$('#teamN').onchange=e=>{QZ.teams=Array(+e.target.value).fill(0);QZ.cur=0;renderTeams()};
+$('#qReset').onclick=()=>{QZ.teams=QZ.teams.map(()=>0);QZ.cur=0;renderTeams()};
+function nextQ(){const g=S.grade;const t=pick([...QZ.types]);QZ.q=genQ(g,t);QZ.answered=false;
+ const who=QZ.teams.length>1?`<div style="font-size:1rem;color:var(--accent)">輪到第 ${QZ.cur+1} 組</div>`:'';
+ $('#qText').innerHTML=who+zy(QZ.q.text);const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');$('#qOpts').innerHTML=QZ.q.opts.map(o=>`<button class="btn opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');$('#qFb').innerHTML='';renderTeams()}
+function miniTable(n,hk){const ds=digitsOf(n),L=ds.length,ks=[...Array(L).keys()].reverse();return `<div class="scroll"><div class="mini" style="grid-template-columns:repeat(${L},auto)">${ks.map(k=>`<div class="h">${placeName(k)}</div>`).join('')}${ks.map(k=>`<div class="${k===hk?'x':''}">${ds[k]}</div>`).join('')}</div></div>`}
+function explain(q){const g=S.grade;
+ if(q.type==='read'||q.type==='write'){const n=q.n;const tips=[];if(/0/.test(String(n).slice(1)))tips.push('中間的 0 要讀「零」，連續好幾個 0 只讀一個「零」；最後面的 0 不讀。');if(n>=10000)tips.push('四位一節，先讀萬（億、兆）那一節，再加上單位。');return miniTable(n)+`<div>${n} 讀作「${readNum(n)}」</div>${tips.map(t=>`<div>${t}</div>`).join('')}`}
+ if(q.type==='place')return miniTable(q.n,q.k)+`<div>${q.d} 在${placeName(q.k)}，表示 ${q.d} 個${UNITNAME[Math.pow(10,q.k)]}，就是 ${q.d*Math.pow(10,q.k)}。</div>`;
+ if(q.type==='compare'){const c=compareSteps(q.a,q.b,g);return `<ol class="steps">${c.steps.map(s=>`<li>${s.t}</li>`).join('')}</ol>`}
+ const r=q.B/q.S;return `<div>1 個${UNITNAME[q.B]} ＝ ${r} 個${UNITNAME[q.S]}</div><div>所以 ${q.k} 個${UNITNAME[q.B]} ＝ ${q.k} × ${r} ＝ ${q.k*r} 個${UNITNAME[q.S]}</div>`}
+$('#qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||QZ.answered)return;QZ.answered=true;const q=QZ.q;const ok=b.dataset.o===q.ans;
+ document.querySelectorAll('.opt').forEach(x=>{if(x.dataset.o===q.ans)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+ if(ok)QZ.teams[QZ.cur]++;
+ $('#qFb').innerHTML=`<div class="fb ${ok?'good':'miss'} zyline">${ok?zy('<b>答對了！</b>')+(QZ.teams.length>1?`第 ${QZ.cur+1} 組加 1 分。`:''):zy('<b>再想想</b>，正確答案是「'+q.ans.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'」。')}${ok?'':explain(q)}</div>`;
+ if(QZ.teams.length>1)QZ.cur=(QZ.cur+1)%QZ.teams.length;renderTeams();document.querySelectorAll('.team').forEach(t=>t.classList.add('flash'))});
+$('#qNext').onclick=nextQ;
+
+/* ---------- curriculum ---------- */
+const CURR=[
+ ['學習內容','N-1-1','一年級',[1],'一百以內的數：含操作活動。用數表示多少與順序。結合數數、位值表徵、位值表。位值單位「個」和「十」。位值單位換算。認識 0 的位值意義。','數數與位值、定位板、比大小、換一換、練習'],
+ ['學習內容','N-2-1','二年級',[2],'一千以內的數：含位值積木操作活動。結合點數、位值表徵、位值表。位值單位「百」。位值單位換算。','數數與位值、定位板、比大小、化聚、練習'],
+ ['學習內容','N-3-1','三年級',[3],'一萬以內的數：含位值積木操作活動。結合點數、位值表徵、位值表。位值單位「千」。位值單位換算。','數數與位值、定位板、比大小、化聚、練習'],
+ ['學習內容','N-4-1','四年級',[4],'一億以內的數：位值單位「萬」、「十萬」、「百萬」、「千萬」。建立應用大數時之計算習慣，如「30 萬 1200」與「21 萬 300」的加減法。','定位板、大數、比大小、化聚、練習'],
+ ['學習內容','N-5-1','五年級',[5],'十進位的位值系統：「兆位」至「千分位」。整合整數與小數。理解基於位值系統可延伸表示更大的數和更小的數。','定位板、大數、比大小、化聚、練習（本頁只含整數部分）'],
+ ['學習表現','n-I-1','第一學習階段（1～2 年級）',[1,2],'理解一千以內數的位值結構，據以做為四則運算之基礎。','全部單元'],
+ ['學習表現','n-II-1','第二學習階段（3～4 年級）',[3,4],'理解一億以內數的位值結構，並據以作為各種運算與估算之基礎。','全部單元'],
+ ['學習表現','n-III-1','第三學習階段（5～6 年級）',[5],'理解數的十進位的位值結構，並能據以延伸認識更大與更小的數。','全部單元']];
+function renderCurr(){const all=$('#currAll').checked;const mine=CURR.filter(r=>r[3].includes(S.grade));
+ $('#currSum').textContent=`${GNAME[S.grade]}：${mine.map(r=>r[1]).join('、')}`;
+ $('#currBody').innerHTML=(all?CURR:mine).map(([c,code,gr,gs,t])=>`<li class="${all&&gs.includes(S.grade)?'mine':''}"><span class="code">${code}</span><span class="ctag">${c==='學習內容'?'內容':'表現'}・${gr.replace(/（.*）/,'')}</span><span class="ctext">${t}</span></li>`).join('')}
+$('#currAll').onchange=renderCurr;
+
+applySettings();setGrade([1,2,3,4,5].includes(+S.grade)?+S.grade:1);
+}
+</script>
+
+</body></html>

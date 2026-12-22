@@ -1,0 +1,848 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>平面圖形</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bpmf+Huninn&family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>(function(){var t="light",f="m";try{var s=localStorage.getItem("ps-theme");if(s==="dark")t="dark";var z=localStorage.getItem("ps-fs");if(["s","m","l","xl"].indexOf(z)>-1)f=z}catch(e){}document.documentElement.dataset.theme=t;document.documentElement.dataset.fs=f;})();</script>
+<style>
+/* VOICE everyday classroom, warm and calm (Japanese classroom)
+   IDEA a teacher's geoboard and chalk tray: shapes you pull with your finger
+   PICTURE the live draggable shape board at the top of each unit
+   COLOUR warm paper ground, chalkboard green, terracotta, mustard, dusty blue
+   TYPE Huninn display + Noto Sans TC text
+   LAYOUT board left, explanation right on laptop; stacked board then notes on phone */
+:root{color-scheme:light;--bg:#f6f0e5;--paper:#fffdf8;--ink:#33302b;--mute:#6a6258;--line:#e5dac8;--grid:#ece3d3;--wood:#c9a575;--sheet:#fbf7ee;
+--f1:#f6dccb;--f2:#d9eadb;--f3:#dbe6f1;--f4:#f4e7c2;--f5:#e7def0;
+--green:#56786a;--green-s:#e2ebe4;--clay:#b9765a;--clay-s:#f4e2d7;--must:#b8913f;--must-s:#f3e8cc;--blue:#5f8199;--blue-s:#dfe8ee;--rose:#a86672;--rose-s:#f1dfe2;
+--ok:#3f7d55;--bad:#a9503f;--hd:#4a6a5b;--hdink:#f7f3ea}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d1b18;--paper:#292622;--ink:#eee6d8;--mute:#b6ab9b;--line:#433d35;--grid:#35302a;--wood:#7d6648;--sheet:#24221e;
+--f1:#5a4236;--f2:#35493c;--f3:#33414f;--f4:#524729;--f5:#453c52;
+--green:#93b8a5;--green-s:#2d3a33;--clay:#dca286;--clay-s:#43322a;--must:#d9bd7c;--must-s:#3d3626;--blue:#9cb9cc;--blue-s:#28333a;--rose:#d49aa4;--rose-s:#3e2c30;
+--ok:#8cc7a0;--bad:#e5937f;--hd:#2c3a33;--hdink:#eee6d8}
+:root[data-fs=s]{font-size:15px}:root[data-fs=m]{font-size:17px}:root[data-fs=l]{font-size:19.5px}:root[data-fs=xl]{font-size:23px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Huninn","Noto Sans TC",sans-serif;font-weight:400;margin:0;line-height:1.25}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin-inline:auto}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+/* header */
+.top{background:var(--hd);color:var(--hdink);padding-block:18px 0;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+.top .row1{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.top h1{font-size:clamp(2rem,4.4vw,2.9rem);letter-spacing:.04em;flex:1 1 auto}
+.top h1 small{display:block;font:500 .9rem/1.4 "Noto Sans TC",sans-serif;opacity:.82;letter-spacing:.02em;margin-top:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid color-mix(in srgb,var(--hdink) 35%,transparent);border-radius:999px;padding:3px;gap:2px}
+.seg button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--hdink);cursor:pointer;font-size:.9rem}
+.seg button[aria-pressed=true]{background:var(--hdink);color:var(--hd)}
+.tbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--hdink) 35%,transparent);background:transparent;color:var(--hdink);cursor:pointer;font-size:.9rem}
+.grades{display:flex;gap:6px;margin-top:16px;overflow-x:auto;scrollbar-width:none}
+.grades::-webkit-scrollbar{display:none}
+.grades button{flex:none;min-height:48px;padding:0 20px;border:0;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--hdink) 14%,transparent);color:var(--hdink);font:1.05rem "Huninn","Noto Sans TC",sans-serif;cursor:pointer}
+.grades button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.grades{align-items:flex-end}
+.grades .glab{flex:none;align-self:center;padding:0 6px 0 2px;font:1.05rem "Huninn","Noto Sans TC",sans-serif;color:var(--hdink);opacity:.85}
+.grades button{min-width:56px;padding:0 14px;font-size:1.25rem}
+nav.units{display:flex;gap:8px;flex-wrap:wrap;padding-block:14px 4px}
+nav.units a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.95rem}
+/* sections */
+section.unit{padding-block:22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.4vw,26px)}
+.unit h2{font-size:clamp(1.5rem,2.6vw,1.9rem);margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.unit h2 .tag{font:500 .78rem/1 "Noto Sans TC",sans-serif;padding:6px 10px;border-radius:999px;background:var(--green-s);color:var(--green)}
+.lead{color:var(--mute);margin:0 0 14px;max-width:46em}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;touch-action:none}
+.board svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.b{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:.95rem}
+.b:disabled{opacity:.45;cursor:default}
+.b[aria-pressed=true],.b.pri{background:var(--green);border-color:var(--green);color:var(--paper)}
+.b:focus-visible,.seg button:focus-visible,.tbtn:focus-visible,.grades button:focus-visible,.ch:focus-visible{outline:3px solid var(--must);outline-offset:2px}
+.info{font-size:1.02rem}
+.info .big{font:1.6rem/1.3 "Huninn","Noto Sans TC",sans-serif;margin:0 0 8px}
+.facts{list-style:none;padding:0;margin:0 0 10px;display:flex;gap:10px;flex-wrap:wrap}
+.facts li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+.facts b{font:1.6rem "Huninn",sans-serif;color:var(--clay);margin-right:4px}
+.chk{list-style:none;padding:0;margin:8px 0}
+.chk li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+.verdict{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--must-s)}
+.verdict b{font:1.35rem "Huninn",sans-serif}
+.lowg{line-height:2.4}
+/* 低年級全文注音：注音粉圓（Bpmf Huninn）字型，注音在國字右側、同一水平線 */
+body.low,body.low *{font-family:"Bpmf Huninn","Huninn","Noto Sans TC",sans-serif!important;letter-spacing:0!important}
+body.low{line-height:1.9}
+/* 課綱對照表不加注音 */
+body.low #curr,body.low #curr *{font-family:"Noto Sans TC",sans-serif!important}
+body.low #curr h2{font-family:"Huninn","Noto Sans TC",sans-serif!important}
+/* 按鈕與數量卡對齊成整齊格線 */
+.btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.5em),1fr));gap:8px}
+.btns .b{width:100%;padding:0 8px;text-align:center}
+.btns [hidden]{display:none!important}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facts li{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 4px}
+.facts b{margin:0}
+body.low .sv-lbl,body.low .sv-deg,body.low .q-lbl,body.low .q-ans{font-weight:400!important}
+ruby{display:inline-flex;align-items:center;vertical-align:baseline}
+rt{display:inline-block;writing-mode:vertical-rl;text-orientation:upright;font:400 .42em/1 "Noto Sans TC",sans-serif;letter-spacing:-.08em;margin:0 .12em 0 .06em;white-space:nowrap}
+/* svg styles */
+.sv-grid{stroke:var(--grid);stroke-width:1}
+.sv-shape{fill:color-mix(in srgb,var(--blue) 22%,transparent);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.sv-lbl{fill:var(--ink);font:600 15px "Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.sv-deg{fill:var(--clay);font:700 15px "Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.mini *{vector-effect:non-scaling-stroke}
+.mini .sv-deg.big{font-size:26px;stroke-width:6px}
+.mini .sv-lbl{font-size:24px}
+.sv-rt{fill:color-mix(in srgb,var(--green) 18%,transparent);stroke:var(--green);stroke-width:3.2;stroke-linejoin:miter}
+.sv-mk{fill:none;stroke:var(--clay);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.sv-par{fill:none;stroke:var(--blue);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sv-h{fill:var(--paper);stroke:var(--green);stroke-width:4;cursor:grab}
+.sv-hit{fill:transparent;cursor:grab}
+.sv-wedge{stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.w0{fill:color-mix(in srgb,var(--clay) 70%,transparent)}.w1{fill:color-mix(in srgb,var(--must) 75%,transparent)}.w2{fill:color-mix(in srgb,var(--blue) 70%,transparent)}.w3{fill:color-mix(in srgb,var(--rose) 70%,transparent)}
+.e0{stroke:var(--clay)}.e1{stroke:var(--must)}.e2{stroke:var(--blue)}.e3{stroke:var(--rose)}
+.sv-edge{stroke-width:6;stroke-linecap:round;fill:none}
+.sv-line{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.sv-ext{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 6}
+.glow .sv-line{stroke:var(--ok);stroke-width:6}
+.sv-walk{stroke:var(--clay);stroke-width:7;stroke-linecap:round;fill:none}
+.sv-bug{fill:var(--clay);stroke:var(--paper);stroke-width:3}
+.status{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font:1.2rem "Huninn",sans-serif}
+.status.on{background:var(--ok);color:var(--paper);border-color:var(--ok)}
+.eq{font:1.35rem/1.6 "Huninn","Noto Sans TC",sans-serif;margin:10px 0;min-height:2.2em;overflow-wrap:anywhere}
+.eq .hl{color:var(--clay)}
+/* classification */
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:10px}
+.cls .c{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.cls .c svg{width:100%;height:132px;display:block;margin-bottom:4px}
+.cls .c b{display:block;font:1.05rem "Huninn",sans-serif}
+.cls .c span{font-size:.85rem;color:var(--mute)}
+.fam svg{width:100%;height:auto;display:block}
+.fam .node{cursor:pointer}
+.fam .node rect{fill:var(--paper);stroke:var(--line);stroke-width:2}
+.fam .node.on rect{fill:var(--must-s);stroke:var(--must);stroke-width:3}
+.fam .node text{fill:var(--ink);font:17px "Huninn","Noto Sans TC",sans-serif}
+.fam .arr{stroke:var(--mute);stroke-width:2;fill:none}
+.famfig{width:min(300px,100%);margin:4px auto 10px}.famfig svg{width:100%;height:auto;max-height:190px;display:block}
+.famnote{text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.h3{font:1.2rem "Huninn",sans-serif;margin:18px 0 6px}
+/* quiz */
+.qtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.teams{display:flex;flex-wrap:wrap;gap:8px}
+.team{min-width:6.5em;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);text-align:center}
+.team.cur{border-color:var(--clay);background:var(--clay-s)}
+.team b{display:block;font:1.5rem "Huninn",sans-serif}
+.qbox{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.qbox{grid-template-columns:minmax(0,1fr)}}
+.qtext{font:1.35rem/1.7 "Huninn","Noto Sans TC",sans-serif;margin:0 0 12px}
+.qno{color:var(--mute);font-size:.9rem}
+.qfig{width:100%;height:auto;max-height:360px;display:block;background:var(--bg);border-radius:14px;border:1px solid var(--line)}
+.q-shape{fill:color-mix(in srgb,var(--blue) 20%,transparent);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.q-good{fill:color-mix(in srgb,var(--ok) 30%,transparent);stroke:var(--ok);stroke-width:3.5}
+.q-lbl{fill:var(--ink);font:600 14px "Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.q-ans{fill:var(--clay);font:700 15px "Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.q-rt{fill:color-mix(in srgb,var(--green) 18%,transparent);stroke:var(--green);stroke-width:2.8}
+.q-mk{fill:none;stroke:var(--clay);stroke-width:2.8;stroke-linecap:round}
+.q-par{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.q-line{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.q-edge{stroke-width:5;fill:none;stroke-linecap:round}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px}
+.ch{min-height:56px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font:1.15rem/1.6 "Huninn","Noto Sans TC",sans-serif}
+.ch.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--paper))}
+.ch.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--paper))}
+.numrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.numrow input{width:8em;min-height:56px;font:1.4rem "Huninn",sans-serif;padding:0 12px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+.fb{margin-top:14px;padding:14px 16px;border-radius:16px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--paper));border:1px solid var(--ok)}
+.fb.ng{background:var(--clay-s);border:1px solid var(--clay)}
+.fb h3{font-size:1.3rem;margin-bottom:4px}
+.fb .qfig{margin-top:10px}
+.steps{margin:8px 0;padding-left:1.4em}
+.steps li{margin:6px 0}
+.steps b{color:var(--clay);font-weight:700}
+.setup{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.setup label{display:flex;gap:8px;align-items:center}
+.setup select{min-height:44px;font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 10px}
+/* curriculum */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mute);font-size:.85rem}
+td.code{white-space:nowrap;font-weight:700;color:var(--green)}
+tr.on td{background:var(--must-s)}
+.src{font-size:.88rem;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 12px;padding:10px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:8px;font-size:1.05rem}
+.legend svg{width:54px;height:44px;flex:none}
+.concept{padding:14px 16px;border-radius:16px;background:var(--green-s);margin:0 0 14px}
+.concept h3{font-size:1.25rem;margin-bottom:6px;color:var(--green)}
+.concept p{margin:4px 0}
+.concept .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.concept .row svg{width:min(240px,100%);height:auto;flex:none}
+.todo{padding:10px 14px;border-radius:12px;background:var(--must-s);border-left:6px solid var(--must);margin:10px 0;font-weight:500}
+.todo b{color:var(--clay)}
+.matrix{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:6px}
+.matrix th,.matrix td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;vertical-align:middle}
+.matrix th{color:var(--mute);font-size:.85rem;font-weight:500}
+.matrix td:first-child{text-align:left;white-space:nowrap}
+.matrix td:first-child svg{width:150px;height:96px;vertical-align:middle;margin-right:6px}
+.matrix .y{color:var(--ok);font-weight:700}.matrix .m{color:var(--must);font-weight:700}.matrix .n{color:var(--bad);font-weight:700}
+.review{margin-top:14px}
+.review summary{cursor:pointer;font:1.15rem "Huninn","Noto Sans TC",sans-serif;min-height:44px;display:flex;align-items:center}
+.rv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:10px;margin-top:8px}
+.rv .c{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.rv .c svg{width:100%;max-width:180px;height:120px;flex:none}
+.rv .c b{display:block;font:1.05rem "Huninn","Noto Sans TC",sans-serif}
+.howto{margin:0 0 12px;padding-left:1.4em}
+.howto li{margin:4px 0}
+@media(max-width:600px){.matrix{font-size:.85rem}.matrix td:first-child svg{width:96px;height:64px;display:block;margin:0 auto 2px}.matrix td:first-child{text-align:center}.matrix td:first-child{white-space:normal}.matrix th,.matrix td{padding:6px 3px}}
+.guide{margin-top:22px;padding-top:6px;border-top:1px dashed var(--line)}
+.gstep{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.gstep.cur{border-color:var(--must);background:var(--must-s)}
+.gstep .q{font:1.1rem/1.5 "Huninn","Noto Sans TC",sans-serif;margin:0 0 8px}
+.gstep .ok{color:var(--ok);font-weight:700}
+.gstep .btns{margin-top:6px}
+.tasks{list-style:none;padding:0;margin:0 0 6px}
+.tasks li{padding:8px 10px;border-radius:10px;margin-bottom:6px;border:1px solid var(--line);background:var(--bg)}
+.tasks li.cur{border-color:var(--must);background:var(--must-s);font-weight:700}
+.tasks li.done{color:var(--ok)}
+.dots{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.dots span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:.88rem;color:var(--mute)}
+.dots span.cur{background:var(--green);border-color:var(--green);color:var(--paper)}
+.dots span.done{color:var(--green);border-color:var(--green)}
+.stepbox{padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.stepbox h3{font-size:1.3rem;margin-bottom:6px}
+.curr{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:10px 0 6px;font-size:.95rem}
+.curr dt{font-weight:700;color:var(--green);white-space:nowrap}
+.curr dd{margin:0}
+.src a{color:var(--blue)}
+footer{padding-block:28px 40px;text-align:center;color:var(--mute)}
+footer b{font:1.2rem "Huninn",sans-serif;color:var(--green)}
+@media(max-width:600px){.board .sv-lbl,.board .sv-deg{font-size:21px}.top h1 small{display:none}.seg button{padding:0 9px}.grades{gap:4px}.grades button{flex:1 1 0;min-width:44px;padding:0 4px;font-size:1.2rem}.cls{grid-template-columns:repeat(2,minmax(0,1fr))}.cls .c svg{height:104px}table{font-size:.9rem}}
+/* ===== 精緻化：日系溫暖教室 ===== */
+body{background:var(--bg)}
+.top{background:var(--hd);background-image:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,#fff 7%,transparent),transparent 60%);border-bottom:8px solid var(--wood);padding-bottom:0}
+.top h1{letter-spacing:.06em}
+.top .chalk{width:200px;height:auto;flex:none;fill:none;stroke:color-mix(in srgb,var(--hdink) 70%,transparent);stroke-width:3;stroke-linejoin:round;stroke-dasharray:240 6;order:2}
+@media(max-width:860px){.top .chalk{display:none}}
+.grades button{border-radius:12px 12px 0 0;background:color-mix(in srgb,var(--hdink) 12%,transparent)}
+.grades button[aria-pressed=true]{background:var(--wood);color:#2f2a22;font-weight:700}
+nav.units{padding-block:18px 0;gap:8px}
+nav.units a{border-radius:999px;background:var(--paper);border:1px solid var(--line);padding:0 16px}
+main{counter-reset:unit}
+section.unit{padding-block:14px}
+section.unit:not([hidden]){counter-increment:unit}
+.card{background:var(--paper);border:0;border-radius:26px;padding:clamp(18px,3vw,34px);box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(70,50,30,.45)}
+.unit h2{font-size:clamp(1.6rem,2.8vw,2.1rem);margin-bottom:12px;gap:12px}
+.unit h2::before{content:counter(unit);display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--hd);color:var(--hdink);font-size:.62em;flex:none}
+#curr h2::before{content:"＊"}
+.unit h2 .tag{background:var(--must-s);color:#7a5a1c;font-size:.72rem}
+.lead{color:var(--mute);line-height:1.8}
+.h3{font-size:1.25rem;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.h3::before{content:"";width:6px;height:1.1em;border-radius:3px;background:var(--clay);flex:none}
+.board{background:var(--sheet);border:0;border-radius:20px;box-shadow:inset 0 0 0 1px var(--line)}
+.b{border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:500;transition:border-color .15s,background .15s}
+.b:hover:not(:disabled){border-color:var(--green)}
+.b[aria-pressed=true],.b.pri{background:var(--hd);border-color:var(--hd);color:var(--hdink)}
+.concept{background:var(--green-s);border-radius:20px;padding:18px 20px}
+.concept h3{color:var(--hd);font-size:1.3rem}
+.legend{background:var(--paper);border:0;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
+.cls{gap:12px}
+.cls .c{background:var(--sheet);border:0;border-radius:18px;padding:14px 10px 12px;box-shadow:inset 0 0 0 1px var(--line)}
+.cls .c b{font-size:1.15rem;margin-top:2px}
+.cls .c .sv-shape,.rv .c .sv-shape{fill:var(--f1)}
+.famnote{background:var(--sheet);border:0;border-radius:18px;padding:16px;box-shadow:inset 0 0 0 1px var(--line)}
+.famfig .sv-shape{fill:var(--f2)}
+.fam .node rect{fill:var(--paper);stroke:var(--line)}
+.fam .node.on rect{fill:var(--must-s);stroke:var(--must)}
+.matrix{border-radius:16px;overflow:hidden}
+.matrix thead th{background:var(--sheet);padding-block:12px}
+.matrix tbody tr:nth-child(1) .sv-shape{fill:var(--f1)}.matrix tbody tr:nth-child(2) .sv-shape{fill:var(--f2)}.matrix tbody tr:nth-child(3) .sv-shape{fill:var(--f3)}.matrix tbody tr:nth-child(4) .sv-shape{fill:var(--f4)}.matrix tbody tr:nth-child(5) .sv-shape{fill:var(--f5)}
+.matrix td{font-size:1.15rem;padding-block:14px}
+.matrix td:first-child{font:1.2rem "Huninn","Noto Sans TC",sans-serif}
+.matrix th{font-size:1rem!important;color:var(--ink)!important}
+.matrix .y,.matrix .m,.matrix .n{font-size:1.6rem!important}
+.tri2{align-items:stretch}
+.cls.cls3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.cls.cls3 .c svg{height:78px}.cls.cls3 .c span{font-size:.78rem}.cls.cls3 .c b{font-size:1rem}}
+.matrix .y,.matrix .m,.matrix .n{font-size:1.25rem}
+.sv-shape{fill:var(--f3)}
+.q-shape{fill:var(--f3)}
+.mini .sv-mk{stroke-width:2.4}.mini .sv-par{stroke-width:2.4}.mini .sv-rt{stroke-width:2}
+.rv .c{background:var(--sheet);border:0;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.rv .c b{font-size:1.1rem;margin-bottom:2px}
+.todo{border-radius:14px;border-left-width:5px}
+.stepbox,.gstep,.facts li,.team,.ch{border-radius:16px}
+.ch{border-width:1.5px;background:var(--paper)}
+.ch:hover:not(:disabled){border-color:var(--green)}
+.status{border-radius:999px}
+.verdict{border-radius:16px}
+.guide{border-top:0;margin-top:28px;padding:20px;border-radius:22px;background:var(--bg)}
+footer b{font-size:1.3rem}
+.fam svg{display:block;width:100%;height:auto}
+.fam .node{outline:none}
+.fam .reg{stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:1.5;cursor:pointer;transition:stroke .15s}
+.fam .reg.sq{stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-dasharray:6 5;stroke-width:1.6}
+.fam .node.on .reg{stroke:var(--clay);stroke-width:3.5}
+.fam .node.on .reg.sq{stroke:var(--clay);stroke-width:3.5}
+.fam .node:focus-visible .reg{stroke:var(--must);stroke-width:3}
+.fam-t{fill:var(--ink);font:600 20px "Huninn","Noto Sans TC",sans-serif}
+.fam-ic{stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.famrow{display:flex;gap:16px;align-items:center;text-align:left}
+.famrow .famfig{width:110px;flex:none;margin:0}
+.famname{font:1.35rem "Huninn","Noto Sans TC",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{padding:4px 12px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-size:.92rem;color:var(--ok)}
+@media(max-width:480px){.famrow{flex-direction:column;text-align:center}.famrow .famfig{width:110px}.chips{justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top pad">
+ <div class="wrap">
+  <div class="row1">
+   <h1>平面圖形<small>拖一拖、量一量，認識三角形和四邊形</small></h1>
+   <svg class="chalk" viewBox="0 0 240 90" aria-hidden="true"><path d="M14 78 L58 12 L102 78 Z"/><rect x="118" y="22" width="52" height="52" rx="2"/><path d="M186 74 L204 22 L236 22 L218 74 Z"/><path d="M118 62 h12 v12" style="stroke-width:2"/></svg>
+   <div class="tools">
+    <div class="seg" id="fsSeg" role="group" aria-label="字級"><button data-fs="s">小</button><button data-fs="m">中</button><button data-fs="l">大</button><button data-fs="xl">特大</button></div>
+    <button class="tbtn" id="themeBtn" type="button">深色</button>
+   </div>
+  </div>
+  <div class="grades" id="grades" role="group" aria-label="年級"></div>
+ </div>
+</header>
+
+<main class="pad"><div class="wrap">
+ <nav class="units" id="units" aria-label="單元"></nav>
+
+ <section class="unit" id="explore" data-g="1,2,3,4,5"><div class="card">
+  <h2 id="exTitle">認識三角形和四邊形</h2>
+  <p class="lead" id="exLead"></p>
+  <div class="two">
+   <div><div class="board"><svg id="exSvg" viewBox="0 0 520 360" aria-label="可拖動頂點的圖形板"></svg></div>
+    <div class="btns" id="exBtns"></div></div>
+   <div class="info" id="exInfo"></div>
+  </div>
+ </div></section>
+
+ <section class="unit" id="classify" data-g="4"><div class="card">
+  <h2>三角形和四邊形的分類 <span class="tag">四年級</span></h2>
+  <div class="concept"><h3>分類要看什麼？</h3>
+   <p>分類就是看圖形的<b>特徵</b>：邊有沒有一樣長、角是不是直角、對邊有沒有平行。圖上會用下面三種記號告訴你：</p>
+   <div class="legend" id="clsLegend"></div></div>
+  <div class="two tri2">
+   <div>
+    <div class="h3">三角形：看「邊」分</div>
+    <div class="cls" id="clsSide"></div>
+   </div>
+   <div>
+    <div class="h3">三角形：看「角」分</div>
+    <div class="cls cls3" id="clsAng"></div>
+   </div>
+  </div>
+  <p class="todo"><b>小撇步：</b>每個三角形最少有兩個銳角，所以看角分類時，只要看<b>最大的那個角</b>：小於 90 度、等於 90 度，還是大於 90 度。</p>
+  <div class="h3">四邊形的特徵比一比</div>
+  <p class="lead" style="margin:-4px 0 6px">一列一列看：每種四邊形有哪些特徵。正方形三個特徵都有，所以正方形也是長方形、菱形和平行四邊形。</p>
+  <div class="scroll"><table class="matrix" id="matrix"></table></div>
+  <p class="lead" style="margin-top:6px">✓ 一定有　△ 不一定　✗ 一定沒有。梯形只有一組對邊平行，所以不會四個角都是直角，也不會四條邊一樣長。</p>
+  <div class="guide">
+   <div class="h3">一步一步判斷：它是哪一種？</div>
+   <div class="two">
+    <div><div class="board"><svg id="gdSvg" viewBox="0 0 360 240" aria-label="要判斷的圖形"></svg></div>
+     <div class="btns"><button class="b" id="gdNew">換一個圖形</button><button class="b" id="gdRe">重新判斷</button></div></div>
+    <div class="info" id="gdInfo"></div>
+   </div>
+  </div>
+ </div></section>
+
+ <section class="unit" id="perp" data-g="4"><div class="card">
+  <h2>垂直與平行 <span class="tag">四年級</span></h2>
+  <p class="lead">兩條直線相交成直角（90 度），就是「互相垂直」；兩條直線怎麼延長都不會相交，就是「互相平行」。照著任務拖動黑線的端點。</p>
+  <div class="two">
+   <div><div class="board"><svg id="ppSvg" viewBox="0 0 520 360" aria-label="兩條可拖動的直線"></svg></div>
+    <div class="btns"><button class="b" id="ppShow">示範答案</button><button class="b" id="ppAgain">重做這個任務</button></div></div>
+   <div class="info"><ol class="tasks" id="ppTasks"></ol><div class="status" id="ppStatus">還沒有</div><p id="ppText"></p><div class="btns" id="ppNextBox"></div></div>
+  </div>
+ </div></section>
+
+ <section class="unit" id="perim" data-g="2,4"><div class="card">
+  <h2>周長：沿圖形走一圈</h2>
+  <p class="lead" id="pwLead"></p>
+  <div class="two">
+   <div><div class="board"><svg id="pwSvg" viewBox="0 0 520 320" aria-label="周長動畫"></svg></div>
+    <div class="btns" id="pwBtns"></div></div>
+   <div class="info"><div class="eq" id="pwEq"></div><div id="pwNote"></div></div>
+  </div>
+ </div></section>
+
+ <section class="unit" id="asum" data-g="5"><div class="card">
+  <h2>三角形和四邊形的內角和 <span class="tag">五年級</span></h2>
+  <div class="concept"><h3>什麼是內角？什麼是內角和？</h3><div class="row"><svg id="asConcept" viewBox="0 0 160 110" aria-hidden="true"></svg><div><p>圖形<b>裡面</b>、兩條邊夾住的角，叫做<b>內角</b>。三角形有 3 個內角，四邊形有 4 個內角。</p><p>把所有內角的度數<b>加起來</b>，就是<b>內角和</b>。下面用「剪角、拼角」來找答案。</p></div></div></div>
+  <div class="two">
+   <div><div class="board"><svg id="asSvg" viewBox="0 0 520 400" aria-label="內角和拼角動畫"></svg></div>
+    <div class="btns" id="asBtns"><button class="b" data-s="tri" aria-pressed="true">三角形</button><button class="b" data-s="quad">四邊形</button><button class="b" id="asPrev">上一步</button><button class="b pri" id="asNext">下一步</button></div></div>
+   <div class="info"><div class="dots" id="asDots"></div><div id="asInfo"></div></div>
+  </div>
+ </div></section>
+
+ <section class="unit" id="quiz" data-g="1,2,3,4,5"><div class="card">
+  <h2>練習闖關</h2>
+  <p class="lead" id="qzLead">依上方年級隨機出題。可以一個人練習，也可以分組輪流作答比賽。</p>
+  <div id="qzIntro"><ol class="howto"><li>選好分組和題數，按「開始闖關」。</li><li>輪到的組看題目和圖，點一個答案（或寫出數字按「確定」）。</li><li>答錯沒關係，會出現「第 1 步」提示，想一想再答一次；還不會可以看下一步提示。</li><li>第一次就答對得 10 分，看了提示才答對得 5 分。</li></ol>
+  <details class="review" open><summary>闖關前，先複習重點</summary><div class="rv" id="qzReview"></div></details></div>
+  <div id="qzSetup" class="setup">
+   <label>分組 <select id="qzTeams"><option value="1">個人練習</option><option value="2">2 組</option><option value="3">3 組</option><option value="4" selected>4 組</option><option value="5">5 組</option><option value="6">6 組</option></select></label>
+   <label>題數 <select id="qzN"><option>8</option><option selected>12</option><option>18</option><option>24</option></select></label>
+   <button class="b pri" id="qzStart">開始闖關</button>
+  </div>
+  <div id="qzPlay" hidden>
+   <div class="qtop"><div class="teams" id="qzTeamsBox"></div><button class="b" id="qzQuit">回到設定</button></div>
+   <div id="qzQ"></div>
+  </div>
+ </div></section>
+
+ <section class="unit" id="curr" data-g="1,2,3,4,5"><div class="card">
+  <h2>課綱對照 <span class="tag" id="currTag"></span></h2>
+  <dl class="curr" id="currBody"></dl>
+  <p class="src">來源：<a href="https://www.naer.edu.tw/upload/1/16/doc/815/十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校-數學領域.pdf">國家教育研究院 數學領域課綱 PDF</a></p>
+ </div></section>
+</div></main>
+<footer class="pad"><b>Dora 製作</b><div>平面圖形互動教室 · 角度、面積、線對稱、圓請看百寶箱裡的其他網頁</div></footer>
+
+<script>
+/*GEN-START*/
+const QG=(()=>{
+const rng=seed=>{let s=(Math.abs(Math.floor(seed))%2147483646)+1;return()=>{s=s*16807%2147483647;return(s-1)/2147483646;};};
+const rint=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const shuffle=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const f1=v=>Math.round(v*10)/10;
+const D=Math.PI/180;
+function fit(P,W,H,pad){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const s=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1));const ox=(W-(x1-x0)*s)/2-x0*s,oy=(H-(y1-y0)*s)/2-y0*s;return P.map(p=>[p[0]*s+ox,p[1]*s+oy]);}
+const cen=P=>[P.reduce((a,p)=>a+p[0],0)/P.length,P.reduce((a,p)=>a+p[1],0)/P.length];
+const svg=(W,H,inner)=>`<svg class="qfig" viewBox="0 0 ${W} ${H}" role="img">${inner}</svg>`;
+const polyEl=(P,cls='q-shape')=>`<polygon class="${cls}" points="${P.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}"/>`;
+const tEl=(x,y,t,cls='q-lbl')=>`<text class="${cls}" x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+const nrm=(a,v)=>{const dx=a[0]-v[0],dy=a[1]-v[1],L=Math.hypot(dx,dy)||1;return[dx/L,dy/L];};
+function edgeLbl(P,i,t,cls,off=17){const a=P[i],b=P[(i+1)%P.length],c=cen(P);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];let nx=-(b[1]-a[1]),ny=b[0]-a[0];const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;if((m[0]-c[0])*nx+(m[1]-c[1])*ny<0){nx=-nx;ny=-ny;}return tEl(m[0]+nx*off,m[1]+ny*off,t,cls);}
+function vertLbl(P,i,t,cls,d=30){const n=P.length,v=P[i],u=nrm(P[(i+n-1)%n],v),w=nrm(P[(i+1)%n],v);const e1=Math.hypot(P[(i+n-1)%n][0]-v[0],P[(i+n-1)%n][1]-v[1]),e2=Math.hypot(P[(i+1)%n][0]-v[0],P[(i+1)%n][1]-v[1]);d=Math.max(14,Math.min(d,0.42*Math.min(e1,e2)));let bx=u[0]+w[0],by=u[1]+w[1];const L=Math.hypot(bx,by)||1;return tEl(v[0]+bx/L*d,v[1]+by/L*d,t,cls);}
+function rightMk(P,i,s=15,cls='q-rt'){const n=P.length,v=P[i],u=nrm(P[(i+n-1)%n],v),w=nrm(P[(i+1)%n],v);return `<path class="${cls}" d="M${f1(v[0])},${f1(v[1])} L${f1(v[0]+u[0]*s)},${f1(v[1]+u[1]*s)} L${f1(v[0]+(u[0]+w[0])*s)},${f1(v[1]+(u[1]+w[1])*s)} L${f1(v[0]+w[0]*s)},${f1(v[1]+w[1]*s)} Z" style="stroke-linejoin:miter"/>`;}
+function ticks(P,i,k,cls='q-mk'){const a=P[i],b=P[(i+1)%P.length];const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];const d=nrm(b,a);const n=[-d[1],d[0]];let s='';for(let j=0;j<k;j++){const o=(j-(k-1)/2)*8;const cx=m[0]+d[0]*o,cy=m[1]+d[1]*o;s+=`<line class="${cls}" x1="${f1(cx-n[0]*10)}" y1="${f1(cy-n[1]*10)}" x2="${f1(cx+n[0]*10)}" y2="${f1(cy+n[1]*10)}"/>`;}return s;}
+function arrows(P,i,k,cls='q-par'){const a=P[i],b=P[(i+1)%P.length];const m=((u,v)=>[u[0]+(v[0]-u[0])*.3,u[1]+(v[1]-u[1])*.3])(...((a[0]<b[0]-1e-6||(Math.abs(a[0]-b[0])<1e-6&&a[1]<b[1]))?[a,b]:[b,a]));let d=nrm(b,a);if(d[0]<-1e-9||(Math.abs(d[0])<1e-9&&d[1]<0))d=[-d[0],-d[1]];const n=[-d[1],d[0]];let s='';for(let j=0;j<k;j++){const o=(j-(k-1)/2)*11+4;const tx=m[0]+d[0]*o,ty=m[1]+d[1]*o;s+=`<path class="${cls}" d="M${f1(tx-d[0]*10+n[0]*8)},${f1(ty-d[1]*10+n[1]*8)} L${f1(tx)},${f1(ty)} L${f1(tx-d[0]*10-n[0]*8)},${f1(ty-d[1]*10-n[1]*8)}"/>`;}return s;}
+/* build a convex polygon (screen coords) with given interior angles (deg) */
+function fromAngles(angs,r){const n=angs.length;for(let tries=0;tries<200;tries++){const L=[];for(let k=0;k<n-2;k++)L.push(k===0?1:0.6+r()*0.9);const dir=[0];for(let k=1;k<n;k++)dir.push(dir[k-1]+(180-angs[k]));const u=dir.map(d=>[Math.cos(d*D),Math.sin(d*D)]);let Sx=0,Sy=0;for(let k=0;k<n-2;k++){Sx+=L[k]*u[k][0];Sy+=L[k]*u[k][1];}const a=u[n-2],b=u[n-1];const det=a[0]*b[1]-a[1]*b[0];if(Math.abs(det)<1e-9)continue;const x=(-Sx*b[1]+Sy*b[0])/det,y=(a[0]*(-Sy)-a[1]*(-Sx))/det;if(x<(n===3?0.1:0.35)||y<(n===3?0.1:0.35))continue;L.push(x,y);const P=[[0,0]];for(let k=0;k<n-1;k++){const p=P[k];P.push([p[0]+L[k]*u[k][0],p[1]+L[k]*u[k][1]]);}return P.map(p=>[p[0],-p[1]]);}return null;}
+function flat(P){let bi=0,bl=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l>bl){bl=l;bi=i;}});const a=P[bi],b=P[(bi+1)%P.length],t=Math.atan2(b[1]-a[1],b[0]-a[0]);const c=Math.cos(-t),s=Math.sin(-t);let R=P.map(p=>[(p[0]-a[0])*c-(p[1]-a[1])*s,(p[0]-a[0])*s+(p[1]-a[1])*c]);if(R.some(p=>p[1]>1e-9))R=R.map(p=>[p[0],-p[1]]);return R;}/* 最長邊放在底下，圖比較好讀 */
+function triFromSides(a,b,c){const x=(b*b+c*c-a*a)/(2*c);const y=Math.sqrt(Math.max(0,b*b-x*x));return[[0,0],[c,0],[x,-y]];}/* edges: AB=c, BC=a, CA=b */
+function convex(P){let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],c=P[(i+2)%P.length];const cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(cr)<1e-3)return false;if(s===0)s=Math.sign(cr);else if(Math.sign(cr)!==s)return false;}return true;}
+function randPoly(r,n){for(;;){const angs=Array.from({length:n},()=>r()*360).sort((a,b)=>a-b);let ok=true;for(let i=0;i<n;i++){const g=(i<n-1?angs[i+1]:angs[0]+360)-angs[i];if(g<45||g>160)ok=false;}if(!ok)continue;const P=angs.map(a=>{const rr=0.78+r()*0.22;return[Math.cos(a*D)*rr,Math.sin(a*D)*rr];});if(convex(P))return P;}}
+const TRI_SIDE=['正三角形','等腰三角形，但不是正三角形','不是等腰三角形'];
+const TRI_ANG=['銳角三角形','直角三角形','鈍角三角形'];
+const QUADS=['正方形','長方形','菱形','平行四邊形','梯形'];
+const DEF={'正方形':'四條邊一樣長，四個角都是直角','長方形':'四個角都是直角（對邊一樣長）','菱形':'四條邊一樣長','平行四邊形':'兩組對邊都互相平行','梯形':'只有一組對邊互相平行'};
+const FAM={'正方形':['長方形','菱形','平行四邊形'],'長方形':['平行四邊形'],'菱形':['平行四邊形'],'平行四邊形':[],'梯形':[]};
+const AB=['甲','乙','丙'];
+
+/* ---------- grade 1 ---------- */
+function g1count(r){const n=rint(r,3,4),ask=pick(r,['side','corner']);const P=fit(randPoly(r,n),300,210,30);let a='';if(ask==='side')P.forEach((p,i)=>a+=edgeLbl(P,i,i+1,'q-ans'));else P.forEach((p,i)=>a+=vertLbl(P,i,i+1,'q-ans',24));
+ return{type:'count',kind:'choice',text:ask==='side'?'這個形狀有幾條邊？':'這個形狀有幾個角？',choices:['2','3','4','5'],answer:String(n),fig:svg(300,210,polyEl(P)),figA:svg(300,210,polyEl(P)+a),explain:`${Array.from({length:n},(_,i)=>i+1).join('、')}，一共有 ${n} ${ask==='side'?'條邊':'個角'}。${n===3?'三角形有 3 條邊、3 個角。':'四邊形有 4 條邊、4 個角。'}`,data:{n,ask,pts:P.length}};}
+function g1pick(r){const t=rint(r,3,4),o=7-t;const ns=shuffle(r,[t,o,o]);let fq='',fa='';ns.forEach((n,i)=>{const P=fit(randPoly(r,n),110,110,14).map(p=>[p[0]+i*120+5,p[1]+10]);fq+=polyEl(P)+tEl(i*120+60,142,AB[i]);fa+=polyEl(P,n===t?'q-good':'q-shape')+tEl(i*120+60,142,AB[i]);});const nm=t===3?'三角形':'四邊形';
+ return{type:'pick',kind:'choice',text:`哪一個是${nm}？`,choices:AB.slice(),answer:AB[ns.indexOf(t)],fig:svg(370,160,fq),figA:svg(370,160,fa),explain:`${nm}有 ${t} 條邊、${t} 個角。看看每個形狀的邊，只有${AB[ns.indexOf(t)]}有 ${t} 條邊。`,data:{ns,t}};}
+function g1name(r){const n=rint(r,3,4);const P=fit(randPoly(r,n),300,210,30);let a='';P.forEach((p,i)=>a+=edgeLbl(P,i,i+1,'q-ans'));
+ return{type:'name',kind:'choice',text:'這是什麼形狀？',choices:['三角形','四邊形'],answer:n===3?'三角形':'四邊形',fig:svg(300,210,polyEl(P)),figA:svg(300,210,polyEl(P)+a),explain:`有 ${n} 條邊，所以是${n===3?'三角形':'四邊形'}。`,data:{n}};}
+/* ---------- grade 2 ---------- */
+function validTri(a,b,c){return a+b>c&&a+c>b&&b+c>a;}
+function perimFig(P,labels,cls){let s=polyEl(P,cls);labels.forEach((t,i)=>s+=edgeLbl(P,i,t,'q-lbl'));return s;}
+function g2perim(r){const k=pick(r,['tri','rect','sq','eq','miss']);let sides,text,ans,P,lab,ex;
+ if(k==='tri'||k==='miss'){do{sides=[rint(r,3,12),rint(r,3,12),rint(r,3,12)];}while(!validTri(...sides));const[c,a,b]=sides;P=fit(triFromSides(a,b,c),300,210,34);lab=sides.map(s=>s+'公分');}
+ if(k==='tri'){ans=sides.reduce((x,y)=>x+y,0);text=`三角形的三條邊分別是 ${sides[0]} 公分、${sides[1]} 公分、${sides[2]} 公分，周長是幾公分？`;ex=`周長就是沿圖形走一圈的長度：${sides.join(' + ')} = ${ans}（公分）。`;}
+ else if(k==='miss'){const P0=sides.reduce((x,y)=>x+y,0);ans=sides[2];text=`三角形的周長是 ${P0} 公分，其中兩條邊是 ${sides[0]} 公分和 ${sides[1]} 公分，第三條邊是幾公分？`;lab=[sides[0]+'公分',sides[1]+'公分','?'];ex=`三條邊加起來是 ${P0} 公分：${P0} − ${sides[0]} − ${sides[1]} = ${ans}（公分）。`;}
+ else if(k==='rect'){let a=rint(r,3,15),b=rint(r,2,12);if(a===b)a++;if(b>a)[a,b]=[b,a];sides=[a,b,a,b];P=fit([[0,0],[a,0],[a,-b],[0,-b]],300,210,34);lab=[a+'公分',b+'公分','',''];ans=2*(a+b);text=`長方形的長是 ${a} 公分、寬是 ${b} 公分，周長是幾公分？`;ex=`長方形的對邊一樣長，走一圈是：${a} + ${b} + ${a} + ${b} = ${ans}（公分）。`;}
+ else if(k==='sq'){const a=rint(r,2,12);sides=[a,a,a,a];P=fit([[0,0],[a,0],[a,-a],[0,-a]],300,210,34);lab=[a+'公分','','',''];ans=4*a;text=`正方形的一條邊是 ${a} 公分，周長是幾公分？`;ex=`正方形四條邊一樣長：${a} + ${a} + ${a} + ${a} = ${ans}（公分）。`;}
+ else{const a=rint(r,2,12);sides=[a,a,a];P=fit(triFromSides(a,a,a),300,210,34);lab=[a+'公分','',''];ans=3*a;text=`一個三角形的三條邊一樣長，每條邊是 ${a} 公分，周長是幾公分？`;ex=`三條邊一樣長：${a} + ${a} + ${a} = ${ans}（公分）。`;}
+ const all=sides.map(s=>s+'公分');
+ return{type:'perim',sub:k,kind:'num',unit:'公分',text,answer:ans,fig:svg(300,210,perimFig(P,lab)),figA:svg(300,210,perimFig(P,all)),explain:ex,data:{k,sides}};}
+/* ---------- grade 3 ---------- */
+function quadFig(P,o){let s=polyEl(P);(o.right||[]).forEach(i=>s+=rightMk(P,i));(o.tick||[]).forEach(([i,k])=>s+=ticks(P,i,k));(o.par||[]).forEach(([i,k])=>s+=arrows(P,i,k));(o.lab||[]).forEach((t,i)=>{if(t)s+=edgeLbl(P,i,t,'q-lbl');});return s;}
+function g3sq(r){const k=pick(r,['sq','rect','rh','pg']);let a=rint(r,3,9),b=rint(r,2,8);if(a===b)a++;let sides,right,P;
+ if(k==='sq'){sides=[a,a,a,a];right=true;P=[[0,0],[a,0],[a,-a],[0,-a]];}
+ else if(k==='rect'){sides=[a,b,a,b];right=true;P=[[0,0],[a,0],[a,-b],[0,-b]];}
+ else{const th=pick(r,[55,60,65,70,110,115,120]);const s2=k==='rh'?a:b;sides=k==='rh'?[a,a,a,a]:[a,b,a,b];right=false;const ox=s2*Math.cos(th*D),oy=s2*Math.sin(th*D);P=[[0,0],[a,0],[a+ox,-oy],[ox,-oy]];}
+ P=fit(P,300,210,36);const ans=right?(sides.every(x=>x===sides[0])?'正方形':'長方形'):'都不是';
+ const o={lab:sides.map(x=>x+'公分'),right:right?[0,1,2,3]:[]};
+ return{type:'sqrect',kind:'choice',text:`一個四邊形，四條邊是 ${sides.join('、')} 公分，${right?'四個角都是直角':'四個角都不是直角'}。它最適合叫做什麼？`,choices:['正方形','長方形','都不是'],answer:ans,fig:svg(300,210,quadFig(P,o)),figA:svg(300,210,quadFig(P,o)),explain:'正方形：四條邊一樣長，四個角都是直角。長方形：四個角都是直角，對邊一樣長。'+(ans==='都不是'?'這個四邊形的角不是直角，所以不是正方形，也不是長方形。':ans==='正方形'?'這個四邊形四邊一樣長、四個角都是直角，是正方形。':'這個四邊形四個角都是直角，但四條邊不是都一樣長，是長方形。'),data:{sides,right}};}
+function g3side(r){const k=pick(r,['sq','rect','rectw']);let a=rint(r,3,15),b=rint(r,2,10);if(a===b)a++;if(b>a)[a,b]=[b,a];let P,text,ans,o,oa;
+ if(k==='sq'){P=fit([[0,0],[a,0],[a,-a],[0,-a]],300,210,36);text=`正方形的一條邊是 ${a} 公分，另外三條邊各是幾公分？`;ans=a;o={lab:[a+'公分','?','?','?'],right:[0,1,2,3]};oa={lab:[a+'公分',a+'公分',a+'公分',a+'公分'],right:[0,1,2,3]};}
+ else if(k==='rect'){P=fit([[0,0],[a,0],[a,-b],[0,-b]],300,210,36);text=`長方形下面的邊是 ${a} 公分，右邊的邊是 ${b} 公分。上面的邊是幾公分？`;ans=a;o={lab:[a+'公分',b+'公分','?',''],right:[0,1,2,3]};oa={lab:[a+'公分',b+'公分',a+'公分',b+'公分'],right:[0,1,2,3]};}
+ else{P=fit([[0,0],[a,0],[a,-b],[0,-b]],300,210,36);text=`長方形下面的邊是 ${a} 公分，右邊的邊是 ${b} 公分。左邊的邊是幾公分？`;ans=b;o={lab:[a+'公分',b+'公分','','?'],right:[0,1,2,3]};oa={lab:[a+'公分',b+'公分',a+'公分',b+'公分'],right:[0,1,2,3]};}
+ return{type:'side',sub:k,kind:'num',unit:'公分',text,answer:ans,fig:svg(300,210,quadFig(P,o)),figA:svg(300,210,quadFig(P,oa)),explain:k==='sq'?'正方形的四條邊一樣長。':'長方形的對邊一樣長：上面和下面一樣長，左邊和右邊一樣長。',data:{k,a,b}};}
+function g3count(r){const s=pick(r,['正方形','長方形']),k=pick(r,['right','sides']);const P=fit(s==='正方形'?[[0,0],[5,0],[5,-5],[0,-5]]:[[0,0],[8,0],[8,-5],[0,-5]],300,200,36);
+ const text=k==='right'?`${s}有幾個直角？`:`${s}有幾條邊？`;const fa=quadFig(P,{right:[0,1,2,3]});
+ return{type:'sqcount',kind:'choice',text,choices:['1','2','3','4'],answer:'4',fig:svg(300,200,polyEl(P)),figA:svg(300,200,fa),explain:k==='right'?`${s}的四個角都是直角，所以有 4 個直角。`:`${s}是四邊形，有 4 條邊。`,data:{s,k}};}
+/* ---------- grade 4 ---------- */
+function g4triSide(r){const k=pick(r,[0,1,2]);let s;
+ if(k===0){const a=rint(r,3,12);s=[a,a,a];}
+ else if(k===1){let a,b;do{a=rint(r,3,12);b=rint(r,2,20);}while(b===a||b>=2*a);s=shuffle(r,[a,a,b]);}
+ else{do{s=[rint(r,3,14),rint(r,3,14),rint(r,3,14)];}while(!validTri(...s)||s[0]===s[1]||s[1]===s[2]||s[0]===s[2]);}
+ const[c,a,b]=s;const P=fit(triFromSides(a,b,c),300,210,34);let fa=polyEl(P);const grp={};s.forEach((x,i)=>{grp[x]=(grp[x]||[]).concat(i);});let t=1;Object.values(grp).forEach(g=>{if(g.length>1){g.forEach(i=>fa+=ticks(P,i,t));t++;}});s.forEach((x,i)=>fa+=edgeLbl(P,i,x+'公分','q-lbl'));
+ return{type:'triSide',kind:'choice',text:`三角形的三條邊是 ${s.join('、')} 公分，它是哪一種三角形？`,choices:TRI_SIDE.slice(),answer:TRI_SIDE[k],fig:svg(300,210,polyEl(P)+s.map((x,i)=>edgeLbl(P,i,x+'公分')).join('')),figA:svg(300,210,fa),explain:'正三角形：三條邊都一樣長。等腰三角形：有兩條邊一樣長（正三角形也是一種等腰三角形）。'+(k===0?'這個三角形三邊都一樣長，是正三角形。':k===1?'這個三角形剛好兩條邊一樣長，是等腰三角形。':'三條邊都不一樣長，不是等腰三角形。'),data:{s}};}
+function g4triAng(r){const k=pick(r,[0,1,2]);let A;
+ if(k===0){let a,b,c;do{a=5*rint(r,7,17);b=5*rint(r,7,17);c=180-a-b;}while(c<35||c>85);A=[a,b,c];}
+ else if(k===1){const a=5*rint(r,4,14);A=[90,a,90-a];}
+ else{const x=5*rint(r,19,30);const a=5*rint(r,3,Math.floor((180-x)/5)-3);A=[x,a,180-x-a];}
+ A=shuffle(r,A);const P=fit(flat(fromAngles(A,r)),300,210,34);let s=polyEl(P);A.forEach((x,i)=>s+=vertLbl(P,i,x+'°','q-lbl',x>100?26:32));let sa=polyEl(P);A.forEach((x,i)=>{sa+=x===90?rightMk(P,i):'';sa+=vertLbl(P,i,x+'°',x>=90?'q-ans':'q-lbl',x>100?26:32);});
+ return{type:'triAng',kind:'choice',text:`三角形的三個角是 ${A.join(' 度、')} 度，它是哪一種三角形？`,choices:TRI_ANG.slice(),answer:TRI_ANG[k],fig:svg(300,210,s),figA:svg(300,210,sa),explain:'三個角都是銳角（小於 90 度）→ 銳角三角形；有一個直角（90 度）→ 直角三角形；有一個鈍角（大於 90 度）→ 鈍角三角形。'+(k===0?'三個角都小於 90 度，是銳角三角形。':k===1?'有一個角是 90 度，是直角三角形。':`有一個角是 ${Math.max(...A)} 度，大於 90 度，是鈍角三角形。`),data:{A}};}
+function g4fam(r){const X=pick(r,QUADS);let Y;do{Y=pick(r,QUADS);}while(Y===X);const t=FAM[X].includes(Y);
+ return{type:'fam',kind:'choice',text:`「${X}一定是${Y}。」對還是錯？`,choices:['對','錯'],answer:t?'對':'錯',fig:'',figA:'',explain:`${X}：${DEF[X]}。${Y}：${DEF[Y]}。`+(t?`每個${X}都有${Y}的特徵，所以${X}一定是${Y}。`:`${X}不一定有「${DEF[Y]}」的特徵，所以不一定是${Y}。`),data:{X,Y}};}
+function quadOf(r,k){let P;if(k==='正方形'){const a=rint(r,4,7);P=[[0,0],[a,0],[a,-a],[0,-a]];}
+ else if(k==='長方形'){const a=rint(r,6,9),b=rint(r,3,5);P=[[0,0],[a,0],[a,-b],[0,-b]];}
+ else if(k==='菱形'){const a=rint(r,4,6),th=pick(r,[50,60,70,110,120]);P=[[0,0],[a,0],[a+a*Math.cos(th*D),-a*Math.sin(th*D)],[a*Math.cos(th*D),-a*Math.sin(th*D)]];}
+ else if(k==='平行四邊形'){const a=rint(r,6,8),b=rint(r,3,4),th=pick(r,[55,60,65,115,120]);P=[[0,0],[a,0],[a+b*Math.cos(th*D),-b*Math.sin(th*D)],[b*Math.cos(th*D),-b*Math.sin(th*D)]];}
+ else{const b=rint(r,7,10),t=rint(r,3,5),h=rint(r,3,5),o=rint(r,0,b-t);P=[[0,0],[b,0],[o+t,-h],[o,-h]];}
+ return P;}
+function marksOf(P){const n=4,L=[],A=[];for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];L.push(Math.hypot(b[0]-a[0],b[1]-a[1]));const v=P[i],u=nrm(P[(i+3)%n],v),w=nrm(P[(i+1)%n],v);A.push(Math.acos(Math.max(-1,Math.min(1,u[0]*w[0]+u[1]*w[1])))/D);}
+ const right=[];A.forEach((x,i)=>{if(Math.abs(x-90)<0.5)right.push(i);});
+ const tick=[];const used=[];let t=1;for(let i=0;i<n;i++){if(used[i])continue;const g=[i];for(let j=i+1;j<n;j++)if(!used[j]&&Math.abs(L[i]-L[j])<1e-6*Math.max(1,L[i])+0.01)g.push(j);if(g.length>1){g.forEach(j=>{used[j]=1;tick.push([j,t]);});t++;}}
+ const par=[];let pk=1;for(const[i,j]of[[0,2],[1,3]]){const a=P[i],b=P[(i+1)%n],c=P[j],d=P[(j+1)%n];const ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-c[0],vy=d[1]-c[1];if(Math.abs(ux*vy-uy*vx)<1e-6*Math.hypot(ux,uy)*Math.hypot(vx,vy)+1e-9){par.push([i,pk],[j,pk]);pk++;}}
+ return{right,tick,par};}
+function g4quad(r){const k=pick(r,QUADS);const P=fit(quadOf(r,k),300,210,34);const m=marksOf(P);
+ return{type:'quadId',kind:'choice',text:'圖上的記號：小方框是直角，一樣的短線代表一樣長，一樣的箭頭代表互相平行。這個四邊形最適合叫做什麼？',choices:QUADS.slice(),answer:k,fig:svg(300,210,quadFig(P,m)),figA:svg(300,210,quadFig(P,m)),explain:`${k}：${DEF[k]}。看記號：`+(m.right.length===4?'四個角都是直角；':'角不是直角；')+(m.tick.length===4&&m.tick.every(x=>x[1]===1)?'四條邊一樣長；':'')+(m.par.length===4?'兩組對邊平行。':m.par.length===2?'只有一組對邊平行。':''),data:{pts:P}};}
+function g4perp(r){const k=pick(r,['deg','par','line','line','line']);
+ if(k==='deg')return{type:'deg90',kind:'num',unit:'度',text:pick(r,['直角是幾度？','兩條直線互相垂直，它們相交成的角是幾度？']),answer:90,fig:'',figA:svg(240,170,`<line class="q-line" x1="40" y1="140" x2="200" y2="140"/><line class="q-line" x1="70" y1="140" x2="70" y2="20"/>${rightMk([[70,20],[70,140],[200,140]],1,14)}${tEl(120,100,'90°','q-ans')}`),explain:'直角是 90 度。兩條直線相交成直角，就叫做互相垂直。',data:{k}};
+ if(k==='par')return{type:'parFact',kind:'choice',text:'兩條直線都和同一條直線垂直，這兩條直線會怎麼樣？',choices:['互相平行','互相垂直','一定會相交'],answer:'互相平行',fig:'',figA:svg(260,170,`<line class="q-line" x1="20" y1="140" x2="240" y2="140"/><line class="q-line" x1="80" y1="155" x2="80" y2="20"/><line class="q-line" x1="180" y1="155" x2="180" y2="20"/>${rightMk([[80,20],[80,140],[240,140]],1,12)}${rightMk([[180,20],[180,140],[240,140]],1,12)}${arrows([[80,140],[80,20]],0,1)}${arrows([[180,140],[180,20]],0,1)}`),explain:'垂直於同一條直線的兩條直線，互相平行，怎麼延長都不會相交。',data:{k}};
+ const th=r()<0.45?90:pick(r,[60,65,70,75,80,105,110,115,120]);const cx=150,cy=110,L=95;const d1=[Math.cos(-15*D),Math.sin(-15*D)],d2=[Math.cos((-15-th)*D),Math.sin((-15-th)*D)];
+ let s=`<line class="q-line" x1="${f1(cx-d1[0]*L)}" y1="${f1(cy-d1[1]*L)}" x2="${f1(cx+d1[0]*L)}" y2="${f1(cy+d1[1]*L)}"/><line class="q-line" x1="${f1(cx-d2[0]*L)}" y1="${f1(cy-d2[1]*L)}" x2="${f1(cx+d2[0]*L)}" y2="${f1(cy+d2[1]*L)}"/>`;const mid=(-15-th/2)*D;s+=tEl(cx+Math.cos(mid)*34,cy+Math.sin(mid)*34,th+'°','q-ans');const arc=`<path class="q-mk" d="M${f1(cx+d1[0]*20)},${f1(cy+d1[1]*20)} A20 20 0 0 0 ${f1(cx+d2[0]*20)},${f1(cy+d2[1]*20)}"/>`;
+ return{type:'lineAng',kind:'choice',text:`兩條直線相交，其中一個角是 ${th} 度。這兩條直線互相垂直嗎？`,choices:['是','不是'],answer:th===90?'是':'不是',fig:svg(300,220,s+arc),figA:svg(300,220,s+arc),explain:th===90?'相交成 90 度（直角），所以互相垂直。':`互相垂直要相交成 90 度。${th} 度不是 90 度，所以不垂直。`,data:{th}};}
+function g4perim(r){const k=pick(r,['sq','rect','sqB','rectB']);let P,text,ans,ex,lab,laba;
+ if(k==='sq'||k==='sqB'){const a=rint(r,3,25);P=fit([[0,0],[a,0],[a,-a],[0,-a]],300,210,36);if(k==='sq'){ans=4*a;text=`正方形的邊長是 ${a} 公分，周長是幾公分？`;ex=`正方形周長 = 邊長 × 4 = ${a} × 4 = ${ans}（公分）。`;lab=[a+'公分','','',''];}else{ans=a;text=`正方形的周長是 ${4*a} 公分，邊長是幾公分？`;ex=`正方形周長 = 邊長 × 4，所以邊長 = ${4*a} ÷ 4 = ${a}（公分）。`;lab=['?','','',''];}laba=[a+'公分',a+'公分',a+'公分',a+'公分'];}
+ else{let a=rint(r,5,30),b=rint(r,2,20);if(a===b)a++;if(b>a)[a,b]=[b,a];P=fit([[0,0],[a,0],[a,-b],[0,-b]],300,210,36);if(k==='rect'){ans=2*(a+b);text=`長方形的長是 ${a} 公分、寬是 ${b} 公分，周長是幾公分？`;ex=`長方形周長 =（長 + 寬）× 2 =（${a} + ${b}）× 2 = ${ans}（公分）。`;lab=[a+'公分',b+'公分','',''];}else{ans=b;text=`長方形的周長是 ${2*(a+b)} 公分，長是 ${a} 公分，寬是幾公分？`;ex=`長 + 寬 = ${2*(a+b)} ÷ 2 = ${a+b}，寬 = ${a+b} − ${a} = ${b}（公分）。`;lab=[a+'公分','?','',''];}laba=[a+'公分',b+'公分',a+'公分',b+'公分'];}
+ return{type:'perim4',sub:k,kind:'num',unit:'公分',text,answer:ans,fig:svg(300,210,quadFig(P,{lab,right:[0,1,2,3]})),figA:svg(300,210,quadFig(P,{lab:laba,right:[0,1,2,3]})),explain:ex,data:{k,text}};}
+/* ---------- grade 5 ---------- */
+function g5tri(r){let a,b;do{a=5*rint(r,3,26);b=5*rint(r,3,26);}while(a+b>165);const c=180-a-b;const A=shuffle(r,[a,b,c]);const qi=A.indexOf(c);const P=fit(flat(fromAngles(A,r)),300,210,34);let s=polyEl(P),sa=polyEl(P);A.forEach((x,i)=>{s+=vertLbl(P,i,i===qi?'?':x+'°',i===qi?'q-ans':'q-lbl',x>100?26:32);sa+=vertLbl(P,i,x+'°',i===qi?'q-ans':'q-lbl',x>100?26:32);});const kn=A.filter((x,i)=>i!==qi);
+ return{type:'triMiss',kind:'num',unit:'度',text:`三角形的兩個角是 ${kn[0]} 度和 ${kn[1]} 度，第三個角是幾度？`,answer:c,fig:svg(300,210,s),figA:svg(300,210,sa),explain:`三角形三個內角和是 180 度：180 − ${kn[0]} − ${kn[1]} = ${c}（度）。`,data:{kn}};}
+function g5quad(r){let A;do{A=[5*rint(r,9,33),5*rint(r,9,33),5*rint(r,9,33)];A.push(360-A[0]-A[1]-A[2]);}while(A[3]<45||A[3]>165);const P0=fromAngles(A,r);if(!P0)return g5quad(r);const P=fit(P0,300,210,34);let s=polyEl(P),sa=polyEl(P)+`<line class="q-mk" x1="${f1(P[0][0])}" y1="${f1(P[0][1])}" x2="${f1(P[2][0])}" y2="${f1(P[2][1])}" stroke-dasharray="5 5"/>`;A.forEach((x,i)=>{s+=vertLbl(P,i,i===3?'?':x+'°',i===3?'q-ans':'q-lbl');sa+=vertLbl(P,i,x+'°',i===3?'q-ans':'q-lbl');});
+ return{type:'quadMiss',kind:'num',unit:'度',text:`四邊形的三個角是 ${A[0]} 度、${A[1]} 度、${A[2]} 度，第四個角是幾度？`,answer:A[3],fig:svg(300,210,s),figA:svg(300,210,sa),explain:`四邊形可以切成 2 個三角形，四個內角和是 180 × 2 = 360 度：360 − ${A[0]} − ${A[1]} − ${A[2]} = ${A[3]}（度）。`,data:{A:A.slice(0,3)}};}
+function g5ineq(r){let s;const want=r()<0.5;for(;;){s=[rint(r,2,14),rint(r,2,14),rint(r,2,14)];if(validTri(...s)===want)break;}const m=Math.max(...s),o=s.filter((x,i)=>i!==s.indexOf(m));const ok=validTri(...s);
+ return{type:'ineq',kind:'choice',text:`有三根吸管，長度是 ${s.join('、')} 公分，能不能圍成一個三角形？`,choices:['能','不能'],answer:ok?'能':'不能',fig:'',figA:'',explain:`三角形任意兩邊的和要大於第三邊。最長的是 ${m} 公分，另外兩根加起來是 ${o[0]} + ${o[1]} = ${o[0]+o[1]} 公分，`+(ok?`大於 ${m}，所以能圍成三角形。`:`${o[0]+o[1]===m?'剛好等於':'小於'} ${m}，所以不能圍成三角形。`),data:{s}};}
+function g5pg(r){const k=pick(r,['ang','side','tri2','obt']);
+ if(k==='ang'||k==='side'){const a=rint(r,6,9),b=rint(r,3,5),th=5*rint(r,9,25);const P=fit([[0,0],[a,0],[a+b*Math.cos(th*D),-b*Math.sin(th*D)],[b*Math.cos(th*D),-b*Math.sin(th*D)]],300,210,34);let s=polyEl(P),sa=polyEl(P);
+  if(k==='ang'){const big=180-th;s+=vertLbl(P,0,th+'°','q-lbl')+vertLbl(P,2,'?','q-ans');sa+=vertLbl(P,0,th+'°','q-lbl')+vertLbl(P,2,th+'°','q-ans');return{type:'pgAng',kind:'num',unit:'度',text:`平行四邊形的一個角是 ${th} 度，和它相對的角（對角）是幾度？`,answer:th,fig:svg(300,210,s),figA:svg(300,210,sa),explain:`平行四邊形的對角相等，所以對角也是 ${th} 度。`,data:{th,big}};}
+  const L=rint(r,4,30);s+=edgeLbl(P,0,L+'公分')+edgeLbl(P,2,'?','q-ans');sa+=edgeLbl(P,0,L+'公分')+edgeLbl(P,2,L+'公分','q-ans');return{type:'pgSide',kind:'num',unit:'公分',text:`平行四邊形下面的邊是 ${L} 公分，和它相對的上面的邊是幾公分？`,answer:L,fig:svg(300,210,s),figA:svg(300,210,sa),explain:'平行四邊形的對邊相等，所以上面的邊也是 '+L+' 公分。',data:{L}};}
+ if(k==='tri2'){const w=pick(r,['鈍角','直角']);return{type:'two',kind:'choice',text:`一個三角形可能有兩個${w}嗎？`,choices:['可能','不可能'],answer:'不可能',fig:'',figA:'',explain:`三角形三個內角和是 180 度。兩個${w}加起來${w==='直角'?'就已經是 180 度':'就超過 180 度'}，第三個角沒有度數了，所以不可能。`,data:{w}};}
+ const x=5*rint(r,19,34);return{type:'obt',kind:'num',unit:'度',text:`三角形有一個角是 ${x} 度，另外兩個角的和是幾度？`,answer:180-x,fig:'',figA:'',explain:`三個內角和是 180 度：180 − ${x} = ${180-x}（度）。`,data:{x}};}
+/* 分節提示（鷹架）：答錯時一步一步給 */
+function HINTS(q){const d=q.data||{},N=(q.text.match(/\d+/g)||[]).map(Number);switch(q.type){
+ case'count':return d.ask==='side'?['邊是圖形外圍的直直的線。','從一個頂點出發，沿邊走一圈，每走過一條邊就算一條。']:['角在頂點的地方，兩條邊在那裡碰在一起。','找找看有幾個頂點，就有幾個角。'];
+ case'pick':return[`${d.t===3?'三角形':'四邊形'}有 ${d.t} 條邊、${d.t} 個角。`,'一個一個看：甲、乙、丙各有幾條邊？'];
+ case'name':return['看看這個形狀有幾條邊。','3 條邊是三角形，4 條邊是四邊形。'];
+ case'perim':{const s=d.sides;if(d.k==='tri')return['周長就是沿圖形走一圈的長度。',`把三條邊加起來：${s.join(' + ')} = ?`];if(d.k==='miss')return[`三條邊加起來就是周長 ${N[0]} 公分。`,`用周長減掉知道的兩條邊：${N[0]} − ${N[1]} − ${N[2]} = ?`];if(d.k==='rect')return[`長方形的對邊一樣長，四條邊是 ${s[0]}、${s[1]}、${s[0]}、${s[1]} 公分。`,`把四條邊加起來：${s[0]} + ${s[1]} + ${s[0]} + ${s[1]} = ?`];if(d.k==='sq')return['正方形的四條邊一樣長。',`${s[0]} + ${s[0]} + ${s[0]} + ${s[0]} = ?`];return[`三條邊一樣長，每條邊是 ${s[0]} 公分。`,`${s[0]} + ${s[0]} + ${s[0]} = ?`];}
+ case'sqrect':return['先看角：四個角是不是都是直角？','再看邊：四條邊是不是一樣長？四個角都是直角、四邊一樣長是正方形；四個角都是直角、對邊一樣長是長方形。'];
+ case'side':return d.k==='sq'?['想一想：正方形的四條邊有什麼關係？','正方形的四條邊一樣長。']:['想一想：長方形的對邊有什麼關係？',d.k==='rect'?'上面的邊和下面的邊是對邊，一樣長。':'左邊的邊和右邊的邊是對邊，一樣長。'];
+ case'sqcount':return d.k==='right'?['直角就像課本或桌子角落那樣的角。',`看看${d.s}的四個角，每一個都是直角嗎？`]:[`${d.s}是一種四邊形。`,'四邊形有幾條邊？'];
+ case'triSide':return['先比一比三條邊：有幾條一樣長？','三條都一樣長 → 正三角形；剛好兩條一樣長 → 等腰三角形；都不一樣 → 不是等腰三角形。'];
+ case'triAng':return['先找出最大的角，它是幾度？','最大的角小於 90 度 → 銳角三角形；等於 90 度 → 直角三角形；大於 90 度 → 鈍角三角形。'];
+ case'fam':return[`先想${d.X}的特徵：${DEF[d.X]}。`,`${d.Y}一定要有：${DEF[d.Y]}。每一個${d.X}都有這個特徵嗎？`];
+ case'quadId':return['先看箭頭：有幾組對邊互相平行？兩組 → 平行四邊形家族；只有一組 → 梯形。','再看小方框（直角）和短線（一樣長）：四個直角、四邊一樣長 → 正方形；只有四個直角 → 長方形；只有四邊一樣長 → 菱形。'];
+ case'deg90':return['直角常用小方框的記號表示。','量角器上，直角是幾度？'];
+ case'parFact':return['想像兩條直線都和同一條直線相交成直角。','這兩條線的方向一樣，延長以後會相交嗎？'];
+ case'lineAng':return['互相垂直的兩條直線，相交成幾度？',`題目的角是 ${d.th} 度，和 90 度一樣嗎？`];
+ case'perim4':{if(d.k==='sq')return['正方形周長 = 邊長 × 4',`${N[0]} × 4 = ?`];if(d.k==='sqB')return['正方形周長 = 邊長 × 4，反過來想：邊長 = 周長 ÷ 4。',`${N[0]} ÷ 4 = ?`];if(d.k==='rect')return['長方形周長 =（長 + 寬）× 2',`（${N[0]} + ${N[1]}）× 2 = ?`];return['周長的一半，就是一個長加一個寬。',`${N[0]} ÷ 2 = ${N[0]/2}，${N[0]/2} − ${N[1]} = ?`];}
+ case'triMiss':return['三角形三個內角加起來是幾度？',`180 − ${d.kn[0]} − ${d.kn[1]} = ?`];
+ case'quadMiss':return['四邊形畫一條對角線，可以切成幾個三角形？四個內角和是幾度？',`四個內角和是 360 度：360 − ${d.A[0]} − ${d.A[1]} − ${d.A[2]} = ?`];
+ case'ineq':return['三角形任意兩邊的和，要大於第三邊。','找出最長的那一根，另外兩根加起來比它長嗎？'];
+ case'pgAng':return['平行四邊形的對角有什麼關係？','平行四邊形的對角相等。'];
+ case'pgSide':return['平行四邊形的對邊有什麼關係？','平行四邊形的對邊相等。'];
+ case'two':return['三角形三個內角加起來是 180 度。',`兩個${d.w}加起來${d.w==='直角'?'是 180 度':'會超過 180 度'}，第三個角還有度數嗎？`];
+ case'obt':return['三角形三個內角加起來是 180 度。',`180 − ${d.x} = ?`];}
+ return['再讀一次題目，想想看要找什麼。','畫圖或用手指比一比。'];}
+const POOL={1:[g1count,g1pick,g1name],2:[g2perim,g2perim,g1count,g1name],3:[g3sq,g3side,g3count,g3sq],4:[g4triSide,g4triAng,g4fam,g4quad,g4perp,g4perim],5:[g5tri,g5quad,g5ineq,g5pg,g5tri]};
+function round(g,n,seed){const r=rng(seed);const out=[],seen=new Set();let guard=0;const P=POOL[g];let order=[];while(out.length<n&&guard++<500){if(!order.length)order=shuffle(r,P.map((_,i)=>i));const q=P[order.pop()](r);if(seen.has(q.text+(q.answer))&&guard<150)continue;seen.add(q.text+(q.answer));q.g=g;q.hints=HINTS(q);out.push(q);}return out;}
+return{round,rng,POOL,HINTS,QUADS,DEF,FAM,fromAngles,convex};
+})();
+/*GEN-END*/
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* ---------- 注音 ---------- */
+const ZY={'三角形':'ㄙㄢ ㄐㄧㄠˇ ㄒㄧㄥˊ','四邊形':'ㄙˋ ㄅㄧㄢ ㄒㄧㄥˊ','正方形':'ㄓㄥˋ ㄈㄤ ㄒㄧㄥˊ','長方形':'ㄔㄤˊ ㄈㄤ ㄒㄧㄥˊ','頂點':'ㄉㄧㄥˇ ㄉㄧㄢˇ','周長':'ㄓㄡ ㄔㄤˊ','公分':'ㄍㄨㄥ ㄈㄣ','形狀':'ㄒㄧㄥˊ ㄓㄨㄤˋ','邊':'ㄅㄧㄢ','角':'ㄐㄧㄠˇ'};
+const zyRe=new RegExp(Object.keys(ZY).sort((a,b)=>b.length-a.length).join('|'),'g');
+const ruby=w=>{const p=ZY[w].split(' ');return [...w].map((c,i)=>`<ruby>${c}<rt>${p[i]}</rt></ruby>`).join('');};
+const rz=h=>h;/* 低年級注音改由「注音粉圓」字型自動顯示 */
+/* ---------- state ---------- */
+let G=+store.get('ps-grade','4');if(!(G>=1&&G<=5))G=4;
+const GN=['','一年級','二年級','三年級','四年級','五年級'];
+const UNITS=[['explore','認識圖形'],['classify','分類'],['perp','垂直與平行'],['perim','周長'],['asum','內角和'],['quiz','練習闖關'],['curr','課綱對照']];
+/* ---------- theme / font ---------- */
+function syncTheme(){$('themeBtn').textContent=root.dataset.theme==='dark'?'淺色':'深色';}
+$('themeBtn').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';store.set('ps-theme',root.dataset.theme);syncTheme();};
+syncTheme();
+const fsBtns=[...$('fsSeg').querySelectorAll('button')];
+function syncFs(){fsBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.fs===root.dataset.fs));}
+fsBtns.forEach(b=>b.onclick=()=>{root.dataset.fs=b.dataset.fs;store.set('ps-fs',b.dataset.fs);syncFs();});
+syncFs();
+/* ---------- geometry ---------- */
+const D=Math.PI/180;
+const lens=P=>P.map((p,i)=>{const q=P[(i+1)%P.length];return Math.hypot(q[0]-p[0],q[1]-p[1]);});
+const angs=P=>P.map((v,i)=>{const n=P.length,a=P[(i+n-1)%n],b=P[(i+1)%n];const ux=a[0]-v[0],uy=a[1]-v[1],wx=b[0]-v[0],wy=b[1]-v[1];return Math.acos(Math.max(-1,Math.min(1,(ux*wx+uy*wy)/(Math.hypot(ux,uy)*Math.hypot(wx,wy)))))/D;});
+function roundSum(v,total){const fl=v.map(Math.floor);let rem=total-fl.reduce((a,b)=>a+b,0);const ord=v.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]);for(let k=0;k<rem&&k<ord.length;k++)fl[ord[k][1]]++;return fl;}
+const isPar=(a,b,c,d)=>{const ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-c[0],vy=d[1]-c[1];return Math.abs(ux*vy-uy*vx)/(Math.hypot(ux,uy)*Math.hypot(vx,vy))<0.004;};
+const near=(a,b)=>Math.abs(a-b)<0.02;
+function convex(P){let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],c=P[(i+2)%P.length];const cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(cr)<0.05)return false;if(s===0)s=Math.sign(cr);else if(Math.sign(cr)!==s)return false;}return true;}
+function classify(P){const L=lens(P),A=angs(P),n=P.length;
+ if(n===3){const eq=[near(L[0],L[1]),near(L[1],L[2]),near(L[0],L[2])].filter(Boolean).length;const side=eq===3?'正三角形':eq>=1?'等腰三角形':'不是等腰三角形';const ang=A.some(a=>Math.abs(a-90)<0.5)?'直角三角形':A.some(a=>a>90.5)?'鈍角三角形':'銳角三角形';return{side,ang};}
+ const allR=A.every(a=>Math.abs(a-90)<0.5),allE=L.every(l=>near(l,L[0]));const p1=isPar(P[0],P[1],P[2],P[3]),p2=isPar(P[1],P[2],P[3],P[0]);const pairs=(p1?1:0)+(p2?1:0);
+ let t='一般的四邊形';if(pairs===2)t=allR&&allE?'正方形':allR?'長方形':allE?'菱形':'平行四邊形';else if(pairs===1)t='梯形';
+ return{t,allR,allE,p1,p2,oppE:near(L[0],L[2])&&near(L[1],L[3]),oppA:Math.abs(A[0]-A[2])<0.5&&Math.abs(A[1]-A[3])<0.5};}
+const ALSO={'正方形':['長方形','菱形','平行四邊形'],'長方形':['平行四邊形'],'菱形':['平行四邊形']};
+/* ---------- svg helpers ---------- */
+const f1=v=>Math.round(v*10)/10;
+const txt=(x,y,t,c='sv-lbl')=>`<text class="${c}" x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+const nr=(a,v)=>{const dx=a[0]-v[0],dy=a[1]-v[1],L=Math.hypot(dx,dy)||1;return[dx/L,dy/L];};
+function wedgeOf(P,i){const n=P.length,v=P[i],a=P[(i+n-1)%n],b=P[(i+1)%n];const au=Math.atan2(a[1]-v[1],a[0]-v[0])/D,av=Math.atan2(b[1]-v[1],b[0]-v[0])/D;let d=((av-au)%360+360)%360;return d<180?{s:au,a:d}:{s:av,a:360-d};}
+function wedgePath(cx,cy,r,s,a){const x1=cx+r*Math.cos(s*D),y1=cy+r*Math.sin(s*D),x2=cx+r*Math.cos((s+a)*D),y2=cy+r*Math.sin((s+a)*D);return `M${f1(cx)},${f1(cy)} L${f1(x1)},${f1(y1)} A${r} ${r} 0 ${a>180?1:0} 1 ${f1(x2)},${f1(y2)} Z`;}
+function gridLines(W,H,u){let s='';for(let x=u;x<W;x+=u)s+=`<line class="sv-grid" x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;for(let y=u;y<H;y+=u)s+=`<line class="sv-grid" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;return s;}
+function rmk(P,i,s=18,c='sv-rt'){const n=P.length,v=P[i],u=nr(P[(i+n-1)%n],v),w=nr(P[(i+1)%n],v);return `<path class="${c}" d="M${f1(v[0])},${f1(v[1])} L${f1(v[0]+u[0]*s)},${f1(v[1]+u[1]*s)} L${f1(v[0]+(u[0]+w[0])*s)},${f1(v[1]+(u[1]+w[1])*s)} L${f1(v[0]+w[0]*s)},${f1(v[1]+w[1]*s)} Z"/>`;}
+function tk(P,i,k){const a=P[i],b=P[(i+1)%P.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=nr(b,a),n=[-d[1],d[0]];let s='';for(let j=0;j<k;j++){const o=(j-(k-1)/2)*9,cx=m[0]+d[0]*o,cy=m[1]+d[1]*o;s+=`<line class="sv-mk" x1="${f1(cx-n[0]*12)}" y1="${f1(cy-n[1]*12)}" x2="${f1(cx+n[0]*12)}" y2="${f1(cy+n[1]*12)}"/>`;}return s;}
+function ar(P,i,k){const a=P[i],b=P[(i+1)%P.length],m=((u,v)=>[u[0]+(v[0]-u[0])*.3,u[1]+(v[1]-u[1])*.3])(...((a[0]<b[0]-1e-6||(Math.abs(a[0]-b[0])<1e-6&&a[1]<b[1]))?[a,b]:[b,a]));let d=nr(b,a);if(d[0]<-1e-9||(Math.abs(d[0])<1e-9&&d[1]<0))d=[-d[0],-d[1]];const n=[-d[1],d[0]];let s='';for(let j=0;j<k;j++){const o=(j-(k-1)/2)*13+5,tx=m[0]+d[0]*o,ty=m[1]+d[1]*o;s+=`<path class="sv-par" d="M${f1(tx-d[0]*12+n[0]*9)},${f1(ty-d[1]*12+n[1]*9)} L${f1(tx)},${f1(ty)} L${f1(tx-d[0]*12-n[0]*9)},${f1(ty-d[1]*12-n[1]*9)}"/>`;}return s;}
+function eLbl(P,i,t,c='sv-lbl',off=20){const a=P[i],b=P[(i+1)%P.length];const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];let nx=-(b[1]-a[1]),ny=b[0]-a[0];const L=Math.hypot(nx,ny)||1;nx/=L;ny/=L;if((m[0]-cx)*nx+(m[1]-cy)*ny<0){nx=-nx;ny=-ny;}return txt(m[0]+nx*off,m[1]+ny*off,t,c);}
+function vLbl(P,i,t,c='sv-deg',d=40){const n=P.length,v=P[i],u=nr(P[(i+n-1)%n],v),w=nr(P[(i+1)%n],v);let bx=u[0]+w[0],by=u[1]+w[1];const L=Math.hypot(bx,by)||1;return txt(v[0]+bx/L*d,v[1]+by/L*d,t,c);}
+function toSvg(svgEl,e){const pt=svgEl.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svgEl.getScreenCTM();return m?pt.matrixTransform(m.inverse()):{x:0,y:0};}
+function dragger(svgEl,get,set,done){let di=-1;
+ svgEl.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h)return;di=+h.dataset.h;try{svgEl.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();});
+ svgEl.addEventListener('pointermove',e=>{if(di<0)return;const p=toSvg(svgEl,e);set(di,p.x,p.y);});
+ const up=()=>{if(di>=0&&done)done();di=-1;};svgEl.addEventListener('pointerup',up);svgEl.addEventListener('pointercancel',up);}
+const handles=(P,ox=0)=>P.map((p,i)=>`<g data-h="${i+ox}"><circle class="sv-hit" cx="${f1(p[0])}" cy="${f1(p[1])}" r="26"/><circle class="sv-h" cx="${f1(p[0])}" cy="${f1(p[1])}" r="12"/></g>`).join('');
+
+/* ================= 認識圖形 ================= */
+const U=40;
+const PRE={tri:{'三角形':[[3,7],[10,7],[5,2]],'正三角形':[[3.5,7.5],[9.5,7.5],[6.5,7.5-3*Math.sqrt(3)]],'等腰三角形':[[3,7.5],[10,7.5],[6.5,1.5]],'直角三角形':[[3,7.5],[10,7.5],[3,2]],'銳角三角形':[[3,7.5],[10,7.5],[7,1.5]],'鈍角三角形':[[2,7],[8,7],[11,3]]},
+ quad:{'四邊形':[[3,7],[10,7.5],[9,2],[4,2.5]],'正方形':[[4,7.5],[9,7.5],[9,2.5],[4,2.5]],'長方形':[[2.5,7],[10.5,7],[10.5,3],[2.5,3]],'平行四邊形':[[2,7],[8.5,7],[11,3],[4.5,3]],'菱形':[[6.5,8],[9,4.5],[6.5,1],[4,4.5]],'梯形':[[2,7.5],[11,7.5],[8.5,3],[4,3]]}};
+const EX={shape:'tri',name:'三角形',pts:PRE.tri['三角形'].map(p=>p.slice())};
+function exPresets(){const t=['三角形'],q=['四邊形'];if(G>=3)q.push('正方形','長方形');if(G>=4){t.push('正三角形','等腰三角形','直角三角形','銳角三角形','鈍角三角形');q.push('平行四邊形','菱形','梯形');}return t.concat(q);}
+function exButtons(){const list=exPresets();$('exBtns').innerHTML=list.map(n=>`<button class="b" data-p="${n}" aria-pressed="${n===EX.name}">${rz(n)}</button>`).join('')+`<button class="b" id="exRand">${rz('換個形狀')}</button>`;
+ $('exBtns').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const n=b.dataset.p;EX.shape=PRE.tri[n]?'tri':'quad';EX.name=n;EX.pts=(PRE[EX.shape][n]).map(p=>p.slice());exButtons();exDraw();});
+ $('exRand').onclick=()=>{const n=EX.shape==='tri'?3:4;for(let k=0;k<200;k++){const P=Array.from({length:n},()=>[1+Math.round(Math.random()*22)/2,1+Math.round(Math.random()*14)/2]);const c=P.reduce((a,p)=>[a[0]+p[0]/n,a[1]+p[1]/n],[0,0]);P.sort((a,b)=>Math.atan2(a[1]-c[1],a[0]-c[0])-Math.atan2(b[1]-c[1],b[0]-c[0]));if(convex(P)&&area(P)>8){EX.pts=P;EX.name='';exButtons();exDraw();return;}}};}
+const area=P=>Math.abs(P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+p[0]*q[1]-q[0]*p[1];},0))/2;
+function lenTxt(l){const r=Math.round(l);if(Math.abs(l-r)<0.01)return r+'公分';return G<=2?'約'+r+'公分':'約'+l.toFixed(1)+'公分';}
+function exDraw(){const P=EX.pts.map(p=>[p[0]*U,p[1]*U]),n=P.length,A=angs(EX.pts),L=lens(EX.pts);let s=gridLines(520,360,U);
+ const pts=P.map(p=>f1(p[0])+','+f1(p[1])).join(' ');
+ if(G<=2){s+=`<polygon class="sv-shape" points="${pts}" style="stroke:none"/>`;P.forEach((p,i)=>{const q=P[(i+1)%n];s+=`<line class="sv-edge e${i}" x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}"/>`;});P.forEach((p,i)=>{const w=wedgeOf(P,i);s+=`<path class="sv-wedge w${i}" d="${wedgePath(p[0],p[1],26,w.s,w.a)}"/>`;});}
+ else s+=`<polygon class="sv-shape" points="${pts}"/>`;
+ if(G>=2)L.forEach((l,i)=>s+=eLbl(P,i,lenTxt(l)));
+ if(G>=3)A.forEach((a,i)=>{if(Math.abs(a-90)<0.5)s+=rmk(P,i);});
+ if(G>=4){const R=roundSum(A,n===3?180:360);A.forEach((a,i)=>{if(Math.abs(a-90)>=0.5)s+=vLbl(P,i,R[i]+'°');else s+=vLbl(P,i,'90°','sv-deg',44);});
+  const used=[];let t=1;for(let i=0;i<n;i++){if(used[i])continue;const g=[i];for(let j=i+1;j<n;j++)if(!used[j]&&near(L[i],L[j]))g.push(j);if(g.length>1){g.forEach(j=>{used[j]=1;s+=tk(P,j,t);});t++;}}
+  if(n===4){let k=1;if(isPar(P[0],P[1],P[2],P[3])){s+=ar(P,0,k)+ar(P,2,k);k++;}if(isPar(P[1],P[2],P[3],P[0])){s+=ar(P,1,k)+ar(P,3,k);}}}
+ s+=handles(P);$('exSvg').innerHTML=s;exInfo(A,L);}
+function exInfo(A,L){const n=EX.pts.length,nm=n===3?'三角形':'四邊形';let h='';const yes='<span class="yes">✓ 是</span>',no='<span class="no">✗ 不是</span>';
+ if(G<=2){h=`<p class="big">這是${nm}</p><ul class="facts"><li><b>${n}</b>條邊</li><li><b>${n}</b>個角</li><li><b>${n}</b>個頂點</li></ul><p>拖動圓點（頂點），形狀會改變，可是邊和角的個數不會變。</p>`;if(G===2)h+='<p>圖上的數字是每條邊的長度（1 格 = 1 公分）。</p>';$('exInfo').className='info lowg';$('exInfo').innerHTML=rz(h);return;}
+ $('exInfo').className='info';const c=classify(EX.pts);
+ if(G===3){if(n===4){const ve=c.allR&&c.allE?'正方形':c.allR?'長方形':'不是正方形，也不是長方形';h=`<p class="big">檢查這個四邊形</p><ul class="chk"><li>四個角都是直角？ ${c.allR?yes:no}</li><li>四條邊一樣長？ ${c.allE?yes:no}</li><li>對邊一樣長？ ${c.oppE?yes:no}</li></ul><div class="verdict">它是 <b>${ve}</b></div><p class="lead" style="margin-top:12px">正方形：四條邊一樣長，四個角都是直角。<br>長方形：四個角都是直角，對邊一樣長。<br>圖上的小方框代表直角。</p>`;}
+  else{const k=A.filter(a=>Math.abs(a-90)<0.5).length;h=`<p class="big">這是三角形</p><ul class="facts"><li><b>3</b> 條邊</li><li><b>3</b> 個角</li><li><b>${k}</b> 個直角</li></ul><p>按「四邊形」或「正方形」「長方形」，用邊和角的特徵來認識它們。</p>`;}
+  $('exInfo').innerHTML=h;return;}
+ if(n===3){h=`<p class="big">看邊：<b>${c.side}</b></p><p class="big">看角：<b>${c.ang}</b></p><p>短線一樣多的邊一樣長；角的度數已四捨五入到整數，加起來是 180 度。</p>`;
+  if(G>=5){const s=L.slice().sort((a,b)=>a-b);h+=`<ul class="chk"><li>內角和：${roundSum(A,180).join('° + ')}° = 180°</li><li>兩短邊的和大於最長邊？ 約 ${s[0].toFixed(1)} + ${s[1].toFixed(1)} = ${(s[0]+s[1]).toFixed(1)} &gt; ${s[2].toFixed(1)} ${yes}</li></ul>`;}}
+ else{const also=ALSO[c.t];h=`<div class="verdict">它是 <b>${c.t}</b>${also?`<br>也是${also.join('、')}`:''}</div><ul class="chk"><li>四個角都是直角？ ${c.allR?yes:no}</li><li>四條邊一樣長？ ${c.allE?yes:no}</li><li>平行的對邊：${(c.p1?1:0)+(c.p2?1:0)} 組</li></ul><p>箭頭一樣的兩條邊互相平行。</p>`;
+  if(G>=5){h+=`<ul class="chk"><li>內角和：${roundSum(A,360).join('° + ')}° = 360°</li>${c.t!=='梯形'&&c.t!=='一般的四邊形'?`<li>對邊相等 ${c.oppE?yes:no}，對角相等 ${c.oppA?yes:no}</li>`:''}</ul>`;}}
+ $('exInfo').innerHTML=h;}
+dragger($('exSvg'),null,(i,x,y)=>{const nx=Math.max(.5,Math.min(12.5,Math.round(x/U*2)/2)),ny=Math.max(.5,Math.min(8.5,Math.round(y/U*2)/2));const o=EX.pts[i];if(o[0]===nx&&o[1]===ny)return;EX.pts[i]=[nx,ny];if(!convex(EX.pts)||area(EX.pts)<1){EX.pts[i]=o;return;}if(EX.name){EX.name='';exButtons();}exDraw();});
+function exSetup(){const t={1:'認識三角形和四邊形',2:'認識三角形和四邊形',3:'認識正方形和長方形',4:'認識三角形和四邊形',5:'三角形和四邊形的性質'}[G];$('exTitle').innerHTML=rz(t);
+ $('exLead').innerHTML=rz({1:'拖動圓點，把形狀變大、變小、變歪，看看有幾條邊、幾個角。',2:'拖動圓點改變形狀，看看每條邊有多長。1 格是 1 公分。',3:'用「邊」和「角」的特徵來認識正方形和長方形。拖動圓點，看看什麼時候四個角都是直角。',4:'拖動頂點，觀察邊長、角度和平行的變化，看看它是哪一種三角形或四邊形。',5:'拖動頂點，三角形的內角和永遠是 180 度；也看看兩邊和與第三邊、平行四邊形的對邊和對角。'}[G]);
+ $('exLead').classList.toggle('lowg',G<=2);$('pwLead').classList.toggle('lowg',G<=2);
+ if(!exPresets().includes(EX.name)&&EX.name){EX.name=EX.shape==='tri'?'三角形':'四邊形';EX.pts=PRE[EX.shape][EX.name].map(p=>p.slice());}
+ exButtons();exDraw();}
+
+/* ================= 分類 ================= */
+function mini(P,extra='',pad=14){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);return `<svg class="mini" viewBox="${f1(Math.min(...xs)-pad)} ${f1(Math.min(...ys)-pad)} ${f1(Math.max(...xs)-Math.min(...xs)+2*pad)} ${f1(Math.max(...ys)-Math.min(...ys)+2*pad)}"><polygon class="sv-shape" style="stroke-width:2.5" points="${P.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}"/>${extra}</svg>`;}
+function legendHTML(){const L='stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"';return `<span><svg viewBox="0 0 34 28"><line x1="5" y1="24" x2="32" y2="24" ${L}/><line x1="5" y1="24" x2="5" y2="2" ${L}/><path class="sv-rt" style="stroke-width:2.4" d="M5 24 L5 14 L15 14 L15 24 Z"/></svg>小方框：直角（90 度）</span><span><svg viewBox="0 0 34 28"><line x1="2" y1="14" x2="32" y2="14" ${L}/><line class="sv-mk" style="stroke-width:2.6" x1="14" y1="6" x2="14" y2="22"/><line class="sv-mk" style="stroke-width:2.6" x1="20" y1="6" x2="20" y2="22"/></svg>一樣的短線：一樣長</span><span><svg viewBox="0 0 34 28"><line x1="2" y1="7" x2="32" y2="7" ${L}/><line x1="2" y1="21" x2="32" y2="21" ${L}/><path class="sv-par" style="stroke-width:2.6" d="M13 2 L19 7 L13 12 M13 16 L19 21 L13 26"/></svg>一樣的箭頭：互相平行</span>`;}
+function triA(A,sc=90){return QG.fromAngles(A,()=>.5).map(p=>[p[0]*sc,p[1]*sc]);}
+function figWith(P,o={}){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);const sc=200/Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));P=P.map(p=>[p[0]*sc,p[1]*sc]);let x='';(o.rt||[]).forEach(i=>x+=rmk(P,i,13));(o.tk||[]).forEach(([i,k])=>x+=tk(P,i,k));(o.ar||[]).forEach(([i,k])=>x+=ar(P,i,k));(o.deg||[]).forEach((d,i)=>{if(d)x+=vLbl(P,i,d,'sv-deg big',o.dd?o.dd*2:46);});return mini(P,x,30);}
+function clsInit(){$('clsLegend').innerHTML=legendHTML();
+ const eqT=[[0,90],[100,90],[50,90-50*Math.sqrt(3)]],isoT=[[0,95],[80,95],[40,0]];
+ $('clsSide').innerHTML=[[figWith(eqT,{tk:[[0,1],[1,1],[2,1]]}),'正三角形','三條邊都一樣長'],[figWith(isoT,{tk:[[1,1],[2,1]]}),'等腰三角形','有兩條邊一樣長']].map(([f,n,d])=>`<div class="c">${f}<b>${n}</b><span>${d}</span></div>`).join('')+`<div class="c" style="grid-column:1/-1;text-align:left"><span>正三角形三條邊都一樣長，當然也有兩條邊一樣長，所以<strong>正三角形也是一種等腰三角形</strong>。</span></div>`;
+ const ac=triA([60,70,50]),rt=triA([90,35,55]),ob=triA([30,120,30]);
+ $('clsAng').innerHTML=[[figWith(ac,{deg:['60°','70°','50°']}),'銳角三角形','三個角都小於 90 度'],[figWith(rt,{rt:[0],deg:['','35°','55°']}),'直角三角形','有一個角是 90 度'],[figWith(ob,{deg:['30°','120°','30°'],dd:20}),'鈍角三角形','有一個角大於 90 度']].map(([f,n,d])=>`<div class="c">${f}<b>${n}</b><span>${d}</span></div>`).join('');
+ const Q={'正方形':[[0,0],[70,0],[70,70],[0,70]],'長方形':[[0,0],[110,0],[110,60],[0,60]],'菱形':[[50,0],[95,40],[50,80],[5,40]],'平行四邊形':[[30,0],[120,0],[90,60],[0,60]],'梯形':[[25,0],[85,0],[110,60],[0,60]],'四邊形':[[0,60],[90,70],[80,5],[15,15]]};
+ const QM={'正方形':{rt:[0,1,2,3],tk:[[0,1],[1,1],[2,1],[3,1]],ar:[[0,1],[2,1],[1,2],[3,2]]},'長方形':{rt:[0,1,2,3],tk:[[0,1],[2,1],[1,2],[3,2]],ar:[[0,1],[2,1],[1,2],[3,2]]},'菱形':{tk:[[0,1],[1,1],[2,1],[3,1]],ar:[[0,1],[2,1],[1,2],[3,2]]},'平行四邊形':{tk:[[0,1],[2,1],[1,2],[3,2]],ar:[[0,1],[2,1],[1,2],[3,2]]},'梯形':{ar:[[0,1],[2,1]]},'四邊形':{}};
+ const ROWS=[['正方形','兩組','y','y'],['長方形','兩組','y','m'],['菱形','兩組','m','y'],['平行四邊形','兩組','m','m'],['梯形','只有一組','n','n']];
+ const sym={y:'✓',m:'△',n:'✗'};
+ $('matrix').innerHTML='<thead><tr><th>圖形</th><th>平行的對邊</th><th>四個直角</th><th>四邊等長</th></tr></thead><tbody>'+ROWS.map(([k,p,r,e])=>`<tr><td>${figWith(Q[k])}${k}</td><td>${p}</td><td class="${r}">${sym[r]}</td><td class="${e}">${sym[e]}</td></tr>`).join('')+'</tbody>';
+ const C=[[20,95],[150,95],[70,15]];let cs=`<polygon class="sv-shape" points="${C.map(p=>p.join(',')).join(' ')}"/>`;C.forEach((p,i)=>{const w=wedgeOf(C,i);cs+=`<path class="sv-wedge w${i}" d="${wedgePath(p[0],p[1],20,w.s,w.a)}"/>`;});cs+=txt(80,70,'內角','sv-lbl');$('asConcept').innerHTML=cs;}
+function reviewDraw(){const tri=[[0,80],[90,80],[35,0]],quad=[[0,70],[100,75],[85,5],[15,10]],rect=[[0,0],[110,0],[110,60],[0,60]],sq=[[0,0],[70,0],[70,70],[0,70]];
+ const R={1:[['三角形','有 3 條邊、3 個角、3 個頂點。',figWith(tri)],['四邊形','有 4 條邊、4 個角、4 個頂點。',figWith(quad)],['形狀變一變','拉大、拉小、拉歪，邊和角的個數都不會變。',figWith([[0,80],[110,80],[95,10]])]],
+ 2:[['周長','沿圖形的邊走一圈，走過的長度。',figWith(rect)],['怎麼算周長','把每條邊的長度加起來。',figWith(tri)],['長方形、正方形','長方形對邊一樣長；正方形四條邊一樣長。',figWith(rect,{tk:[[0,1],[2,1],[1,2],[3,2]]})]],
+ 3:[['正方形','四條邊一樣長，四個角都是直角。',figWith(sq,{rt:[0,1,2,3],tk:[[0,1],[1,1],[2,1],[3,1]]})],['長方形','四個角都是直角，對邊一樣長。',figWith(rect,{rt:[0,1,2,3],tk:[[0,1],[2,1],[1,2],[3,2]]})],['直角記號','綠色小方框代表直角。',figWith([[0,60],[0,0],[80,60]],{rt:[0]})]],
+ 4:[['三角形看邊','正三角形三邊一樣長；等腰三角形兩邊一樣長。',figWith([[0,80],[80,80],[40,0]],{tk:[[1,1],[2,1]]})],['三角形看角','看最大的角：小於、等於、大於 90 度。',figWith(triA([30,120,30]),{deg:['','120°','']})],['垂直與平行','相交成 90 度是垂直；怎麼延長都不相交是平行。',figWith([[0,60],[0,0],[90,60]],{rt:[0]})],['四邊形','平行四邊形兩組對邊平行；梯形只有一組對邊平行。',figWith([[25,0],[85,0],[110,60],[0,60]],{ar:[[0,1],[2,1]]})],['周長公式','正方形：邊長 × 4；長方形：（長 + 寬）× 2。',figWith(rect,{rt:[0,1,2,3]})]],
+ 5:[['三角形內角和','三個內角加起來是 180 度。',figWith(triA([60,70,50]),{deg:['60°','70°','50°']})],['四邊形內角和','四個內角加起來是 360 度。',figWith([[0,70],[100,75],[85,5],[15,10]])],['兩邊和','三角形任意兩邊的和，大於第三邊。',figWith(tri)],['平行四邊形','對邊相等，對角相等。',figWith([[30,0],[120,0],[90,60],[0,60]],{tk:[[0,1],[2,1],[1,2],[3,2]]})]]}[G];
+ $('qzReview').innerHTML=R.map(([t,d,f])=>`<div class="c">${f}<div><b>${t}</b>${d}</div></div>`).join('');}
+/* ---------- 一步一步判斷 ---------- */
+const GD={list:['正三角形','等腰三角形','直角三角形','銳角三角形','鈍角三角形','正方形','長方形','平行四邊形','菱形','梯形','四邊形'],name:'',steps:[],k:0,last:''};
+function gdShape(){const P0=(PRE.tri[GD.name]||PRE.quad[GD.name]);const xs=P0.map(p=>p[0]),ys=P0.map(p=>p[1]);const sc=Math.min(300/(Math.max(...xs)-Math.min(...xs)),180/(Math.max(...ys)-Math.min(...ys)));const w=(Math.max(...xs)-Math.min(...xs))*sc,h=(Math.max(...ys)-Math.min(...ys))*sc;return P0.map(p=>[(p[0]-Math.min(...xs))*sc+(360-w)/2,(p[1]-Math.min(...ys))*sc+(240-h)/2]);}
+function gdNew(){let n;do{n=GD.list[Math.floor(Math.random()*GD.list.length)];}while(n===GD.last);GD.last=n;GD.name=n;gdStart();}
+function gdStart(){const P0=PRE.tri[GD.name]||PRE.quad[GD.name];const c=classify(P0),A=angs(P0);GD.k=0;
+ if(P0.length===3){const mx=Math.max(...A);GD.steps=[
+  {q:'看短線記號：有幾條邊一樣長？',o:['3 條','2 條','都不一樣'],a:c.side==='正三角形'?'3 條':c.side==='等腰三角形'?'2 條':'都不一樣',say:`看邊：它是<b>${c.side}</b>。`,end:false},
+  {q:'看角：最大的角和 90 度比一比，是多少？',o:['小於 90 度','等於 90 度','大於 90 度'],a:Math.abs(mx-90)<0.5?'等於 90 度':mx>90?'大於 90 度':'小於 90 度',say:`看角：它是<b>${c.ang}</b>。`,end:true}];}
+ else{const pairs=(c.p1?1:0)+(c.p2?1:0);GD.steps=[{q:'看箭頭：有幾組對邊互相平行？',o:['2 組','1 組','0 組'],a:pairs+' 組',say:pairs===1?'只有一組對邊平行，它是<b>梯形</b>。':pairs===0?'沒有對邊平行，它是<b>一般的四邊形</b>。':'兩組對邊平行，它是平行四邊形家族的一員。再看下去。',end:pairs!==2}];
+  if(pairs===2)GD.steps.push({q:'看小方框：四個角都是直角嗎？',o:['是','不是'],a:c.allR?'是':'不是',say:c.allR?'四個角都是直角。':'角不是直角。',end:false},{q:'看短線：四條邊都一樣長嗎？',o:['是','不是'],a:c.allE?'是':'不是',say:`所以它是<b>${c.t}</b>${ALSO[c.t]?'，也是'+ALSO[c.t].join('、'):''}。`,end:true});}
+ gdDraw();}
+function gdDraw(){const P=gdShape(),P0=PRE.tri[GD.name]||PRE.quad[GD.name],n=P.length,A=angs(P0),L=lens(P0);let s=`<polygon class="sv-shape" points="${P.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}"/>`;
+ A.forEach((a,i)=>{if(Math.abs(a-90)<0.5)s+=rmk(P,i,13);});
+ const used=[];let t=1;for(let i=0;i<n;i++){if(used[i])continue;const g=[i];for(let j=i+1;j<n;j++)if(!used[j]&&near(L[i],L[j]))g.push(j);if(g.length>1){g.forEach(j=>{used[j]=1;s+=tk(P,j,t);});t++;}}
+ if(n===4){let k=1;if(isPar(P[0],P[1],P[2],P[3])){s+=ar(P,0,k)+ar(P,2,k);k++;}if(isPar(P[1],P[2],P[3],P[0]))s+=ar(P,1,k)+ar(P,3,k);}
+ else{const R=roundSum(A,180);A.forEach((a,i)=>{if(Math.abs(a-90)>=0.5)s+=vLbl(P,i,R[i]+'°','sv-deg',34);});}
+ $('gdSvg').innerHTML=s;
+ let h=`<p class="todo" style="margin-top:0"><b>請你：</b>看左邊圖上的記號，從第 1 步開始回答。答對會出現下一步，全部答完就知道它是哪一種圖形。</p><div class="legend">${legendHTML()}</div>`;
+ GD.steps.forEach((st,i)=>{if(i>GD.k)return;const done=i<GD.k||(i===GD.k&&GD.fin);h+=`<div class="gstep ${done?'':'cur'}"><p class="q"><b>第 ${i+1} 步</b>　${st.q}</p>`+(done?`<p class="ok">✓ ${st.a}。${st.say}</p>`:`<div class="btns">${st.o.map(o=>`<button class="b" data-o="${o}">${o}</button>`).join('')}</div><p id="gdMsg" class="lead" style="margin:6px 0 0"></p>`)+'</div>';});
+ if(GD.fin)h+='<div class="verdict">判斷完成！按「換一個圖形」再練習一次。</div>';
+ $('gdInfo').innerHTML=h;
+ $('gdInfo').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const st=GD.steps[GD.k];if(b.dataset.o===st.a){if(st.end){GD.fin=true;}else GD.k++;gdDraw();}else{b.disabled=true;b.style.opacity=.45;$('gdMsg').textContent='再看看圖上的記號，想一想。';}});}
+$('gdNew').onclick=()=>{GD.fin=false;gdNew();};$('gdRe').onclick=()=>{GD.fin=false;gdStart();};
+
+/* ================= 垂直與平行 ================= */
+const PP={pts:[],third:null,task:0,done:[false,false,false]};
+const TASKS=['任務 1：把兩條黑線擺成互相垂直。','任務 2：把兩條黑線擺成互相平行。','任務 3：橘色的線不動。把兩條黑線都擺成和橘色的線垂直，看看兩條黑線會怎麼樣？'];
+function lineAngOf(a,b,c,d){const t1=Math.atan2(b[1]-a[1],b[0]-a[0])/D,t2=Math.atan2(d[1]-c[1],d[0]-c[0])/D;let x=Math.abs(((t1-t2)%180+180)%180);if(x>90)x=180-x;return x;}
+function lineAng(){const[a,b,c,d]=PP.pts;return lineAngOf(a,b,c,d);}
+function ppSet(){const t=PP.task;PP.third=null;if(t===0)PP.pts=[[70,110],[450,170],[110,300],[430,210]];else if(t===1)PP.pts=[[70,90],[450,200],[90,280],[430,150]];else{PP.third=[[30,290],[490,290]];PP.pts=[[150,40],[200,250],[350,50],[300,250]];}ppDraw();}
+function ppTaskDone(){const perp=Math.abs(lineAng()-90)<0.3,par=lineAng()<0.3;if(PP.task===0)return perp;if(PP.task===1)return par;const[a,b,c,d]=PP.pts,[e,f]=PP.third;return Math.abs(lineAngOf(a,b,e,f)-90)<0.3&&Math.abs(lineAngOf(c,d,e,f)-90)<0.3;}
+function ppDraw(){const[a,b,c,d]=PP.pts;const phi=lineAng();const perp=Math.abs(phi-90)<0.3,par=phi<0.3;let s=gridLines(520,360,40);
+ const ext=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1];return `<line class="sv-ext" x1="${f1(p[0]-dx*3)}" y1="${f1(p[1]-dy*3)}" x2="${f1(q[0]+dx*3)}" y2="${f1(q[1]+dy*3)}"/>`;};
+ s+=ext(a,b)+ext(c,d);
+ if(PP.third){const[e,f]=PP.third;s+=`<line class="sv-line" style="stroke:var(--clay)" x1="${e[0]}" y1="${e[1]}" x2="${f[0]}" y2="${f[1]}"/>`;[[a,b],[c,d]].forEach(([p,q])=>{if(Math.abs(lineAngOf(p,q,e,f)-90)<0.3){const x=p[0]+(q[0]-p[0])*((e[1]-p[1])/((q[1]-p[1])||1e-9));s+=`<path class="sv-rt" d="M${f1(x)},${e[1]} L${f1(x)},${e[1]-16} L${f1(x+16)},${e[1]-16} L${f1(x+16)},${e[1]} Z"/>`;}});}
+ if(par){const ux=b[0]-a[0],uy=b[1]-a[1],L=Math.hypot(ux,uy),n=[-uy/L,ux/L];const dist=(c[0]-a[0])*n[0]+(c[1]-a[1])*n[1];[0.25,0.75].forEach(t=>{const p=[a[0]+ux*t,a[1]+uy*t];s+=`<line class="sv-mk" x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(p[0]+n[0]*dist)}" y2="${f1(p[1]+n[1]*dist)}" stroke-dasharray="5 5"/>`;});}
+ s+=`<g class="${perp||par?'glow':''}"><line class="sv-line" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><line class="sv-line" x1="${c[0]}" y1="${c[1]}" x2="${d[0]}" y2="${d[1]}"/></g>`;
+ const ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-c[0],vy=d[1]-c[1],den=ux*vy-uy*vx;
+ if(Math.abs(den)>1e-6){const t=((c[0]-a[0])*vy-(c[1]-a[1])*vx)/den;const X=[a[0]+ux*t,a[1]+uy*t];if(X[0]>10&&X[0]<510&&X[1]>10&&X[1]<350){if(perp){const u=[ux/Math.hypot(ux,uy),uy/Math.hypot(ux,uy)],w=[vx/Math.hypot(vx,vy),vy/Math.hypot(vx,vy)];const k=16;s+=`<path class="sv-rt" d="M${f1(X[0])},${f1(X[1])} L${f1(X[0]+u[0]*k)},${f1(X[1]+u[1]*k)} L${f1(X[0]+(u[0]+w[0])*k)},${f1(X[1]+(u[1]+w[1])*k)} L${f1(X[0]+w[0]*k)},${f1(X[1]+w[1]*k)} Z"/>`;}else s+=txt(X[0],X[1]-26,Math.round(phi)+'°','sv-deg');s+=`<circle cx="${f1(X[0])}" cy="${f1(X[1])}" r="4" fill="var(--ink)"/>`;}}
+ s+=handles(PP.pts);$('ppSvg').innerHTML=s;
+ const ok=ppTaskDone();if(ok)PP.done[PP.task]=true;
+ $('ppTasks').innerHTML=TASKS.map((t,i)=>`<li class="${i===PP.task?'cur':''} ${PP.done[i]?'done':''}">${PP.done[i]?'✓ ':''}${t}</li>`).join('');
+ $('ppStatus').textContent=perp?'互相垂直！':par?'互相平行！':`相交成約 ${Math.round(phi)} 度`;$('ppStatus').classList.toggle('on',perp||par);
+ let tx='';
+ if(PP.task===0)tx=ok?'完成！兩條直線相交成直角（90 度），所以互相垂直。直角常用小方框的記號表示。':'慢慢轉動一條線，接近 90 度時會自動對齊並亮起來。';
+ if(PP.task===1)tx=ok?'完成！兩條直線一樣斜，怎麼延長都不會相交，所以互相平行。虛線是兩條線之間的距離，量量看都一樣長。':'讓兩條線一樣斜。接近平行時會自動對齊並亮起來。';
+ if(PP.task===2)tx=ok?'完成！兩條黑線都和橘色的線垂直，它們就<b>互相平行</b>。垂直於同一條直線的兩條直線，互相平行。':'把黑線轉成直直的，和橘色的線相交成 90 度。黑線和橘色線垂直時，交點會出現小方框。';
+ $('ppText').innerHTML=tx;
+ $('ppNextBox').innerHTML=ok&&PP.task<2?'<button class="b pri" id="ppNext">下一個任務</button>':ok?'<button class="b" id="ppNext">從任務 1 再做一次</button>':'';
+ if(ok)$('ppNext').onclick=()=>{if(PP.task<2)PP.task++;else{PP.task=0;PP.done=[false,false,false];}ppSet();};}
+dragger($('ppSvg'),null,(i,x,y)=>{x=Math.max(14,Math.min(506,x));y=Math.max(14,Math.min(346,y));const o=PP.pts[i];PP.pts[i]=[x,y];const p=PP.pts[i^1];if(Math.hypot(x-p[0],y-p[1])<60){PP.pts[i]=o;return;}
+ const[a,b,c,d]=PP.pts;const other=i<2?[c,d]:[a,b];const bases=[Math.atan2(other[1][1]-other[0][1],other[1][0]-other[0][0])/D];if(PP.third)bases.push(0);const alpha=Math.atan2(y-p[1],x-p[0])/D;let best=null;bases.forEach(beta=>[0,90,180,270].forEach(k=>{const t=beta+k;const df=Math.abs(((alpha-t)%360+540)%360-180);if(df<3&&(!best||df<best.df))best={t,df};}));
+ if(best){const len=Math.hypot(x-p[0],y-p[1]);PP.pts[i]=[p[0]+len*Math.cos(best.t*D),p[1]+len*Math.sin(best.t*D)];}ppDraw();});
+$('ppShow').onclick=()=>{if(PP.task===0)PP.pts=[[70,200],[450,200],[260,40],[260,330]];else if(PP.task===1)PP.pts=[[60,110],[460,170],[60,240],[460,300]];else PP.pts=[[160,40],[160,330],[360,40],[360,330]];ppDraw();};
+$('ppAgain').onclick=()=>{PP.done[PP.task]=false;ppSet();};
+
+/* ================= 周長 ================= */
+const PW={kind:'rect',L:[6,4],P:[],anim:0};
+function pwMake(){const k=PW.kind;const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ if(k==='rect'){let a=ri(4,9),b=ri(2,6);if(a===b)a++;PW.L=[a,b,a,b];PW.raw=[[0,0],[a,0],[a,-b],[0,-b]];}
+ else if(k==='sq'){const a=ri(2,7);PW.L=[a,a,a,a];PW.raw=[[0,0],[a,0],[a,-a],[0,-a]];}
+ else{let s;do{s=[ri(3,9),ri(3,9),ri(3,9)];}while(!(s[0]+s[1]>s[2]&&s[0]+s[2]>s[1]&&s[1]+s[2]>s[0]));const[c,a,b]=s;const x=(b*b+c*c-a*a)/(2*c);PW.L=s;PW.raw=[[0,0],[c,0],[x,-Math.sqrt(b*b-x*x)]];}
+ const xs=PW.raw.map(p=>p[0]),ys=PW.raw.map(p=>p[1]);const sc=Math.min(400/(Math.max(...xs)-Math.min(...xs)),220/(Math.max(...ys)-Math.min(...ys)),44);const w=(Math.max(...xs)-Math.min(...xs))*sc,h=(Math.max(...ys)-Math.min(...ys))*sc;
+ PW.P=PW.raw.map(p=>[(p[0]-Math.min(...xs))*sc+(520-w)/2,(p[1]-Math.min(...ys))*sc+(320-h)/2]);PW.t=0;pwDraw(0);}
+function pwDraw(t){const P=PW.P,n=P.length,L=PW.L,tot=L.reduce((a,b)=>a+b,0);let s=`<polygon class="sv-shape" points="${P.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}"/>`;
+ if(PW.kind!=='tri')for(let i=0;i<4;i++)s+=rmk(P,i,12);
+ const done=t*n;let walked='',bug=P[0];for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];if(done>=i+1)walked+=`<line class="sv-walk" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;else if(done>i){const f=done-i;const m=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];walked+=`<line class="sv-walk" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(m[0])}" y2="${f1(m[1])}"/>`;bug=m;}}
+ if(done>=n)bug=P[0];s+=walked;L.forEach((l,i)=>s+=eLbl(P,i,l+'公分',done>=i+1?'sv-deg':'sv-lbl',22));s+=`<circle class="sv-bug" cx="${f1(bug[0])}" cy="${f1(bug[1])}" r="11"/><circle cx="${f1(P[0][0])}" cy="${f1(P[0][1])}" r="4" fill="var(--ink)"/>`;
+ $('pwSvg').innerHTML=s;const k=Math.min(n,Math.floor(done+1e-9));const parts=L.slice(0,k);let eq=parts.length?parts.map((x,i)=>i===k-1&&k<n?`<span class="hl">${x}</span>`:x).join(' + '):'';
+ if(k>=n)eq=`${L.join(' + ')} = <span class="hl">${tot}</span>（公分）`;else if(k>0)eq+=` = ${parts.reduce((a,b)=>a+b,0)}`;else eq='按「走一圈」開始';$('pwEq').innerHTML=rz(eq);
+ let note='';if(k>=n){note=`<p>從起點出發，沿邊走一圈回到起點，走過的長度就是${PW.kind==='tri'?'三角形':PW.kind==='sq'?'正方形':'長方形'}的周長：<b>${tot} 公分</b>。</p>`;
+  if(G>=4&&PW.kind==='sq')note+=`<div class="verdict">正方形周長 = 邊長 × 4<br><b>${L[0]} × 4 = ${tot}</b>（公分）</div>`;
+  if(G>=4&&PW.kind==='rect')note+=`<div class="verdict">長方形周長 =（長 + 寬）× 2<br><b>（${L[0]} + ${L[1]}）× 2 = ${tot}</b>（公分）</div>`;
+  if(G<=3&&PW.kind!=='tri')note+=`<p>${PW.kind==='sq'?'正方形四條邊一樣長。':'長方形的對邊一樣長。'}</p>`;}
+ $('pwNote').innerHTML=rz(note);$('pwNote').className=G<=2?'lowg':'';$('pwEq').classList.toggle('lowg',G<=2);}
+function pwWalk(){cancelAnimationFrame(PW.anim);const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(red){pwDraw(1);return;}const n=PW.P.length,dur=1100*n;let t0=null;const step=ts=>{if(t0===null)t0=ts;const t=Math.min(1,(ts-t0)/dur);pwDraw(t);if(t<1)PW.anim=requestAnimationFrame(step);};PW.anim=requestAnimationFrame(step);}
+function pwSetup(){$('pwLead').innerHTML=rz(G<=2?'周長：從起點出發，沿圖形的邊走一圈，走過的長度。看小瓢蟲走一圈，把每條邊的長度加起來。':'沿著邊走一圈，把邊長加起來；正方形和長方形還可以用公式算周長。');
+ $('pwBtns').innerHTML=[['tri','三角形'],['rect','長方形'],['sq','正方形']].map(([k,n])=>`<button class="b" data-k="${k}" aria-pressed="${PW.kind===k}">${rz(n)}</button>`).join('')+'<button class="b pri" id="pwGo">走一圈</button><button class="b" id="pwNew">換數字</button>';
+ $('pwBtns').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{cancelAnimationFrame(PW.anim);PW.kind=b.dataset.k;pwSetup();pwMake();});$('pwGo').onclick=pwWalk;$('pwNew').onclick=()=>{cancelAnimationFrame(PW.anim);pwMake();};}
+
+/* ================= 內角和 ================= */
+const AS={shape:'tri',pts:{tri:[[100,220],[410,230],[240,50]],quad:[[110,230],[410,240],[370,60],[150,90]]},t:0,anim:0,step:0};
+const AST={tri:[['量一量','三個彩色的扇形就是三角形的三個內角，旁邊的數字是它們的度數。','拖動白色圓點，把三角形變成你喜歡的樣子，記下三個角的度數。再按「下一步」。'],['剪下來','把三個角沿著彩色的扇形剪下來，排在下面。剪下來以後，每個角的大小都沒有變。','比一比剪下來的角和原來的角，度數一樣嗎？再按「下一步」。'],['拼起來','把三個角的尖端放在同一個點，一個接一個拼在一起，剛好拼成一條<b>直線</b>。一條直線是 180 度。','看下面的直線和右邊的加法：三個角加起來是幾度？再按「下一步」。'],['想一想','三角形的三個內角和是 <b>180 度</b>。不管三角形是胖的、瘦的、尖的，都是 180 度。','按「上一步」回到第 1 步，把三角形拉成很不一樣的形狀，再拼一次，看看是不是還是 180 度。']],
+ quad:[['量一量','四個彩色的扇形就是四邊形的四個內角，旁邊的數字是它們的度數。','拖動白色圓點，把四邊形變成你喜歡的樣子，記下四個角的度數。再按「下一步」。'],['剪下來','把四個角沿著彩色的扇形剪下來，排在下面。每個角的大小都沒有變。','比一比剪下來的角和原來的角，度數一樣嗎？再按「下一步」。'],['拼起來','把四個角的尖端放在同一個點拼起來，剛好繞<b>一整圈</b>。一整圈是 360 度。','看拼好的圓和右邊的加法：四個角加起來是幾度？再按「下一步」。'],['想一想','畫一條對角線，四邊形可以切成 <b>2 個三角形</b>。每個三角形的內角和是 180 度，所以 180° + 180° = <b>360°</b>。','比一比：用拼角找到的 360 度，和切成兩個三角形算出的 360 度一樣嗎？']]};
+function asStage(i,n){return n===3?[[120,330],[260,330],[400,330]][i]:[[90,325],[200,325],[320,325],[430,325]][i];}
+function asJoin(i,W){const cum=W.slice(0,i).reduce((a,w)=>a+w.a,0);return AS.shape==='tri'?{c:[260,350],s:180+cum}:{c:[260,325],s:-90+cum};}
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+function asDraw(){const P=AS.pts[AS.shape],n=P.length,A=angs(P),R=roundSum(A,n===3?180:360),W=P.map((_,i)=>wedgeOf(P,i));const t=AS.t;const diag=AS.shape==='quad'&&AS.step===3;let s='';
+ if(t>1.01){if(AS.shape==='tri')s+=`<line class="sv-ext" style="stroke-dasharray:none;stroke-width:2" x1="110" y1="350" x2="410" y2="350"/>`;else s+=`<circle cx="260" cy="325" r="46" fill="none" class="sv-ext"/>`;}
+ s+=`<polygon class="sv-shape" points="${P.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" style="${t>0?'fill:none;stroke-dasharray:6 5':''}"/>`;
+ if(diag){s+=`<line class="sv-mk" x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[2][0]}" y2="${P[2][1]}" stroke-dasharray="7 6" style="stroke-width:3"/>`;const c1=[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3],c2=[(P[0][0]+P[2][0]+P[3][0])/3,(P[0][1]+P[2][1]+P[3][1])/3];s+=txt(c1[0],c1[1],'180°','sv-deg')+txt(c2[0],c2[1],'180°','sv-deg');}
+ W.forEach((w,i)=>{const S=asStage(i,n),J=asJoin(i,W);let c,st,r;
+  if(t<=1){const e=ease(t);c=[P[i][0]+(S[0]-P[i][0])*e,P[i][1]+(S[1]-P[i][1])*e];st=w.s;r=34+6*e;}
+  else{const e=ease(t-1);c=[S[0]+(J.c[0]-S[0])*e,S[1]+(J.c[1]-S[1])*e];const dd=((J.s-w.s)%360+540)%360-180;st=w.s+dd*e;r=40+6*e;}
+  s+=`<path class="sv-wedge w${i}" d="${wedgePath(c[0],c[1],r,st,w.a)}"/>`;
+  if(t===0&&!diag)s+=vLbl(P,i,R[i]+'°','sv-deg',54);else if(t===1||t===2){const m=(st+w.a/2)*D;s+=txt(c[0]+Math.cos(m)*(r+18),c[1]+Math.sin(m)*(r+18),R[i]+'°','sv-deg');}});
+ if(t===0&&AS.step===0)s+=handles(P);$('asSvg').innerHTML=s;
+ const st=AST[AS.shape];$('asDots').innerHTML=st.map((x,i)=>`<span class="${i===AS.step?'cur':i<AS.step?'done':''}">${i+1} ${x[0]}</span>`).join('');
+ const cols=['var(--clay)','var(--must)','var(--blue)','var(--rose)'];const chips=R.map((x,i)=>`<span style="color:${cols[i]};font-weight:700">${x}°</span>`);
+ let h=`<div class="stepbox"><h3>第 ${AS.step+1} 步：${st[AS.step][0]}</h3><p style="margin:0">${st[AS.step][1]}</p></div><p class="todo"><b>請你：</b>${st[AS.step][2]}</p>`;
+ h+=AS.step<2?`<div class="eq">${chips.join('、')}</div>`:`<div class="eq">${chips.join(' + ')} = <b>${n===3?180:360}°</b></div>`;
+ h+='<p class="lead">（角的度數四捨五入到整數）</p>';$('asInfo').innerHTML=h;
+ $('asPrev').disabled=AS.step===0;$('asNext').disabled=AS.step===3;$('asNext').textContent=AS.step===3?'完成':'下一步';}
+function asAnim(to){cancelAnimationFrame(AS.anim);if(matchMedia('(prefers-reduced-motion: reduce)').matches||Math.abs(to-AS.t)<1e-9){AS.t=to;asDraw();return;}const from=AS.t,dur=1100*Math.abs(to-from);let t0=null;const step=ts=>{if(t0===null)t0=ts;const k=Math.min(1,(ts-t0)/dur);AS.t=from+(to-from)*k;if(k===1)AS.t=to;asDraw();if(k<1)AS.anim=requestAnimationFrame(step);};AS.anim=requestAnimationFrame(step);}
+const asT=st=>st===0?0:st===1?1:st===2?2:(AS.shape==='quad'?0:2);
+function asGo(st){AS.step=Math.max(0,Math.min(3,st));asAnim(asT(AS.step));}
+dragger($('asSvg'),null,(i,x,y)=>{if(AS.t!==0||AS.step!==0)return;const P=AS.pts[AS.shape];const o=P[i];P[i]=[Math.max(30,Math.min(490,Math.round(x/5)*5)),Math.max(30,Math.min(255,Math.round(y/5)*5))];if(!convex(P)||area(P)<3000){P[i]=o;return;}asDraw();});
+$('asBtns').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{cancelAnimationFrame(AS.anim);AS.shape=b.dataset.s;AS.t=0;AS.step=0;$('asBtns').querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));asDraw();});
+$('asPrev').onclick=()=>asGo(AS.step-1);$('asNext').onclick=()=>asGo(AS.step+1);
+
+/* ================= 練習闖關 ================= */
+const QZ={qs:[],i:0,teams:[],cur:0,done:false,h:0};
+function qzStart(){const nt=+$('qzTeams').value,n=+$('qzN').value;QZ.qs=QG.round(G,n,Date.now()%1e9);QZ.i=0;QZ.cur=0;QZ.teams=Array.from({length:nt},(_,i)=>({name:nt===1?'我的分數':`第 ${i+1} 組`,score:0}));$('qzSetup').hidden=true;$('qzIntro').hidden=true;$('qzPlay').hidden=false;qzShow();}
+function qzTeams(){$('qzTeamsBox').innerHTML=QZ.teams.map((t,i)=>`<div class="team ${i===QZ.cur&&QZ.i<QZ.qs.length?'cur':''}">${t.name}<b>${t.score}</b></div>`).join('');}
+function qzShow(){qzTeams();QZ.done=false;QZ.h=0;if(QZ.i>=QZ.qs.length){const best=Math.max(...QZ.teams.map(t=>t.score));const win=QZ.teams.filter(t=>t.score===best).map(t=>t.name);$('qzQ').innerHTML=`<div class="fb ok"><h3>闖關完成！</h3><p>${QZ.teams.length>1?(win.length>1?`平手：${win.join('、')}`:`冠軍：${win[0]}`)+`，${best} 分`:`你得到 ${best} 分（共 ${QZ.qs.length*10} 分）`}</p><button class="b pri" id="qzAgain">再玩一次</button></div>`;$('qzAgain').onclick=qzStart;return;}
+ const q=QZ.qs[QZ.i];const who=QZ.teams.length>1?` · 輪到 <b>${QZ.teams[QZ.cur].name}</b>`:'';
+ let ans=q.kind==='choice'?`<div class="choices">${q.choices.map((c,i)=>`<button class="ch" data-i="${i}">${rz(c)}</button>`).join('')}</div>`:`<form class="numrow" id="qzForm"><input id="qzIn" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="答案"><span>${rz(q.unit||'')}</span><button class="b pri" type="submit">確定</button></form>`;
+ $('qzQ').innerHTML=`<div class="qbox"><div><div class="qno">第 ${QZ.i+1} / ${QZ.qs.length} 題${who}</div><p class="qtext ${G<=2?'lowg':''}">${rz(q.text)}</p><p class="todo" style="margin:0 0 10px"><b>請你：</b>${q.kind==='choice'?'點一個答案。':'寫出答案，再按「確定」。'}</p>${ans}<div id="qzFb"></div></div><div>${q.fig||''}</div></div>`;
+ if(q.kind==='choice')$('qzQ').querySelectorAll('.ch').forEach(b=>b.onclick=()=>qzAnswer(q.choices[+b.dataset.i],b));
+ else $('qzForm').onsubmit=e=>{e.preventDefault();const v=$('qzIn').value.trim();if(v==='')return;qzAnswer(Number(v.replace(/[^0-9.]/g,'')));};}
+const ansTxt=q=>String(q.answer)+(q.kind==='num'?' '+(q.unit||''):'');
+const stepList=(q,n)=>`<ol class="steps">${q.hints.slice(0,n).map((h,k)=>`<li><b>第 ${k+1} 步</b>　${h}</li>`).join('')}</ol>`;
+function lockAll(q){if(q.kind==='choice')$('qzQ').querySelectorAll('.ch').forEach(b=>{if(q.choices[+b.dataset.i]===q.answer)b.classList.add('right');b.disabled=true;});else $('qzIn').disabled=true;}
+function qzSolve(ok){const q=QZ.qs[QZ.i];QZ.done=true;lockAll(q);const pts=ok?(QZ.h?5:10):0;if(pts)QZ.teams[QZ.cur].score+=pts;const cheers=['答對了！','好棒！','完全正確！','厲害！'];
+ const body=ok&&!QZ.h?`<p><b>想法</b>　${q.explain}</p>`:stepList(q,q.hints.length).replace('</ol>',`<li><b>第 ${q.hints.length+1} 步</b>　${q.explain}</li></ol>`);
+ $('qzFb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><h3>${ok?cheers[QZ.i%4]+` +${pts} 分`:'一起看完整的想法'}</h3>${body}${ok?'':`<p>答案：<b>${ansTxt(q)}</b></p>`}${!ok&&q.figA?q.figA:''}<button class="b pri" id="qzNext" style="margin-top:10px">下一題</button></div>`;
+ qzTeams();$('qzNext').onclick=()=>{QZ.i++;QZ.cur=(QZ.cur+1)%QZ.teams.length;qzShow();};$('qzNext').focus({preventScroll:true});}
+function qzHint(){const q=QZ.qs[QZ.i];const last=QZ.h>=q.hints.length;
+ $('qzFb').innerHTML=`<div class="fb ng"><h3>再想想看，一步一步來</h3>${stepList(q,QZ.h)}<p class="lead" style="margin:6px 0">${last?'提示都看完了，再試一次；或看完整的想法。':'看了提示，再試一次。'}答對可以得 5 分。</p><div class="btns" style="margin-top:6px">${last?'':'<button class="b" id="qzMore">下一個提示</button>'}<button class="b" id="qzShowAll">看完整的想法</button></div></div>`;
+ if(!last)$('qzMore').onclick=()=>{QZ.h++;qzHint();};$('qzShowAll').onclick=()=>qzSolve(false);}
+function qzAnswer(v,btn){if(QZ.done)return;const q=QZ.qs[QZ.i];const ok=v===q.answer;
+ if(ok){qzSolve(true);return;}
+ if(q.kind==='choice'){btn.classList.add('wrong');btn.disabled=true;}else{$('qzIn').value='';}
+ const left=q.kind==='choice'?q.choices.filter(c=>c!==q.answer&&![...$('qzQ').querySelectorAll('.ch.wrong')].some(b=>q.choices[+b.dataset.i]===c)).length:1;
+ if(left===0){qzSolve(false);return;}
+ QZ.h=Math.min(q.hints.length,QZ.h+1);qzHint();}
+$('qzStart').onclick=qzStart;$('qzQuit').onclick=()=>{$('qzSetup').hidden=false;$('qzIntro').hidden=false;$('qzPlay').hidden=true;};
+
+/* ================= 課綱 ================= */
+const CUR=[
+ ['s-I-1','從操作活動，初步認識物體與常見幾何形體的幾何特徵。','第一學習階段（1–2 年級）',[1,2],'認識圖形'],
+ ['S-1-2','形體的操作：以操作活動為主。描繪、複製、拼貼、堆疊。','1 年級',[1],'認識圖形（拖動頂點）'],
+ ['S-2-4','平面圖形的邊長：以操作活動與直尺實測為主。認識特殊幾何圖形的邊長關係。含周長的計算活動。','2 年級',[2],'認識圖形（邊長）、周長、練習闖關'],
+ ['s-II-1','理解正方形和長方形的面積與周長公式與應用。','第二學習階段（3–4 年級）',[3,4],'周長（本頁不含面積）'],
+ ['s-II-3','透過平面圖形的構成要素，認識常見三角形、常見四邊形與圓。','第二學習階段（3–4 年級）',[3,4],'認識圖形、分類（圓另有網頁）'],
+ ['S-3-2','正方形和長方形：以邊與角的特徵來定義正方形和長方形。','3 年級',[3],'認識正方形和長方形、練習闖關'],
+ ['S-4-3','正方形與長方形的面積與周長：理解邊長與周長或面積的關係，並能理解其公式與應用。簡單複合圖形。','4 年級',[4],'周長公式（本頁只做周長）'],
+ ['S-4-5','垂直與平行：以具體操作為主。直角是 90 度。直角常用記號。垂直於一線的兩線相互平行。……','4 年級',[4],'垂直與平行'],
+ ['S-4-7','三角形：以邊與角的特徵認識特殊三角形並能作圖。如正三角形、等腰三角形、直角三角形、銳角三角形、鈍角三角形。','4 年級',[4],'認識圖形、分類、練習闖關'],
+ ['S-4-8','四邊形：以邊與角的特徵（含平行）認識特殊四邊形並能作圖。如正方形、長方形、平行四邊形、菱形、梯形。','4 年級',[4],'認識圖形、四邊形家族、練習闖關'],
+ ['s-III-5','以簡單推理，理解幾何形體的性質。','第三學習階段（5–6 年級）',[5],'三角形內角和、四邊形內角和'],
+ ['S-5-1','三角形與四邊形的性質：操作活動與簡單推理。含三角形三內角和為 180 度。三角形任意兩邊和大於第三邊。平行四邊形的對邊相等、對角相等。','5 年級',[5],'內角和、認識圖形、練習闖關']];
+function currDraw(){$('currTag').textContent=GN[G];$('currBody').innerHTML=CUR.filter(r=>r[3].includes(G)).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');}
+
+/* ================= grade switch ================= */
+function setGrade(g){G=g;store.set('ps-grade',String(g));document.body.classList.toggle('low',G<=2);
+ $('grades').innerHTML='<span class="glab">年級</span>'+[1,2,3,4,5].map(k=>`<button data-g="${k}" aria-pressed="${k===G}" aria-label="${GN[k]}">${'一二三四五'[k-1]}</button>`).join('');$('grades').querySelectorAll('button').forEach(b=>b.onclick=()=>setGrade(+b.dataset.g));
+ document.querySelectorAll('section.unit').forEach(s=>s.hidden=!s.dataset.g.split(',').map(Number).includes(G));
+ $('units').innerHTML=UNITS.filter(([id])=>!$(id).hidden).map(([id,n])=>`<a href="#${id}">${n}</a>`).join('');
+ $('qzLead').innerHTML=`依${GN[G]}的範圍隨機出題。可以一個人練習，也可以分組輪流作答比賽，每題答對得 10 分。`;
+ if(!$('qzPlay').hidden){$('qzSetup').hidden=false;$('qzPlay').hidden=true;}$('qzIntro').hidden=false;reviewDraw();
+ exSetup();if(G===2||G===4){pwSetup();pwMake();}if(G===5)asDraw();if(G===4){ppSet();gdNew();}currDraw();}
+clsInit();setGrade(G);
+}
+</script>
+
+</body></html>
