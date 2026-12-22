@@ -632,7 +632,7 @@ function route(){const h=location.hash.slice(1),list=TABS[GR],id=list.includes(h
   $$('.sec').forEach(x=>x.classList.toggle('on',x.id==el));$('#own').hidden=kd!='el';
   if(last=='sec'&&id!='sec')sreset();
   if(kd&&last!=id){W.kind=kd;ask()}$('#lvrow').hidden=!kd||LV[lvKey()].length<2;if(el=='day'&&last!=id)dgo(0);
-  last=id;scrollTo(0,0);const a=$('#tabs [aria-current=page]');if(a)$('#tabs').scrollLeft=a.offsetLeft-60;fit()}
+  last=id;scrollTo(0,0);const a=$('#tabs [aria-current=page]');if(a)$('#tabs').scrollLeft=a.offsetLeft-$('#tabs').offsetLeft-60;fit()}
 function grade(g){GR=g;store.set('tc-gr',g);document.body.classList.remove('g1','g2','g3');document.body.classList.add('g'+g);$$('#gr button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==g));
   Q.lv=g;reset();elGrade();last='';route()}
 $('#gr').addEventListener('click',e=>{const b=e.target.closest('button');if(b)grade(+b.dataset.g)});
