@@ -246,6 +246,29 @@ main{padding-block:14px 40px}
  .pager button{flex:1 1 100%}
  .pager .cnt{order:-1;width:100%;text-align:center}
 }
+
+/* ===== 橫的螢幕：一關剛好一個畫面 ===== */
+@media(min-width:900px) and (orientation:landscape){
+ .wrap{max-width:1500px}.top{padding-block:6px}main{padding-block:6px 20px}
+ .prog{margin-bottom:6px;padding:4px 2px}.lv{flex-direction:row;justify-content:center;gap:7px;font-size:.92rem}.lv i{width:34px;height:34px}.lv::before{display:none}
+ .unit{padding:12px 24px 14px;margin-bottom:8px}.unit>h2{margin-bottom:4px;font-size:1.45rem}
+ .mission{padding:6px 14px;margin:2px 0 10px}.mt{line-height:1.3}.mission button{min-height:36px}
+ .pager{margin:2px 0 14px}.pager button{min-height:46px;padding:4px 18px}
+ .fig,.fig.sq,.fig.tall,#f3f{height:max(230px,calc(100dvh - 18.6rem))!important;max-height:none;aspect-ratio:auto;width:100%}
+ .split>div:has(>.range:not(.s-hide)) .fig,.split>div:has(>.range:not(.s-hide)) .fig.sq{height:max(210px,calc(100dvh - 22rem))!important}
+ #f3f{height:max(210px,calc(100dvh - 22rem))!important}
+ .range{margin-top:4px}.range label,.range .num{font-size:1.05rem}
+ .steps li{padding-block:7px;font-size:1.05rem}.formula,.msg{padding:8px 14px;margin:6px 0}
+ #u3f td,#u3f th,#u6a td,#u6a th{padding:3px 8px;vertical-align:middle}#u3f .fill input{min-height:36px}
+ #u6a .split>div+div>*{margin-top:0!important;margin-bottom:8px}#m6a{min-height:0}
+ #u6b>.fig{height:max(200px,calc(100dvh - 27rem))!important}#u6d>.fig{height:max(200px,calc(100dvh - 27.5rem))!important}#u6b>.split,#u6d>.split{margin-top:6px!important}#u6b .ctrl{margin-top:4px}#u6b p{margin:4px 0}
+ #u6e .split>div:first-child .fig.sq{height:max(200px,calc(100dvh - 26rem))!important}#u6e .split>div:first-child>p{display:none}#u6e .angles{margin-top:2px}#u6e .bars{gap:3px;margin:4px 0}#u6e .split>div+div>p:not(.big){margin:6px 0 0!important}
+ #u6f .ctrl{display:inline-flex;margin:0 18px 0 0}#u6f .map{gap:6px;margin-top:4px}#u6f .node{padding:5px 14px}#u6f .node b{font-size:1.5rem}
+ .qtext{font-size:1.9rem!important}.choices button{font-size:1.5rem;min-height:66px}.qcard{padding:22px}
+ #quiz .mini{max-width:150px}#quiz .fb{margin-top:8px;padding:8px 14px}#quiz .fb h3{margin-bottom:2px}#quiz .fbgrid{grid-template-columns:160px minmax(0,1fr)}#quiz .qtext{margin-bottom:8px}#quiz .teams{margin:6px 0 0}#quiz .team{padding:2px 12px}#quiz .team span{display:inline-block;margin:0 4px}#quiz .qcard{padding:14px 20px}#quiz #qwho{margin:0}
+ .src,.hint,.node span,.node small,.stat span{font-size:.92rem}
+}
+@media(min-width:600px) and (orientation:portrait){#u6a .split{grid-template-columns:minmax(0,1fr)}.unit{margin-bottom:10px;padding:16px 22px}.pager{margin-bottom:10px}}
 </style>
 
 <header class="top">
@@ -393,7 +416,7 @@ main{padding-block:14px 40px}
   <div class="unit" id="u6a">
     <h2>量一量：圓周長是直徑的幾倍？ <span class="chip">S-6-3</span></h2>
     <p class="lead">點一個物品，用繩子繞它一圈再拉直，和直徑比一比。量越多個，越能看出規律。</p>
-    <div class="fig" id="f6a"></div>
+    <div class="split"><div><div class="fig" id="f6a"></div></div><div>
     <div class="angles" id="obj6a" style="margin-top:12px"></div>
     <div class="scroll" style="margin-top:12px">
       <table>
@@ -401,7 +424,7 @@ main{padding-block:14px 40px}
         <tbody id="t6a"></tbody>
       </table>
     </div>
-    <p class="msg" id="m6a">還沒有量。點上面的物品開始量！</p>
+    <p class="msg" id="m6a">還沒有量。點物品的按鈕，開始量！</p></div></div>
     <p class="src">表中是示範量測數據。實際用繩子量會有一點誤差，但每個圓的「圓周長 ÷ 直徑」都在 3.14 附近，這個數叫做「圓周率」。</p>
   </div>
 
@@ -495,7 +518,7 @@ main{padding-block:14px 40px}
 <section class="unit" id="quiz">
   <h2>練習闖關 <span class="chip" id="qgrade">三年級題目</span></h2>
   <p class="lead">題目依上方選的年級隨機出題。可以分組輪流作答。不看提示答對得 10 分；卡住時按「給我提示」，先看圖、再看算式步驟（得分會少一點）。</p>
-  <div class="ctrl t-only" style="margin-top:0">
+  <div class="ctrl" style="margin-top:0;margin-bottom:12px">
     <span>組數：</span>
     <span id="teamN" class="angles"></span>
     <button id="qreset">分數歸零</button>
@@ -816,7 +839,7 @@ function objDeco(o,cx,cy,R){let g='';
   return g}
 function draw6a(){
   const {W,H}=size(f6a);if(!W)return;const o=s6a.cur;
-  if(!o){put(f6a,`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" class="l">點下面的物品，開始量</text>`,'量圓周長');return}
+  if(!o){put(f6a,`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" class="l">點物品的按鈕，開始量</text>`,'量圓周長');return}
   const s=Math.min((W-40)/o.c,(H-170)/o.d);const D=o.d*s,R=D/2,C=o.c*s;
   const x0=(W-C)/2,top=Math.max(30,(H-(D+170))/2+30),cx=x0+R,cy=top+R,gy=top+D+22;const t=s6a.t;
   const seg=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));const pW=ease(seg(0,.28)),pM=ease(seg(.34,.66)),pB=seg(.7,.97);
@@ -848,8 +871,8 @@ function table6a(){
   if(s6a.rows.length){const avg=s6a.rows.reduce((a,o)=>a+ratio(o),0)/s6a.rows.length;$('#m6a').innerHTML=`量了 ${s6a.rows.length} 個，「圓周長 ÷ 直徑」平均約 <b>${avg.toFixed(2)}</b>。`+(s6a.rows.length>=3?'不論圓多大，都差不多是 3.14！':'再多量幾個看看。')}
 }
 $('#obj6a').innerHTML=objs.map(o=>`<button data-n="${o.n}">${o.n}</button>`).join('');
-$('#obj6a').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=objs.find(x=>x.n===b.dataset.n);if(s6a.stop)s6a.stop();s6a.cur=o;s6a.t=0;
-  s6a.stop=animate(8000,p=>{s6a.t=p;draw6a()},()=>{if(!s6a.rows.includes(o))s6a.rows.push(o);table6a();updTasks()})};
+$('#obj6a').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=objs.find(x=>x.n===b.dataset.n);if(s6a.stop)s6a.stop();{const w=s6a.cur;if(w&&!s6a.rows.includes(w)){s6a.rows.push(w);table6a();updTasks()}}s6a.cur=o;s6a.t=0;
+  s6a.stop=animate(5000,p=>{s6a.t=p;draw6a()},()=>{if(!s6a.rows.includes(o))s6a.rows.push(o);table6a();updTasks()})};
 
 /* ---------- 6b 滾一圈 ---------- */
 const s6b={d:4,t:0,stop:null};const f6b=$('#f6b');
@@ -1090,7 +1113,7 @@ const TASKS={
  u3c:[{t:'按「下一步」，跟著摺紙一直到第 4 步',c:()=>s3c.step===3},{say:'兩條摺痕交叉的點是＿＿＿；每一條摺痕都是＿＿＿。',ans:'圓心；直徑'}],
  u3d:[{t:'按「下一步」到第 3 步，用手指繞著圓心轉一圈，畫出一個圓',c:()=>done3d.size>=1},{t:'把半徑換成 6 公分，從第 1 步再畫一個',c:()=>done3d.has(6)},{say:'圓規兩腳張開的長度，就是圓的＿＿＿。',ans:'半徑'}],
  u3e:[{t:'選「3 公分」，在方格紙上點一下，畫一個圓',c:()=>s3e.cs.some(c=>c.r===3)},{t:'在同一個點，再畫 2 個不同大小的圓',c:concentric},{t:'自己設計圖案，畫滿 6 個圓',c:()=>s3e.cs.length>=6}],
- u6a:[{t:'點下面的物品，量 3 個',c:()=>s6a.rows.length>=3},{t:'把 5 個物品全部量完，看平均是多少',c:()=>s6a.rows.length>=5},{say:'圓周長 ÷ 直徑 大約都是＿＿＿，這個數叫做＿＿＿。',ans:'3.14；圓周率'}],
+ u6a:[{t:'點物品的按鈕，量 3 個',c:()=>s6a.rows.length>=3},{t:'把 5 個物品全部量完，看平均是多少',c:()=>s6a.rows.length>=5},{say:'圓周長 ÷ 直徑 大約都是＿＿＿，這個數叫做＿＿＿。',ans:'3.14；圓周率'}],
  u6b:[{t:'把直徑拉到 2 公分，按「滾一圈」',c:()=>rolled.has(2)},{t:'把直徑拉到 5 公分，再滾一圈',c:()=>rolled.has(5)},{say:'不論圓多大，滾一圈的長度都是直徑的＿＿倍多一點。',ans:'3'}],
  u6c:[{t:'把半徑拉到 2 公分，數一數格子',c:()=>seen6c.has(2)},{t:'按「顯示半徑 × 半徑正方形」，比一比',c:()=>s6c.sq},{say:'圓面積大約是＿＿＿個「半徑 × 半徑」的正方形。',ans:'3.14'}],
  u6d:[{t:'按「4 等分」，看看拼起來像不像長方形',c:()=>seen6d.has(4)},{t:'按「64 等分」，再看一次',c:()=>seen6d.has(64)},{say:'拼成的長方形，長是＿＿＿，寬是＿＿＿。',ans:'圓周長的一半（半徑 × 3.14）；半徑'}],
