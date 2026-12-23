@@ -376,6 +376,35 @@ html.dk .qfig .axl{stroke:var(--mus)}
 footer{text-align:center;padding:1.4rem 1rem 2.2rem;color:var(--soft);font-size:.92rem;border-top:1px dashed var(--line);max-width:1240px;margin:0 auto}
 footer .by{font-family:Huninn,sans-serif;font-size:1.15rem;color:var(--ink)}
 </style>
+<style>
+/* ===== 一個單元剛好一個畫面 ===== */
+@media(min-width:700px){
+ .top{padding-block:6px;border-bottom-width:5px}.top h1{font-size:1.55rem}.top p{display:none}
+ .tabs .in{padding-block:5px}.tabs a{min-height:42px;padding-inline:.8rem}
+ main{padding-block:.5rem 1rem}.intro{margin-bottom:.5rem}.intro h2{display:none}.intro p{max-width:none;margin:0;line-height:1.45;font-size:1.05rem}
+ .stage{padding:.6rem .8rem}.msg{min-height:2.8em;padding:.45rem 1rem;margin-top:.4rem;display:grid;place-content:center}.msg[hidden]{display:none}
+ .side{padding:.7rem 1rem .8rem;gap:.45rem}.side h3{margin-top:.1rem;font-size:1.08rem}.side .btn{min-height:44px;padding-block:.25rem}
+ .chip{min-height:68px!important;padding:.25rem .2rem!important}.chip svg{width:32px;height:32px}.net{min-height:66px!important;padding:.2rem!important}.net svg{height:40px}
+ .chips{grid-template-columns:repeat(4,minmax(0,1fr))}.grp{margin-top:0;line-height:1.3}
+ .ctrl{margin-top:.4rem;gap:.3rem .6rem}.ctrl .btn{flex:0 1 7rem;min-height:44px}.ctrl input[type=range]{flex:1 1 8rem}.ctrl .chk{min-height:36px}
+ .pairs li{padding:.2rem .6rem}#bSize .btn{line-height:1.25}
+ .qtop{margin-bottom:.4rem}.types{margin-bottom:.4rem}.types .chk{min-height:36px}.qtop .btn{min-height:42px;padding-block:.2rem}
+ .teams{margin-bottom:.5rem;gap:.5rem}.team{flex-direction:row;align-items:center;justify-content:space-between;padding:.25rem .8rem;border-radius:14px}.team .nm{flex-direction:column;align-items:flex-start;line-height:1.25}.team .sc{font-size:1.9rem}
+ .qcard{padding:.9rem}.qq{font-size:1.75rem}.qch .btn{font-size:1.3rem}
+}
+@media(min-width:900px) and (orientation:landscape){
+ main,.tabs .in,.top .in{max-width:1500px}
+ .stage svg.big{height:max(230px,calc(100dvh - 18.6rem));max-height:none}
+ .s3d{height:max(210px,calc(100dvh - 22.6rem))}#p-box .s3d{height:max(210px,calc(100dvh - 19rem))}
+ .side{min-height:100%}#p-box .side .note,#p-fold .side .note{display:none}
+ .qfig{height:max(230px,calc(100dvh - 22.5rem));min-height:0}.qfig svg{max-width:100%;max-height:100%;height:100%}
+}
+@media(min-width:700px) and (orientation:portrait){
+ .wrap{grid-template-columns:minmax(0,1fr);gap:.7rem}.stage svg.big{height:35dvh}.s3d{height:30dvh}.tabs a{padding-inline:.55rem;font-size:.92rem;gap:.3rem}.tabs a i{width:1.35rem;height:1.35rem}
+ .chips{grid-template-columns:repeat(6,minmax(0,1fr))}.nets{grid-template-columns:repeat(6,minmax(0,1fr))}#p-box .pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+
 <footer>
   <div class="by">Dora 製作</div>
   <div>對應 108 課綱數學領域：s-III-6、S-5-4 線對稱（對稱軸、對稱點、對稱邊、對稱角）｜s-III-3、S-5-6 空間中面與面的關係（展開圖、面的平行與垂直）</div>
@@ -564,7 +593,7 @@ function dRender(){
     h+=lo(q,sd[0],sd[1],LET[k],col);
     if(D.placed.has(i)){const m=XY(...mir(p)),md=z.a==='v'?[16,-10]:[0,24];h+=lo(m,md[0],md[1],LET[k]+'′',col)}});
   $('#dsvg').innerHTML=h;
-  $('#dList').innerHTML=off.map((i,k)=>{const ok=D.placed.has(i),dd=dist(z.p[i]);const an=angOf(i);return`<li class="${ok?'done':''}"><span class="d" style="background:${EC[k%EC.length]}"></span><span>${LET[k]} 離對稱軸 ${dd} 格 → ${LET[k]}′ ${ok?`也離 ${dd} 格 ✓`:'在哪裡？'}<small>∠${LET[k]} 約 ${an}°${ok?`，∠${LET[k]}′ 也是 ${an}° ✓`:''}</small></span></li>`}).join('');
+  $('#dList').innerHTML=off.map((i,k)=>{const ok=D.placed.has(i),dd=dist(z.p[i]);const an=angOf(i);return`<li class="${ok?'done':''}"><span class="d" style="background:${EC[k%EC.length]}"></span><span>${LET[k]} 離對稱軸 ${dd} 格 → ${LET[k]}′ ${ok?`也離 ${dd} 格 ✓`:'在哪裡？'}<small>∠${LET[k]} ${an%45?'約 ':'= '}${an}°${ok?`，∠${LET[k]}′ 也是 ${an}° ✓`:''}</small></span></li>`}).join('');
   $$('#dPick button').forEach((b,j)=>b.setAttribute('aria-pressed',j===D.i));
 }
 function dMsg(t,cl){const m=$('#dMsg');m.textContent=t;m.className='msg'+(cl?' '+cl:'')}
@@ -665,17 +694,18 @@ const cube=(()=>{
   }
   return{fd,render,resize(){const T=fd.st.T;render();fd.set(T)}};
 })();
-function cInfo(){
+function cInfo(sh){sh=sh===true;
   const a=analyze(C.cur),m=$('#cMsg');m.className='msg';
   if(C.mode===1){const i=NETS.indexOf(C.cur);
     const pairs=[];a.cells.forEach((c,j)=>{if(a.opp[j]>j)pairs.push(`${j+1} 和 ${a.opp[j]+1}`)});
-    m.textContent=`第 ${i+1} 種（${TYPE(i)}）。相對的面（互相平行）：${pairs.join('、')}。`}
+    m.textContent=$('#cOpp').checked||sh?`第 ${i+1} 種（${TYPE(i)}）。相對的面（互相平行）：${pairs.join('、')}。`:`第 ${i+1} 種。猜猜看：摺起來以後，1 的對面是幾？按「摺起來」看答案。`}
   else m.textContent='先判斷能不能摺成正方體，再按「摺起來」驗證！';
 }
 function cAfterFold(){
   const a=analyze(C.cur);if(cube.fd.st.T<.99)return;
   if(!a.ok){a.clash.forEach(g=>g.forEach(i=>{const k=a.order.indexOf(i);cube.fd.st.els[k].classList.add('clash')}));
     const g=a.clash[0];const m=$('#cMsg');m.className='msg no';m.textContent=`摺不起來！第 ${g.map(i=>i+1).join(' 面和第 ')} 面撞在一起，另外有一個面空空的。`}
+  else if(C.mode===1)cInfo(true);
   else if(C.mode===2){const m=$('#cMsg');m.className='msg ok';m.textContent='6 個面剛好圍成正方體，沒有重疊也沒有空缺！'}
 }
 function cNets(){
@@ -699,7 +729,7 @@ $('#cFold').addEventListener('click',()=>{cube.fd.st.step=$('#cStep').checked;cu
 $('#cOpen').addEventListener('click',()=>{$$('#cStage .clash').forEach(e=>e.classList.remove('clash'));cube.fd.st.step=$('#cStep').checked;cube.fd.anim(0,cInfo)});
 $('#cRange').addEventListener('input',e=>{$$('#cStage .clash').forEach(x=>x.classList.remove('clash'));cube.fd.set(e.target.value/100);if(e.target.value>=99)cAfterFold()});
 $('#cStep').addEventListener('change',e=>{cube.fd.st.step=e.target.checked;cube.fd.apply()});
-$('#cOpp').addEventListener('change',()=>{const T=cube.fd.st.T;cube.render();cube.fd.set(T);if(!analyze(C.cur).ok&&$('#cOpp').checked){const m=$('#cMsg');m.className='msg';m.textContent='這個展開圖摺不起來，所以找不到三對相對的面。'}});
+$('#cOpp').addEventListener('change',()=>{const T=cube.fd.st.T;cube.render();cube.fd.set(T);if(!analyze(C.cur).ok&&$('#cOpp').checked){const m=$('#cMsg');m.className='msg';m.textContent='這個展開圖摺不起來，所以找不到三對相對的面。'}else if(C.mode===1)cInfo(T>.99)});
 
 /* ---------- 5 長方體 ---------- */
 const BS=[{n:'一般盒子',L:4,W:2,H:3},{n:'扁扁餅乾盒',L:5,W:3,H:1},{n:'高高的盒子',L:2,W:2,H:5}];
@@ -751,7 +781,7 @@ function puzzleSVG(z,hl){const mr=p=>z.a==='v'?[12-p[0],p[1]]:[p[0],10-p[1]],oa=
   let h='<svg viewBox="0 0 400 340">';for(let x=0;x<=12;x++)h+=`<line class="gl" x1="${P(x,0)[0]}" y1="${M}" x2="${P(x,0)[0]}" y2="${M+G*10}"/>`;for(let y=0;y<=10;y++)h+=`<line class="gl" x1="${M}" y1="${P(0,y)[1]}" x2="${M+G*12}" y2="${P(0,y)[1]}"/>`;
   const full=z.p.concat(z.p.slice().reverse().filter(p=>!oa(p)).map(mr));h+=`<polygon class="pz" points="${full.map(q=>P(...q).join(',')).join(' ')}"/>`;
   const a0=z.a==='v'?[P(6,-.3),P(6,10.3)]:[P(-.3,5),P(12.3,5)];h+=`<line class="axl" x1="${a0[0][0]}" y1="${a0[0][1]}" x2="${a0[1][0]}" y2="${a0[1][1]}"/>`;
-  let k=0;z.p.forEach(p=>{if(oa(p))return;const L=LET[k++],q=P(...p),m=P(...mr(p)),o1=z.a==='v'?[-15,-8]:[0,-12],o2=z.a==='v'?[15,-8]:[0,24];
+  let k=0;z.p.forEach(p=>{if(oa(p))return;const L=LET[k++],q=P(...p),m=P(...mr(p)),o1=z.a==='v'?[-15,-8]:[0,-12],o2=z.a==='v'?[15,-8]:[0,24];if(z.a==='v'&&z.p.some(t=>t[1]===p[1]&&p[0]-t[0]>0&&p[0]-t[0]<=1)){o1[0]=2;o1[1]=24;o2[0]=-2;o2[1]=24}
     h+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="var(--ink)"/><circle cx="${m[0]}" cy="${m[1]}" r="5" fill="var(--ink)"/><text class="lb" x="${q[0]+o1[0]}" y="${q[1]+o1[1]}" text-anchor="middle">${L}</text><text class="lb" x="${m[0]+o2[0]}" y="${m[1]+o2[1]}" text-anchor="middle">${L}′</text>`});
   return h+'</svg>'}
 function boxSVG(){return`<svg viewBox="0 0 300 260"><path class="bx" d="M50 100H190V220H50Z" fill="#e8b49a"/><path class="bx" d="M50 100L110 50H250L190 100Z" fill="#b3cbb2"/><path class="bx" d="M190 100L250 50V170L190 220Z" fill="#a9c1d6"/><path d="M50 220L110 170H250M110 170V50" fill="none" stroke="#3a3530" stroke-width="1.5" stroke-dasharray="6 5"/><text x="120" y="162">前</text><text x="150" y="76">上</text><text x="220" y="137">右</text><text x="150" y="245" style="font-size:15px">看不到的面：後、左、下</text></svg>`}
@@ -768,7 +798,7 @@ function gen(){
     const k=Math.random()*offI.length|0,L=LET[k],vi=offI[k],dd=z.a==='v'?Math.abs(z.p[vi][0]-6):Math.abs(z.p[vi][1]-5);
     if(sub==='d'){const ch=[...new Set([dd,dd+1,dd>1?dd-1:dd+2,dd*2])].sort((x,y)=>x-y);return{q:`${L} 點離對稱軸 ${dd} 格，它的對稱點 ${L}′ 離對稱軸幾格？`,fig,ch:ch.map(x=>x+' 格'),ans:ch.indexOf(dd),ex:`${dd} 格！對稱點到對稱軸的距離相等。`}}
     if(sub==='a'){const full=z.p.concat(z.p.slice().reverse().filter(p=>!oa(p)).map(p=>z.a==='v'?[12-p[0],p[1]]:[p[0],10-p[1]])),okI=offI.filter(i=>angAt(full,i).th<180),vj=pick(okI.length?okI:[vi]),L=LET[offI.indexOf(vj)],an=Math.round(angAt(full,vj).th);
-      let ch=[an,180-an,an+20,an-20].filter(x=>x>0&&x<360);ch=shuffle([...new Set(ch)]);return{q:`∠${L} 大約是 ${an} 度，它的對稱角 ∠${L}′ 是幾度？`,fig,ch:ch.map(x=>x+'°'),ans:ch.indexOf(an),ex:`${an}°！對稱角一樣大。`}}
+      let ch=[an,180-an,an+20,an-20].filter(x=>x>0&&x<360);ch=shuffle([...new Set(ch)]);return{q:`∠${L} ${an%45?'大約':''}是 ${an} 度，它的對稱角 ∠${L}′ 是幾度？`,fig,ch:ch.map(x=>x+'°'),ans:ch.indexOf(an),ex:`${an}°！對稱角一樣大。`}}
     const es=[];for(let i=0;i<z.p.length-1;i++)if(!oa(z.p[i])&&!oa(z.p[i+1]))es.push(offI.indexOf(i));
     if(es.length){const e=pick(es),X=LET[e],Y=LET[e+1],ch=shuffle([`${X}′${Y}′`,`${X}${Y}′`,`${X}′${Y}`,`${Y}′${LET[e+2]||LET[0]}′`]);
       return{q:`邊 ${X}${Y} 的對稱邊是哪一條？`,fig,ch,ans:ch.indexOf(`${X}′${Y}′`),ex:`${X}′${Y}′！${X} 對應 ${X}′、${Y} 對應 ${Y}′，對稱邊一樣長。`}}
