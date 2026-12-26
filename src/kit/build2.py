@@ -46,7 +46,9 @@ def build(out,title,short,id,desc,icon,key,grades,css,js,sections,cg,lib=''):
   <div class="rc" id="pic"></div>
   <div class="rp">
     <div class="chips" id="modes"></div>
+    <div class="lvs" id="lvs" hidden></div>
     <div class="askw"><div class="ask" id="ask"></div>SPK1</div>
+    <div class="hlp" id="hlp" hidden></div>
     <div class="bd" id="bd"><div class="eqn" id="eqn"></div></div>
     <div class="msg" id="msg" aria-live="polite"><span></span></div>
     <div class="opts" id="cho" hidden></div>
@@ -57,6 +59,10 @@ def build(out,title,short,id,desc,icon,key,grades,css,js,sections,cg,lib=''):
 <section id="see" class="stage">
   <div class="rc" id="seep"></div>
   <div class="rp"><div id="seed"></div><div class="askw"><div class="ask" id="seea"></div>SPK2</div><div class="opts" id="seec" hidden></div><div class="msg" id="seem" aria-live="polite"><span></span></div><details class="tn" id="seet"><summary>老師提示</summary><div></div></details><div class="acts"><button class="btn" id="seeb">← 上一張</button><button class="btn pri" id="seen"></button></div></div>
+</section>
+<section id="say" class="stage">
+  <div class="rc" id="sayp"></div>
+  <div class="rp"><h3 class="syh">說說看，為什麼這樣算？</h3><p class="syq" id="syq"></p><div class="askw"><div class="syt" id="syt"></div>SPK3</div><div class="syb" id="syb"></div><div class="msg" id="sym" aria-live="polite"><span></span></div><div class="acts"><button class="btn" id="syc"></button><button class="btn pri" id="syn"></button></div></div>
 </section>
 <section id="sumr" class="stage"><div class="qend sm"><div class="sma" id="sma"></div><h3 id="sumh"></h3><div id="sumd"></div><p id="sump"></p><div class="acts"><button class="btn" id="sumb"></button><button class="btn" id="suma">再練一輪</button><button class="btn pri" id="sumn"></button></div></div></section>
 {sections}
@@ -98,7 +104,7 @@ grade(GR);
     s=s.replace('{css}','').replace('@SKIN@','')
     s=s.replace('</style>\n</head>',open(K+'skinb.css').read()+'</style>\n</head>',1)
     sp=lambda f:f'<button class="spk" data-for="{f}" aria-label="唸題目"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.5L12 18V6L7.5 10zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>'
-    s=s.replace('SPK1',sp('ask')).replace('SPK2',sp('seea'))
+    s=s.replace('SPK1',sp('ask')).replace('SPK2',sp('seea')).replace('SPK3',sp('syt'))
     s=s.replace('AGAIN','重\U000E01E1新')
     # 注音變體沿用 clock 的「重新」
     c=open('/home/claude/dora-teaching-toolbox/clock/index.html').read(); s=s.replace('重\U000E01E1新',re.search(r'id="qreset">(重.*?新)開始',c).group(1))

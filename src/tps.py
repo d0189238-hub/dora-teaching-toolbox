@@ -16,7 +16,7 @@ with S() as p:
                 else: q.click('#seen')
                 fit(f'see{t}{i}o');n+=1;h=q.inner_text('#seen');q.click('#seen');q.wait_for_timeout(40)
             print(mode,t,'last btn',h,q.evaluate("location.hash"))
-            for m in (q.evaluate(f"KK.units.{t}.modes().map(x=>x[0])") if mode=='class' else ['']):
+            for m in ([] if q.evaluate(f"!!KK.units.{t}.sc") else q.evaluate(f"KK.units.{t}.modes().map(x=>x[0])") if mode=='class' else ['']):
                 q.evaluate(f"location.hash='see-{t}'");q.evaluate(f"location.hash='go-{t}'");q.wait_for_timeout(80)
                 if m:q.click(f'#modes [data-m={m}]')
                 for i in range(5):
@@ -30,7 +30,7 @@ with S() as p:
                         q.click('#ok')
                     if 'yes' not in q.get_attribute('#msg','class'): print('BAD',t,m,a,q.inner_text('#msg'))
                     fit(f'go{t}{m}{i}d');q.click('#ok')
-            if mode=='self': print(q.inner_text('#sumh'),q.evaluate("localStorage.getItem('dora-prog')")[:200])
+            if mode=='self' and q.is_visible('#sumr'): print(q.inner_text('#sumh'),q.evaluate("localStorage.getItem('dora-prog')")[:200])
         print(mode,'slides',n,'err',er,'ov',ov[:8])
         # race tasks
         q.evaluate("location.hash='do-race'");q.wait_for_timeout(200)

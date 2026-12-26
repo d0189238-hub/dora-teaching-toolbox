@@ -21,8 +21,10 @@ with S() as p:
             while f.locator('#cho button:not(:disabled)').count() and f.locator('#cho').is_visible():
                 f.locator('#cho button:not(:disabled)').first.click()
             f.locator('#ok').click()
-        ss('sum');f.locator('#sumn').click();ss('nextS');f.locator('#steps a').nth(2).click();ss('goS2')
-        for i in range(2): f.locator('#keys button').first.click();f.locator('#ok').click()
+        ss('sum');f.locator('#sumn').click();ss('nextS');f.locator('#steps a').nth(2).click();ss('goS2');print('題',F.evaluate("location.hash"),F.evaluate("!!document.querySelector('#play.choice')"));f.locator('#tabs a',has_text='公式').click();q.wait_for_timeout(150)
+        for i in range(2):
+            for j in range(F.evaluate("document.querySelectorAll('#eqn .cell').length")): f.locator('#eqn .cell').nth(j).click();f.locator('#keys button').first.click()
+            f.locator('#ok').click()
         ss('goS2w');f.locator('#padb').click();ss('goS2a');f.locator('#steps a').nth(3).click();ss('quizS');f.locator('#qgo').click();ss('quizS2')
         for i in range(3): f.locator('#qop button').first.click();f.locator('#qnext').click()
         ss('quizE');[f.locator('#back').click() or q.wait_for_timeout(60) for _ in range(40) if q.is_visible('#fr')];ss('g6s2');q.click('#home2');q.click('.hr button >> nth=0');ss('me');q.goto(B+'index.html#tools');ss('tools');q.goto(B+'index.html#g1');ss('g1')
