@@ -11,6 +11,17 @@ U['circle']={'3':['圓心、半徑、直徑','摺紙找圓心','圓規畫圓'],'
 U['symmetry']={'5':['找對稱軸','畫出另一半','正方體展開圖','長方體展開圖']}
 U['fractions']={g:['有故事的分數遊戲'] for g in '3456'}
 U['speed']={'6':['誰比較快','換單位','相遇追上','有多快','公式','比例表','平均','生活題']}
+U['ratio']={'6':['比值','相等的比','最簡整數比','認識比','占全部','分一分','比濃淡','生活題']}
+# 新版單元：主題和題型直接從單元的原始檔抓
+def topics(src,js):
+    tabs=re.findall(r"'(\w+)'",re.search(r'KIT\.tabs=\{6:\[(.*?)\]',js)[1]);o={}
+    for t in tabs:
+        m=re.search(r'(?:^|[,{\n])'+t+r":U\('([^']+)',\[(.*?)\]\],",js,re.M);o[t]=[m[1],dict(re.findall(r"\['(\w)','([^']+)'",m[2]+']'))]
+    return o
+import sp2,rt2
+new={'speed':{'t':'速率','T':topics('sp2',sp2.js)},'ratio':{'t':'比與比值','T':topics('rt2',rt2.js)}}
+for k,v in new.items():
+    assert sorted(x[0] for x in v['T'].values())==sorted(U[k]['6']),k
 ORD='place-value multiply-divide factors fraction-bars fractions decimals ratio scale clock weight speed angles plane-shapes circle area symmetry volume statistics'.split()
 G={'num':'數','qty':'量','shape':'形','data':'資料'}
 NM={'speed':'速率','ratio':'比與比值','weight':'重量'}
@@ -61,13 +72,15 @@ const stat=u=>{const p=PG[u.id];if(!u.nw)return null;const T=u.gr[G]||Object.val
 const qrI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 19.5v.5M19.5 14h.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const card=(u,i)=>{const s=stat(u),T=u.gr[G];return`<li class="uc${u.nw?' nw':''}"><a href="${u.nw?'#':LIVE+u.id+'/'}" ${u.nw?`data-open="${u.id}"`:'target="_blank" rel="noopener"'}>${ico(u)}<h2>${u.t}</h2><p>${T.slice(0,3).join('、')}${T.length>3?'…':''}</p>${MODE=='self'&&s?`<div class="pr" aria-label="做到哪裡"><i style="--p:${100*s.see[0]/s.see[1]}%">看</i><i style="--p:${100*s.go[0]/s.go[1]}%">練</i><i style="--p:${s.quiz[1]?100:0}%">闖</i></div>`:''}</a><span class="no">${i+1}</span>${MODE=='self'?'':`<button class="qb" data-qr="${u.id}" aria-label="${u.t}的 QR 碼，給學生掃">${qrI}</button>`}</li>`};
 const byG=g=>UNITS.filter(u=>u.gr[g]);
-const NMS={feel:'有多快',cmp:'誰比較快',vdt:'公式',cv:'換單位',ratio:'比例表',avg:'平均',meet:'相遇追上',life:'生活題'},MDS={'feel.a':'猜時速','feel.b':'誰走得遠','feel.c':'合理嗎','ratio.a':'變成幾倍','ratio.b':'先算 1 份','ratio.c':'找時間','life.a':'幾點到','life.b':'來得及嗎','life.c':'少花幾分鐘','life.d':'有沒有超速','life.e':'走走跑跑','cmp.a':'時間一樣','cmp.b':'距離一樣','cmp.c':'都不一樣','cmp.d':'單位不一樣','vdt.v':'求速率','vdt.d':'求距離','vdt.t':'求時間','vdt.m':'先換時間','cv.a':'換時間','cv.b':'換距離','cv.c':'兩個都換','cv.d':'秒速變時速','avg.a':'前後兩段','avg.b':'去和回','meet.a':'相遇','meet.b':'追上','meet.c':'順流逆流'};
-function me(){const p=PG.speed;if(!p||!(Object.keys(p.see).length+Object.keys(p.go).length)&&!p.quiz){$('#meb').innerHTML='<div class="mec"><h2>還沒有紀錄</h2><p>用「學生自學」做一個單元，這裡就會記下來。</p><div class="acts"><button class="btn pri" data-go="speed" data-h="see-feel">從「速率」開始</button></div></div>';return}
-  const wk=Object.entries(p.weak||{}).filter(x=>MDS[x[0]]).sort((a,b)=>b[1]-a[1]).slice(0,4);$('#meb').innerHTML=(wk.length?`<div class="mec"><h2>這些再練一下</h2><div class="chips">${wk.map(([k])=>`<button data-go="speed" data-h="go-${k.split('.')[0]}">${NMS[k.split('.')[0]]}：${MDS[k]}</button>`).join('')}</div></div>`:'')+`<div class="mec"><h2>速率</h2><ul>${Object.keys(NMS).map(k=>`<li><span>${NMS[k]}</span><span class="st ${p.go[k]&&p.go[k][0]>=.8*p.go[k][1]?'y':''}">${p.see[k]?'看過了':'還沒看'}，${p.go[k]?p.go[k][2]?`練習會了 ${p.go[k][0]}／${p.go[k][1]} 種`:`練習最好 ${p.go[k][0]}／${p.go[k][1]}`:'還沒練習'}</span><button class="btn" data-go="speed" data-h="${p.see[k]?'go':'see'}-${k}">${p.see[k]?'去練習':'去看看'}</button></li>`).join('')}</ul><p class="nt">闖關最好成績：${p.quiz?`${p.quiz[0]}／${p.quiz[1]}`:'還沒玩'}</p></div><p class="nt">紀錄只存在這台裝置，不用填名字。</p><button class="btn" id="clr">清除紀錄</button>`;let sure=false;$('#clr').onclick=e=>{if(!sure){sure=true;e.target.textContent='真的要清除嗎？再按一次';return}PG={};all.set('prog','{}');me()}}
+/* NEW：新版單元的主題和題型 */
+const has=p=>!!p&&(Object.keys(p.see||{}).length+Object.keys(p.go||{}).length>0||!!p.quiz);
+function me(){const L=Object.keys(NEW).filter(u=>has(PG[u])),rest=Object.keys(NEW).filter(u=>!L.includes(u)),st=u=>`<button class="btn${L.length?'':' pri'}" data-go="${u}" data-h="see-${Object.keys(NEW[u].T)[0]}">從「${NEW[u].t}」開始</button>`;if(!L.length){$('#meb').innerHTML=`<div class="mec"><h2>還沒有紀錄</h2><p>用「學生自學」做一個單元，這裡就會記下來。</p><div class="acts">${rest.map(st).join('')}</div></div>`;return}
+  const wk=L.flatMap(u=>Object.entries(PG[u].weak||{}).map(([k,n])=>{const[a,b]=k.split('.'),T=NEW[u].T[a];return T&&T[1][b]?[n,u,a,(L.length>1?NEW[u].t+' ':'')+T[0]+'：'+T[1][b]]:null}).filter(Boolean)).sort((a,b)=>b[0]-a[0]).slice(0,4);
+  $('#meb').innerHTML=(wk.length?`<div class="mec"><h2>這些再練一下</h2><div class="chips">${wk.map(([,u,a,t])=>`<button data-go="${u}" data-h="go-${a}">${t}</button>`).join('')}</div></div>`:'')+L.map(u=>{const p=PG[u],T=NEW[u].T;return`<div class="mec"><h2>${NEW[u].t}</h2><ul>${Object.keys(T).map(k=>{const g=p.go[k];return`<li><span>${T[k][0]}</span><span class="st ${g&&g[0]>=.8*g[1]?'y':''}">${p.see[k]?'看過了':'還沒看'}，${g?g[2]?`練習會了 ${g[0]}／${g[1]} 種`:`練習最好 ${g[0]}／${g[1]}`:'還沒練習'}</span><button class="btn" data-go="${u}" data-h="${p.see[k]?'go':'see'}-${k}">${p.see[k]?'去練習':'去看看'}</button></li>`}).join('')}</ul><p class="nt">闖關最好成績：${p.quiz?`${p.quiz[0]}／${p.quiz[1]}`:'還沒玩'}</p></div>`}).join('')+(rest.length?`<div class="acts">${rest.map(st).join('')}</div>`:'')+'<p class="nt">紀錄只存在這台裝置，不用填名字。</p><button class="btn" id="clr">清除紀錄</button>';let sure=false;$('#clr').onclick=e=>{if(!sure){sure=true;e.target.textContent='真的要清除嗎？再按一次';return}PG={};all.set('prog','{}');me()}}
 const HS=[];let hv=null;
 function show(){const h=location.hash.slice(1),v=/^g[1-6]$/.test(h)?'grade':h=='tools'?'tools':h=='me'?'me':'home';if(v=='grade'){G=+h[1];all.set('gr',G)}['home','grade','tools','me'].forEach(x=>$('#'+x).hidden=x!=v);$('#nav2').hidden=v=='home';if(hv!==h){if(hv!=null){if(HS[HS.length-1]===h)HS.pop();else HS.push(hv)}hv=h}body.classList.toggle('athome',v=='home');$('#tip').textContent=MODE=='self'?'先選年級，一步一步學':'先選年級，開始上課';$('#gsel').hidden=v!='grade';$('#gt').textContent={home:'',grade:`${CN[G-1]}年級數學`,tools:'班級工具',me:'我的進度'}[v];$('#mdt').hidden=v!='grade';$('#mdt').textContent=MODE=='self'?'學生自學':'老師上課';
   press('#who button',b=>b.dataset.m==MODE);press('#mds button',b=>b.dataset.m==MODE);press('#gsel button',b=>b.dataset.g==G);root.dataset.mode=MODE;
-  $('#ul').innerHTML=byG(G).map(card).join('');$('#gn2').textContent=byG(G).some(u=>u.nw)?'樣板裡只有「速率」是新版，其他會打開舊網站。':'樣板裡這個年級還沒有新版，會打開舊網站。';$('#gn').textContent=MODE=='self'?'照號碼一個一個學。':'號碼是建議順序，可以照課本調整。';if(v=='me')me();zy();scrollTo(0,0)}
+  $('#ul').innerHTML=byG(G).map(card).join('');{const n=byG(G).filter(u=>u.nw).map(u=>`「${u.t}」`).join('');$('#gn2').textContent=n?`有紅框的${n}是新版，其他會打開舊網站。`:'樣板裡這個年級還沒有新版，會打開舊網站。'}$('#gn').textContent=MODE=='self'?'照號碼一個一個學。':'號碼是建議順序，可以照課本調整。';if(v=='me')me();zy();scrollTo(0,0)}
 const zy=()=>{const s=all.get('hzy'),v=s==null?G<=2&&!$('#grade').hidden:s=='1';body.classList.toggle('nozy',!v);root.classList.toggle('zy',v);$('#zyb').setAttribute('aria-pressed',v)};
 const setM=m=>{MODE=m;all.set('mode',m);show()};
 $('#back2').onclick=()=>{location.hash=HS.length?HS[HS.length-1]:''};
@@ -78,8 +91,8 @@ document.addEventListener('pointerdown',e=>{if($('#set').open&&!e.target.closest
 /* 打開單元 */
 const open=(id,h)=>{const f=document.createElement('iframe');f.id='fr';f.title='單元';f.name='dora:'+MODE;f.src=id+'.html'+(h?'#'+h:'');$('#fr').replaceWith(f);f.focus();body.style.overflow='hidden'};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-open],[data-go]');if(a){e.preventDefault();open(a.dataset.open||a.dataset.go,a.dataset.h);return}const q=e.target.closest('[data-qr]');if(q)qr(q.dataset.qr)});
-addEventListener('message',e=>{if(e.source!==$('#fr').contentWindow)return;const d=e.data||{};if(d.dora=='home'||d.dora=='top'){$('#fr').remove();{const x=document.createElement('iframe');x.id='fr';x.hidden=true;body.append(x)}body.style.overflow='';if(d.dora=='top')location.hash='';else if(!/^#(g[1-6]|me)$/.test(location.hash))location.hash='g6';show()}else if(d.dora=='mode')MODE=d.m=='self'?'self':'class';else if(d.dora=='prog'&&d.id=='speed'&&d.p){PG.speed=d.p;all.set('prog',JSON.stringify(PG))}});
-function qr(id){const u=LIVE+id+'/',x=UNITS.find(z=>z.id==id);$('#qrw').hidden=false;$('#qrt').textContent=x.t;$('#qru').textContent=u;$('#qr').textContent='';try{new QRCode($('#qr'),{text:u,width:512,height:512,colorDark:'#22302A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(er){$('#qr').textContent='QR 暫時出不來，請用下面的網址。'}$('#qrx').focus()}
+addEventListener('message',e=>{if(e.source!==$('#fr').contentWindow)return;const d=e.data||{};if(d.dora=='home'||d.dora=='top'){$('#fr').remove();{const x=document.createElement('iframe');x.id='fr';x.hidden=true;body.append(x)}body.style.overflow='';if(d.dora=='top')location.hash='';else if(!/^#(g[1-6]|me)$/.test(location.hash))location.hash='g6';show()}else if(d.dora=='mode')MODE=d.m=='self'?'self':'class';else if(d.dora=='prog'&&NEW[d.id]&&d.p){PG[d.id]=d.p;all.set('prog',JSON.stringify(PG))}});
+function qr(id){const x=UNITS.find(z=>z.id==id),u=x.nw?LIVE+'new/'+id+'.html?m=self':LIVE+id+'/';$('#qrw').hidden=false;$('#qrt').textContent=x.t;$('#qru').textContent=u;$('#qr').textContent='';try{new QRCode($('#qr'),{text:u,width:512,height:512,colorDark:'#22302A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(er){$('#qr').textContent='QR 暫時出不來，請用下面的網址。'}$('#qrx').focus()}
 $('#qrx').onclick=()=>$('#qrw').hidden=true;$('#qrw').onclick=e=>{if(e.target.id=='qrw')$('#qrw').hidden=true};
 $('#tl').innerHTML=TOOLS.map(x=>`<li class="uc"><a href="${x.u}" target="_blank" rel="noopener">${ico(x)}<h2>${x.t}</h2><p>${x.d}</p></a></li>`).join('');
 addEventListener('hashchange',show);fs(all.get('hfs')||'m');th(all.get('hth')||'light');show();
@@ -90,7 +103,7 @@ gb=''.join(f'<button data-g="{i+1}" aria-label="{c}年級">{c}</button>' for i,c
 s=f'''<!DOCTYPE html>
 <html lang="zh-Hant" data-theme="light" data-fs="m"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dora 教學百寶箱（新版樣板）</title>
-<meta name="claude:search" content="國小數學互動教具的入口樣板。先選老師上課或學生自學，再選年級，進到單元後有看一看、動手玩、練習、闖關四個步驟，也有我的進度。目前「速率」是完整的新單元。">
+<meta name="claude:search" content="國小數學互動教具的入口樣板。先選老師上課或學生自學，再選年級，進到單元後有看一看、動手玩、練習、闖關四個步驟，也有我的進度。目前「速率」和「比與比值」是完整的新單元。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -112,11 +125,13 @@ s=f'''<!DOCTYPE html>
 <script>
 {{
 {icons}
-const UNITS={json.dumps(units,ensure_ascii=False)},TOOLS={json.dumps(tools,ensure_ascii=False)};UNITS.find(u=>u.id=='speed').nw=1;
+const UNITS={json.dumps(units,ensure_ascii=False)},TOOLS={json.dumps(tools,ensure_ascii=False)};NEW={json.dumps(new,ensure_ascii=False)};UNITS.forEach(u=>{{if(NEW[u.id])u.nw=1}});
 {js}
 }}
 </script></body></html>'''
 s=s.replace('1rem/1.7 "Noto Sans TC"','1.06rem/1.6 "LXGW WenKai TC","Noto Sans TC"').replace('BpmfH,Huninn,"Noto Sans TC"','BpmfH,"LXGW WenKai TC","Noto Sans TC"')
+from build2 import ZY
+s=ZY(s)
 ch={0xE01E1,0xE01E0}|{ord(x) for x in s if ord(x)>31}
 f=TTFont('/home/claude/fnt/x/package/files/bpmf-huninn-chinese-traditional-400-normal.woff2')
 o=subset.Options(); o.flavor='woff2'; o.layout_features=['*']; sb=subset.Subsetter(o); sb.populate(unicodes=ch); sb.subset(f); f.flavor='woff2'; f.save('/tmp/h.woff2')

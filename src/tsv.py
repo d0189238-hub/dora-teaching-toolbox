@@ -23,7 +23,7 @@ with S() as p:
     D=q.evaluate("""()=>{const o=[];for(const u of KK.tabs[6])for(const [m] of KK.units[u].modes())for(let i=0;i<60;i++){const P=KK.units[u].make(m);const d=document.createElement('div');d.innerHTML=P.ask;o.push([u+'.'+m,d.textContent,P.parts.filter(x=>x.a!=null).map(x=>String(x.a)),P.q||P.cho,P.qa||'',!!P.cho])}return o}""")
     from collections import Counter;ok=Counter();bad=[];dup=Counter()
     for k,a,v,Q,qa,ch in D:
-        x=new(k,a);y=re.sub(r'\s','','|'.join(v))
+        x=new(k,re.sub('[\U000E0100-\U000E01EF]','',a));y=re.sub('[\U000E0100-\U000E01EF\\s]','','|'.join(v))
         if ch: ok[k]+=x==y; bad+= [] if x==y else [(k,a,x,y)]; assert v[0] in Q
         else:
             g=x==y or ('|' not in x and abs(float(x)-float(y))<.006); ok[k]+=g; bad+=[] if g else [(k,a,x,y)]

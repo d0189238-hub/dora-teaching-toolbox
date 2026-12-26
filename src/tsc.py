@@ -1,9 +1,20 @@
 # 檢查練習三段：升段、退段、填空算式對不對、說說看、版面有沒有超出
-import re,sys
+import re,sys,os
+U=os.environ.get('U','speed')
 from playwright.sync_api import sync_playwright as S
-s=open('/home/claude/proto/speed.html').read();s=s.replace("const W={id","const W=window.W={id").replace("const SS={i","const SS=window.SS={i").replace("RND5=5,SS={i","RND5=5,SS=window.SS={i").replace("const Y={P","const Y=window.Y={P").replace("KIT.quiz={6","window.KK=KIT;KIT.quiz={6")
+s=open(f'/home/claude/proto/{U}.html').read();s=s.replace('const E={id','const E=window.E={id');s=s.replace("const W={id","const W=window.W={id").replace("const SS={i","const SS=window.SS={i").replace("RND5=5,SS={i","RND5=5,SS=window.SS={i").replace("const Y={P","const Y=window.Y={P").replace("KIT.quiz={6","window.KK=KIT;KIT.quiz={6")
 open('/home/claude/t_s.html','w').write(s)
+def evr(line):
+    line=re.sub('[\U000E0100-\U000E01EF]','',line);n=lambda x:[float(y) for y in re.findall(r'\d+(?:\.\d+)?',x)]
+    if '=' in line:
+        l,r=line.split('=')[:2];l=l.split('：')[-1]
+        f=lambda z:eval(re.sub(r'[^\d.+*/()-]','',z.replace('×','*').replace('÷','/').replace('−','-')))
+        if ' : ' in l or ' : ' in r:
+            a,b=n(l)[-2:];c,d=n(r)[:2];return abs(a*d-b*c)<1e-6
+        return abs(f(l)-f(r))<.006
+    return True
 def ev(line):
+    if U=='ratio': return evr(line)
     line=re.sub('（.*?）','',line);a=line.replace('×','*').replace('÷','/').replace('−','-').replace('倍','').replace(' 時 ','').replace('公尺','').replace('公里','').replace('小時','').replace('分鐘','').replace('秒','').replace('分','')
     if '分鐘 =' in line or '=' not in line: return True
     if '：' in a: a=a.split('：')[1]
@@ -15,7 +26,7 @@ with S() as p:
     def P(mode,w=1280,h=720):
         c=b.new_context(viewport={'width':w,'height':h});c.add_init_script(f"if(!localStorage.getItem('dora-mode'))localStorage.setItem('dora-mode','{mode}')");q=c.new_page();q.er=[];q.on('pageerror',lambda e:q.er.append(e.message));q.goto('file:///home/claude/t_s.html',wait_until='domcontentloaded');q.wait_for_timeout(350);return q
     st=lambda q:q.evaluate("({lv:W.lv,ty:W.mode,st:SS.st,end:SS.end,bl:W.P.bl.map(x=>String(x.a)),np:!!W.P.np,cv:!!document.querySelector('#pic canvas'),f3:!!W.P.wk.f3,ca:W.P.ca,c2:!!W.P.c2,ph:!!W.P.c2&&!!W.P.cho,cho:W.P.cho,hlp:document.querySelector('#hlp').hidden?'':document.querySelector('#hlp').textContent})")
-    OV=[];UN=('feel','cmp','vdt','cv','ratio','avg','meet','life')
+    OV=[];nv=lambda x:re.sub('[\U000E0100-\U000E01EF]','',x)
     def fit(q,t):
         r=q.evaluate("()=>{const H=innerWidth>900&&innerWidth>innerHeight;return [...document.querySelectorAll('.stage.on .rp>*')].filter(e=>e.offsetParent&&(H&&e.getBoundingClientRect().bottom>innerHeight+1||e.scrollWidth>e.clientWidth+3)).map(e=>e.id||e.className)}")
         if r: OV.append((t,r))
@@ -31,7 +42,7 @@ with S() as p:
         assert 'yes' in q.get_attribute('#msg','class'),(q.inner_text('#ask'),st(q),q.inner_text('#msg'))
         t=q.inner_text('#eqn')
         if st(q)['lv']==1 and (s0['cho'] is None):
-            for l in q.evaluate("[...(document.querySelectorAll('#eqn .eln').length?document.querySelectorAll('#eqn .eln'):[document.querySelector('#eqn')])].map(x=>x.textContent)"): assert ev(l.replace('\xa0',' ')),l
+            for l in q.evaluate("[...(document.querySelectorAll('#eqn .eln').length?document.querySelectorAll('#eqn .eln'):[document.querySelector('#eqn')])].map(x=>{const c=x.cloneNode(true);c.querySelectorAll('.vf').forEach(f=>f.textContent=f.children[0].textContent+'/'+f.children[2].textContent);return c.textContent})"): assert ev(l.replace('\xa0',' ')),l
         fit(q,'done')
     def wrong(q):
         s0=st(q)
@@ -44,7 +55,7 @@ with S() as p:
             q.click('#ok');fit(q,'wrong');assert len(q.inner_text('#msg'))>4
         q.click('#padb');fit(q,'wdone')
     def say(q):
-        assert q.is_visible('#say');fit(q,'say');q.click('#syn');assert '空格' in q.inner_text('#sym')
+        assert q.is_visible('#say');fit(q,'say');q.click('#syn');assert '空格' in nv(q.inner_text('#sym'))
         n=q.evaluate("Y.bl.length")
         # 先全部選錯的順序，再選對
         for _ in range(n):q.evaluate("document.querySelector('#syb button:not(:disabled)').click()")
@@ -59,7 +70,7 @@ with S() as p:
         assert '很清楚' in q.inner_text('#sym'),q.inner_text('#sym');fit(q,'sayd')
     if len(sys.argv)<2:
         # 全對的學生：每種 6 題就會了
-        q=P('self')
+        q=P('self');UN=q.evaluate("KK.tabs[6]")
         for t in UN:
             q.evaluate(f"location.hash='go-{t}'");q.wait_for_timeout(120);T=q.evaluate(f"KK.units.{t}.modes().map(x=>x[0])")
             for r in range(3):
@@ -78,7 +89,7 @@ with S() as p:
                 q.wait_for_timeout(60)
         print('存檔',q.evaluate("localStorage.getItem('dora-prog')"))
         # 一直錯的學生
-        q=P('self');q.evaluate("location.hash='go-ratio'");q.wait_for_timeout(150);lv=[]
+        q=P('self');q.evaluate("location.hash='go-'+KK.tabs[6][4]");q.wait_for_timeout(150);lv=[]
         right(q);q.click('#ok');right(q);q.click('#ok');lv.append(st(q)['lv'])
         while True:
             wrong(q);n=q.inner_text('#msg').split('\n')[-1]
@@ -86,11 +97,12 @@ with S() as p:
             q.click('#ok');lv.append(st(q)['lv'])
         q.click('#ok');say(q);q.click('#syn');print('一直錯',lv,n,q.inner_text('#sumh'),q.inner_text('#sump').split('\n')[:3])
         # 第三段用提示不算
-        q=P('self');q.evaluate("location.hash='go-vdt'");q.wait_for_timeout(150)
+        q=P('self');q.evaluate("location.hash='go-'+KK.tabs[6][2]");q.wait_for_timeout(150)
         for _ in range(4): right(q);q.click('#ok')
         assert st(q)['lv']==3;q.click('#hint');a=st(q)['cv'];q.click('#hint');fit(q,'l3h');right(q);print('用提示',a,st(q),q.inner_text('#msg').split('\n')[-1])
         # 老師
         q=P('class')
+        UN=q.evaluate('KK.tabs[6]')
         for t in UN:
             q.evaluate(f"location.hash='go-{t}'");q.wait_for_timeout(120)
             for m in q.evaluate(f"KK.units.{t}.modes().map(x=>x[0])"):

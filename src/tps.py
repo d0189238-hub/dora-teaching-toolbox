@@ -1,6 +1,6 @@
 import fr
 from playwright.sync_api import sync_playwright as S
-s=open('/home/claude/proto/speed.html').read();s=s.replace("const W={id","const W=window.W={id").replace("const E={id","const E=window.E={id");s=s.replace("KIT.quiz={6","window.KK=KIT;KIT.quiz={6");open('/home/claude/t_p.html','w').write(s)
+s=open('/home/claude/proto/'+__import__('os').environ.get('U','speed')+'.html').read();s=s.replace("const W={id","const W=window.W={id").replace("const E={id","const E=window.E={id");s=s.replace("KIT.quiz={6","window.KK=KIT;KIT.quiz={6");open('/home/claude/t_p.html','w').write(s)
 with S() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     for mode in('class','self'):

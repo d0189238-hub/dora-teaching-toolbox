@@ -3,6 +3,9 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 K='/home/claude/kit/'
 CN='一二三四五六'
+# 破音字：這些詞用字型裡的第二個讀音（輕聲、得、和、因為……）
+ZR='(東西|[盒橘袋格桌樣車句杯影竿瓶兔豆例]子|[石枕]頭|(?<=[走跑說看記算變做寫追來花覺懂調])得(?!到)|(?<!總)和(?![平諧])|(?<=因)為|為(?=什麼|了)|(?<=恰)當|當(?=成)|量(?=旗|影|距|一量|角)|空(?=格)|(?<=[先再])教|(?<=部)分|(?<=顛)倒)(?!\U000E01E1)'
+def ZY(s): return re.sub(ZR,'\\1\U000E01E1',s)
 def build(out,title,short,id,desc,icon,key,grades,css,js,sections,cg,lib=''):
     kit=open(K+'kit.css').read()+open(K+'kit2.css').read()+'@SKIN@'; kjs=open(K+'kit2.js').read()
     gr=''.join(f'<button data-g="{g}" aria-label="{CN[g-1]}年級">{CN[g-1]}</button>' for g in grades)
@@ -111,7 +114,7 @@ grade(GR);
     s=s.replace('重來',re.search(r'id="qreset">(重.*?)新開始',c).group(1)+'來')
     s=s.replace('重新',re.search(r'id="qreset">(重.*?新)開始',c).group(1))
     # 輕聲：東西、盒子、石頭……
-    s=re.sub('(東西|[盒橘袋格桌樣]子|[石枕]頭)(?!\U000E01E1)','\\1\U000E01E1',s)
+    s=ZY(s)
     ch={0xE01E1,0xE01E0}|{ord(x) for x in s if ord(x)>31}
     f=TTFont('/home/claude/fnt/x/package/files/bpmf-huninn-chinese-traditional-400-normal.woff2')
     miss=''.join(chr(x) for x in sorted(ch-set(f.getBestCmap())) if 0x3000<x<0xE0000); print('missing',miss)
