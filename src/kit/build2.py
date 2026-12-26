@@ -62,7 +62,7 @@ def build(out,title,short,id,desc,icon,key,grades,css,js,sections,cg,lib=''):
 </section>
 <section id="say" class="stage">
   <div class="rc" id="sayp"></div>
-  <div class="rp"><h3 class="syh">說說看，為什麼這樣算？</h3><p class="syq" id="syq"></p><div class="askw"><div class="syt" id="syt"></div>SPK3</div><div class="syb" id="syb"></div><div class="msg" id="sym" aria-live="polite"><span></span></div><div class="acts"><button class="btn" id="syc"></button><button class="btn pri" id="syn"></button></div></div>
+  <div class="rp"><h3 class="syh">說說看，為什麼？</h3><p class="syq" id="syq"></p><div class="askw"><div class="syt" id="syt"></div>SPK3</div><div class="syb" id="syb"></div><div class="msg" id="sym" aria-live="polite"><span></span></div><div class="acts"><button class="btn" id="syc"></button><button class="btn pri" id="syn"></button></div></div>
 </section>
 <section id="sumr" class="stage"><div class="qend sm"><div class="sma" id="sma"></div><h3 id="sumh"></h3><div id="sumd"></div><p id="sump"></p><div class="acts"><button class="btn" id="sumb"></button><button class="btn" id="suma">再練一輪</button><button class="btn pri" id="sumn"></button></div></div></section>
 {sections}

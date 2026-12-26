@@ -15,12 +15,14 @@ with S() as p:
         [f.locator('#back').click() or q.wait_for_timeout(60) for _ in range(40) if q.is_visible('#fr')];q.click('#set summary');q.click('#mds [data-m=self]');ss('g6s');q.click('[data-open=speed]');q.wait_for_timeout(800);f=q.frame_locator('#fr');ss('seeS')
         F=q.frames[-1]
         f.locator('#steps a').nth(2).click();ss('goS')
-        for i in range(5):
-            if i==1:
-                f.locator('#cho button').first.click();q.wait_for_timeout(50)
+        for i in range(12):
             while f.locator('#cho button:not(:disabled)').count() and f.locator('#cho').is_visible():
                 f.locator('#cho button:not(:disabled)').first.click()
-            f.locator('#ok').click()
+            z=f.locator('#ok').inner_text();f.locator('#ok').click()
+            if z.startswith('說說看'):break
+        ss('sayS');v=f.locator('#syt').inner_text().replace('\xa0',' ').split('時速 ')[1].split(' 公里')[0]
+        for x in('1 小時',v+' 公里'):f.locator('#syb button').filter(has_text=__import__('re').compile('^'+x.replace(' ','\\s')+'$')).click()
+        f.locator('#syn').click();ss('sayS2');f.locator('#syn').click()
         ss('sum');f.locator('#sumn').click();ss('nextS');f.locator('#steps a').nth(2).click();ss('goS2');print('題',F.evaluate("location.hash"),F.evaluate("!!document.querySelector('#play.choice')"));f.locator('#tabs a',has_text='公式').click();q.wait_for_timeout(150)
         for i in range(2):
             for j in range(F.evaluate("document.querySelectorAll('#eqn .cell').length")): f.locator('#eqn .cell').nth(j).click();f.locator('#keys button').first.click()
