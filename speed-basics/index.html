@@ -198,10 +198,12 @@ button.chip.bad{border-color:var(--track);background:color-mix(in srgb,var(--tra
 .lock{font-size:15px;color:var(--mute);margin-top:8px}
 @media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}.units{grid-template-columns:minmax(0,1fr)}.lanebox{left:20px;right:20px}.rr{margin:6px 20px 0}.mover{width:42px;height:42px;margin:-21px 0 0 -21px;font-size:18px}.lead{font-size:20px}.toolbox.show{grid-template-columns:minmax(0,1fr)}.toolbox svg{margin:0 auto}.def{grid-template-columns:minmax(0,1fr)}.tri-wrap{grid-template-columns:minmax(0,1fr)}.pickers{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.lane{height:58px;margin:0 16px}.ruler{margin:4px 16px 0}.animal{width:42px;height:42px;margin:-21px 0 0 -21px;font-size:18px}}
 @media(prefers-reduced-motion:reduce){.animal{transition:none}}
+
+.sg{font-family:"Noto Sans TC",system-ui,sans-serif}.sg h2{margin-bottom:.5em}.sg h3{margin:1em 0 .5em;font-size:21px}.sg h4{font-size:18px;margin:0 0 .5em}.sg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}.sg-grid>article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;overflow-wrap:anywhere}.sg-timeline{padding-left:1.5em}.sg-timeline li{margin:0 0 18px}.sg-timeline p{margin:.3em 0}.sg a{color:inherit;text-decoration:underline;text-underline-offset:3px}.sg-board{padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}.sg-board table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(13px,2vw,18px)}.sg-board td,.sg-board th{padding:7px 3px;text-align:center;border:1px solid var(--line);overflow-wrap:anywhere}.sg-board p{margin:.6em 0}.sg-checks{grid-template-columns:repeat(3,minmax(0,1fr))}.sg-options{display:grid;gap:8px}.sg-options button{font:inherit;background:var(--bg);color:var(--ink);border:2px solid var(--line);box-shadow:none;border-radius:10px;text-align:left;min-height:48px;padding:10px;white-space:normal;overflow-wrap:anywhere}.sg-options button[aria-pressed=true]{border:2px solid var(--grass);outline:2px solid var(--grass);outline-offset:2px}.sg-result{min-height:3em;margin:14px 0 0}.sg-note{color:var(--mute);font-size:16px}.sg-options button:focus-visible{outline:3px solid var(--rabbit);outline-offset:3px}@media(max-width:800px){.sg-grid,.sg-checks{grid-template-columns:1fr}.sg-grid>article{padding:14px}}
 </style>
 </head>
 <body>
-<nav class="tabbar" aria-label="分頁"><div class="tabs-row scroll"><a href="#intro" data-go="intro">認識速率</a><a href="#compare" data-go="compare">比一比</a><a href="#level-1" data-go="level-1">第1關 走走看</a><a href="#level-2" data-go="level-2">第2關 三角形</a><a href="#level-3" data-go="level-3">第3關 4步驟</a><a href="#level-4" data-go="level-4">第4關 練習</a><a href="#level-5" data-go="level-5">第5關 挑戰</a><a href="#game" data-go="game">速率賽車</a><a href="#record" data-go="record">作答紀錄</a></div><button class="zy-btn" id="zyBtn" aria-pressed="false">注音</button></nav>
+<nav class="tabbar" aria-label="分頁"><div class="tabs-row scroll"><a href="#intro" data-go="intro">認識速率</a><a href="#compare" data-go="compare">比一比</a><a href="#level-1" data-go="level-1">第1關 走走看</a><a href="#level-2" data-go="level-2">第2關 三角形</a><a href="#level-3" data-go="level-3">第3關 4步驟</a><a href="#level-4" data-go="level-4">第4關 練習</a><a href="#level-5" data-go="level-5">第5關 挑戰</a><a href="#game" data-go="game">速率賽車</a><a href="#record" data-go="record">作答紀錄</a><a href="#teacher-guide" data-go="teacher-guide">老師備課</a></div><button class="zy-btn" id="zyBtn" aria-pressed="false">注音</button></nav>
 
 <section id="intro" data-page class="band hero">
 <div class="wrap">
@@ -432,6 +434,27 @@ button.chip.bad{border-color:var(--track);background:color-mix(in srgb,var(--tra
 </div>
 </section>
 
+<section id="teacher-guide" data-page class="band">
+<div class="wrap sg">
+<h2>老師備課｜速率的理解與診斷</h2>
+<p>先讓學生說明「怎麼公平比較」，再建立距離、時間與速率的關係，不急著直接套公式。</p>
+<div class="sg-grid">
+<article><h3>15 分鐘試教流程</h3>
+<ol class="sg-timeline">
+<li><strong>0–3 分鐘｜引入</strong><p>同樣走 3 秒，甲走 6 公尺、乙走 9 公尺。先預測誰快，再進入 <a href="#compare">比一比</a>。</p><p>指導語：「你比較的是時間、距離，還是每一秒走的距離？」</p></li>
+<li><strong>3–7 分鐘｜操作</strong><p>用 <a href="#level-1">走走看</a> 讓兩人每秒移動不同格數。把每秒距離填入表格；追問「如果跑的時間不同呢？」</p></li>
+<li><strong>7–11 分鐘｜建構</strong><p>甲走 12 公尺用 3 秒，乙走 15 公尺用 5 秒。分別算每秒 4、3 公尺，建立速率 = 距離 ÷ 時間，說明單位。</p></li>
+<li><strong>11–15 分鐘｜檢核</strong><p>讓學生先選擇比較方法，再計算並用一句話解釋答案。依下方診斷決定是否進入 <a href="#level-4">練習關</a>。</p></li>
+</ol></article>
+<article><h3>板書參考</h3><div class="sg-board"><p>速率：每一單位時間走的距離</p><table><thead><tr><th>人物</th><th>距離</th><th>時間</th><th>每秒距離</th></tr></thead><tbody><tr><th>甲</th><td>12 m</td><td>3 s</td><td>4 m/s</td></tr><tr><th>乙</th><td>15 m</td><td>5 s</td><td>3 m/s</td></tr></tbody></table><p>甲比較快，因為同樣 1 秒走得較遠。</p><p><strong>速率 = 距離 ÷ 時間</strong><br>先統一單位，再比較同一單位時間的距離。</p></div><h3>差異化調整</h3><ul><li>需要協助：給相同時間、不同距離的格子圖，先數格再寫算式。</li><li>一般：給不同時間與距離，求每秒走幾公尺。</li><li>進階：比較秒速 2 公尺與分速 90 公尺，解釋為何必須先換算。</li></ul></article>
+</div>
+<h3>形成性評量｜先讓學生選，再決定下一句提問</h3>
+<div class="sg-grid sg-checks">
+<article data-sg="0"><h4>診斷一：只看距離</h4><p>甲走 12 公尺花 3 秒；乙走 15 公尺花 5 秒。誰比較快？</p><div class="sg-options" role="group" aria-label="診斷一"><button type="button" data-sg-answer="0" aria-pressed="false">乙，因為走得遠</button><button type="button" data-sg-answer="1" aria-pressed="false">甲：每秒 4 公尺</button><button type="button" data-sg-answer="2" aria-pressed="false">兩個一樣快</button></div><p class="sg-result" aria-live="polite">先收集學生的理由。</p></article>
+<article data-sg="1"><h4>診斷二：單位沒有統一</h4><p>甲秒速 2 公尺，乙分速 90 公尺，誰比較快？</p><div class="sg-options" role="group" aria-label="診斷二"><button type="button" data-sg-answer="0" aria-pressed="false">乙，因為 90 比 2 大</button><button type="button" data-sg-answer="1" aria-pressed="false">無法比較</button><button type="button" data-sg-answer="2" aria-pressed="false">甲：分速 120 公尺</button></div><p class="sg-result" aria-live="polite">先收集學生的理由。</p></article>
+<article data-sg="2"><h4>診斷三：把除法順序弄反</h4><p>小明 8 秒走 24 公尺，他的秒速是多少？</p><div class="sg-options" role="group" aria-label="診斷三"><button type="button" data-sg-answer="0" aria-pressed="false">3 公尺／秒</button><button type="button" data-sg-answer="1" aria-pressed="false">1/3 公尺／秒</button><button type="button" data-sg-answer="2" aria-pressed="false">192 公尺／秒</button></div><p class="sg-result" aria-live="polite">先收集學生的理由。</p></article>
+</div><p class="sg-note">這是老師的教學診斷示例，不會寫入學生作答紀錄。課堂可口頭或用平板收集理由，再依回饋分組練習。</p>
+</div></section>
 <footer class="dora-credit" style="text-align:center;padding:14px 16px 20px;font-size:.875rem;line-height:1.6;text-wrap:balance">© 2026 Dora 製作｜歡迎教學使用，請勿改作、轉載或商用</footer>
 <nav class="pager" aria-label="換頁"><div class="wrap pager-in">
   <button class="alt" id="prevP">← <span id="prevL"></span></button>
@@ -877,6 +900,20 @@ ZROOTS.forEach(x=>{const el=$(x);if(el)zmo.observe(el,{childList:true,subtree:tr
 $('#zyBtn').addEventListener('click',()=>{zyOn=!zyOn;store.set('zy',zyOn);zyApply()});
 $('.tabbar').style.setProperty('--zyw',$('#zyBtn').offsetWidth+Number.parseFloat(getComputedStyle($('#zyBtn')).marginRight)+'px');
 zyApply();
+
+// Teacher formative-assessment interactions are intentionally local and unrecorded.
+const sgFeedback=[
+  ["先統一比較單位。追問：「乙雖然走得遠，但花的時間也較長；每秒各走幾公尺？」","正確！追問：「為什麼不能只比總距離？」讓學生說出同一秒的距離。","請先把距離除以時間。引導學生比較 12÷3 和 15÷5。"],
+  ["這是單位不同的迷思。追問：「1 分鐘有幾秒？甲 1 分鐘走多少公尺？」","兩種速率可換成相同單位再比較。把甲的秒速乘 60。","正確！2×60＝120 公尺／分，120 比 90 大。請學生反向換成秒速驗算。"],
+  ["正確！24÷8＝3 公尺／秒。追問：「每秒 3 公尺，8 秒共走多少？」","這是把除法方向弄反。問：「24 公尺平分成 8 秒，每秒幾公尺？」","乘法是已知速率和時間求距離；這題先求每秒距離，應該用除法。"]
+];
+document.getElementById('teacher-guide').addEventListener('click',event=>{
+ const button=event.target.closest('button[data-sg-answer]');if(!button)return;
+ const card=button.closest('[data-sg]'),n=Number(card.dataset.sg),choice=Number(button.dataset.sgAnswer);
+ card.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ card.querySelector('.sg-result').textContent=sgFeedback[n][choice];
+});
+
 /* ---------- 分頁 ---------- */
 const PG=[...document.querySelectorAll('[data-page]')].map(x=>x.id);
 const PN={};document.querySelectorAll('[data-go]').forEach(a=>PN[a.dataset.go]=a.textContent);
