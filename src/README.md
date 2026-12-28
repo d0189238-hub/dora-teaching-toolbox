@@ -9,4 +9,4 @@
 - `kit/build.py`、`kit.js`、`kit.css` 和其他 `*.py`：目前正式網站各單元（米色版面）
 - `tps.py`、`tpr.py`、`bk.py`、`tsv.py`、`tsc.py`、`ov.py`、`rtv.py`、`trg.py`、`ls.py`：檢查用的程式（查比與比值時前面加 `U=ratio`；`tsc.py` 查練習三段，`ov.py` 查版面有沒有超出）
 
-程式裡的路徑是 `/home/claude/...`，換地方執行要先改。`new/` 是預覽版，還沒取代正式主頁。
+程式裡的路徑是 `/home/claude/...`，換地方執行要先改。`new/` 為正式入口；舊版工具目錄保留於 `catalog.html`。修改前請讀根目錄 `DESIGN.md`。
