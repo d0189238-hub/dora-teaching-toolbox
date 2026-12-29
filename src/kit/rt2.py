@@ -7,6 +7,8 @@ css=sp2.css+'''
 .o1{fill:color-mix(in srgb,#f08a24 82%,#fff)}.w1{fill:color-mix(in srgb,#6fb3dc 62%,#fff)}.r1{fill:#dd6a58}.v1{fill:#fff}.k0{fill:var(--card);stroke:var(--ink);stroke-width:2}.cp{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
 .vf{display:inline-flex;flex-direction:column;align-items:center;font-size:.72em;margin:0 .15em;align-self:center;line-height:1.2}.vf>i{display:block;align-self:stretch;height:.09em;background:currentColor;margin:.12em 0;border-radius:9px}.vf>span{min-height:1.2em}.vf .cell{height:1.3em}
 #cho .vfr,#seec .vfr,#qop .vfr{font-size:.74em}
+@media(max-width:900px),(orientation:portrait){#see #seec button.right::after{width:.6em;height:.32em;right:4px;top:5px;border-width:0 0 3px 3px}}
+@media(orientation:landscape) and (max-height:600px){#lab.stage.on{min-height:calc(28rem + 64px);height:auto}#lab .rc{min-height:16rem}#lab .rp{height:auto}}
 .prg{width:100%;height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(6px,1.2cqh,12px)}.prg button{border:3px solid var(--ink);border-radius:14px 10px 16px 9px;background:var(--card);color:var(--ink);font:700 clamp(1.15rem,3.4vh,2rem) Huninn,"Noto Sans TC",sans-serif;padding:2px;min-height:58px;white-space:nowrap}.prg button.bk{background:repeating-linear-gradient(45deg,var(--t2) 0 12px,color-mix(in srgb,var(--t2) 78%,#fff) 12px 24px);color:transparent}.prg button.s{background:var(--mk)}.prg button.d{background:color-mix(in srgb,var(--ok) 20%,var(--card));border-color:var(--ok);opacity:.75}.prg button.n{background:color-mix(in srgb,var(--t3) 45%,var(--card))}.prg .vfr{font-size:.72em}
 .tms{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tms>div{border:2.5px solid var(--ink);border-radius:14px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:clamp(1.05rem,3vh,1.5rem)}.tms b{font-size:1.5em}.tms .cur{background:var(--mk)}.tms:has(>:only-child){grid-template-columns:1fr}
 @media(min-width:901px) and (orientation:landscape){#lbm,#prm{font-size:clamp(1.15rem,3.7vh,2.1rem);line-height:1.6}}
@@ -127,10 +129,22 @@ const life=m=>{if(m=='a'){const n=pick([2,4]),M=pick((n==2?[4,6,8,10,1]:[8,12,16
     wk:{h:'把長和寬的比化成最簡，看一不一樣。',k1:1,p:[`${rs(x,y)} = `,A(s1[0]),' : ',A(s1[1]),BR,`${rs(c,d)} = `,A(s2[0]),' : ',A(s2[1])],w:[`${x} 和 ${y} 一起除以最大公因數。`,`${x} 和 ${y} 一起除以最大公因數。`,`${c} 和 ${d} 一起除以最大公因數。`,`${c} 和 ${d} 一起除以最大公因數。`],s1:`原來的長和寬是 ${rs(...s1)}`,k2:1},say:{s:['放大以後，長和寬的 ',{a:'比'},' 要 ',{a:'一樣'},`，才不會變形，所以這張照片 `,{a:e?'不會變形':'會變形'},'。'],x:['和',e?'會變形':'不會變形']}})};
 /* ---------- 果汁實驗室 ---------- */
 const LB={j:2,w:3,t:null},LT=[['調出果汁和水的比是 2 : 3。',()=>LB.j*3==LB.w*2,[2,3]],['和小安的一樣濃，可是果汁要用 4 杯。',()=>LB.j==4&&LB.w==6,[2,3]],['果汁和水的比是 1 : 2，果汁用 3 杯。',()=>LB.j==3&&LB.w==6,[1,2]],['調出比值是 3/4 的果汁。',()=>LB.j*4==LB.w*3,0],['果汁和水的比是 1 : 3，一共 12 杯。',()=>LB.j==3&&LB.w==9,0],['小安用 3 : 2，調得比他的更濃。',()=>LB.j*2>LB.w*3,[3,2]],['和小安的一樣濃，水用 10 杯。',()=>LB.j==6&&LB.w==10,[3,5]]];
+function juiceHint(j,w,t){
+ const compare=(x,y)=>j*y===w*x?'比值相等。':j*y>w*x?'比目標濃。':'比目標淡。'
+ switch(t){
+ case 0:return compare(2,3)+'每 2 杯果汁配 3 杯水。'
+ case 1:return j!==4?'先把果汁調到 4 杯。':compare(2,3)+'果汁變成 2 倍，水也要變成 2 倍。'
+ case 2:return j!==3?'先把果汁調到 3 杯。':'水要是果汁的 2 倍。'
+ case 3:return compare(3,4)+'用果汁杯數除以水的杯數。'
+ case 4:return j+w!==12?'現在共 '+(j+w)+' 杯，先調到 12 杯。':'共 4 份，果汁占 1 份。'
+ case 5:return compare(3,2)+'試著只加果汁或只減水。'
+ case 6:return w!==10?'先把水調到 10 杯。':compare(3,5)+'水從 5 杯變成 10 杯，果汁要變成幾倍？'
+ }
+}
 const lab=()=>{if(LB.t==null){LB.t=SELF()?0:-1;if(SELF())LB.j=LB.w=1}const{j,w}=LB,T=LT[LB.t],[a,b]=Sm(j||1,w||1);setTL($('#lbp'));const rows=(n,y,c)=>Array.from({length:n},(_,i)=>`<g transform="translate(${16+i%5*(T&&T[2]?47:58)} ${y+Math.floor(i/5)*62}) scale(${T&&T[2]?.86:1})">${cup(0,0,c)}</g>`).join('');
   $('#lbp').innerHTML=sv(430,tx(16,22,`果汁 ${j} 杯`,'',28,'start')+rows(j,46,'o1')+tx(16,222,`水 ${w} 杯`,'',28,'start')+rows(w,246,'w1')+(T&&T[2]?tx(330,60,'小安的','',28)+jug(268,90,T[2][0],T[2][1],.78)+tx(326,300,rs(...T[2]),'',36)+tx(530,60,'你的','q',28)+jug(464,90,j,w,.78)+tx(522,300,rs(j,w),'q',36):jug(390,90,j,w,1.15)+tx(480,370,rs(j,w),'q',46)));
   $('#lbs').innerHTML=[['果汁','j','杯'],['水','w','杯']].map(([n,k])=>`<div class="rcd"><b>${n}</b><span class="sv">${LB[k]} 杯</span><span class="stp"><button class="btn" data-k="${k}" data-d="-1" aria-label="${n}少 1 杯">−</button><button class="btn" data-k="${k}" data-d="1" aria-label="${n}多 1 杯">＋</button></span></div>`).join('')+`<div class="rcd"><b>比</b><span class="sv">${NB(rs(j,w))}${gc(j,w)>1?NB(' = '+rs(a,b)):''}</span></div><div class="rcd"><b>比值</b><span class="sv">${b==1?a:fq(a,b)}</span></div>`;
-  $('#lbt').textContent=LB.t<0?'出任務':LT[LB.t+1]?'下一個任務':'從頭來';const ok=T&&T[1]();setMsg('#lbm',T?(ok?'任務完成！<br>':`任務 ${LB.t+1}：`)+KIT.ot(T[0]):b==1?`果汁是水的 ${a} 倍。按 ＋ 和 − 試試看。`:`果汁是水的 ${fq(a,b)} 倍。按 ＋ 和 − 試試看。`,ok?'yes':'')};
+  $('#lbt').textContent=LB.t<0?'出任務':LT[LB.t+1]?'下一個任務':'從頭來';const ok=T&&T[1]();setMsg('#lbm',T?(ok?'任務完成！<br>':`任務 ${LB.t+1}：`)+KIT.ot(T[0])+(ok?'':'<br>'+juiceHint(j,w,LB.t)):b==1?`果汁是水的 ${a} 倍。按 ＋ 和 − 試試看。`:`果汁是水的 ${fq(a,b)} 倍。按 ＋ 和 − 試試看。`,ok?'yes':'')};
 $('#lbs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;LB[k]=Math.max(1,Math.min(10,LB[k]+ +b.dataset.d));lab()};$('#lbt').onclick=()=>{LB.t=LT[LB.t+1]?LB.t+1:0;LB.j=LB.w=1;lab()};$('#lbz').onclick=()=>{LB.j=LB.w=1;lab()};
 /* ---------- 比的配對 ---------- */
 const PR={lv:1,tm:0,cur:0,sc:[0,0],c:[],op:[],n:0,lock:0};
@@ -193,7 +207,7 @@ sec='''
 <section id="lab" class="stage"><div class="rc"><div class="pn" id="lbp"></div></div><div class="rp"><div class="cds" id="lbs"></div><div class="msg" id="lbm"><span></span></div><div class="acts"><button class="btn" id="lbz">倒掉</button><button class="btn pri" id="lbt"></button></div></div></section>
 <section id="pair" class="stage"><div class="rc"><div class="prg" id="prg"></div></div><div class="rp"><div class="chips ct" id="prl"><button data-l="1">全部打開</button><button data-l="2">翻牌</button><button data-l="3">挑戰翻牌</button></div><div class="chips ct" id="prs"><button data-t="0">一起找</button><button data-t="1">分 2 組</button></div><div class="tms" id="prt"></div><div class="msg" id="prm"><span></span></div><div class="acts"><button class="btn pri" id="prn">換一副牌</button></div></div></section>'''
 C=sp2.C
-cg='<div><b>15 分鐘教學：相等的比與分一分</b><p>0 到 3 分：兩壺果汁都差 2 杯，先猜味道。<br>3 到 7 分：用相同水量比濃淡，說明為什麼不能只看相差多少。<br>7 到 12 分：用等份圖分一分，先找 1 份，再算題目要的量。<br>12 到 15 分：給學生一題，先自己畫圖，再說出分母或份數代表什麼。</p><small>看學生能不能指出比較的兩種量、能找出相差的份數、能用原比和題意檢查。如果不會，回到圖上對齊兩條；如果會，改變題目數字再解。</small></div><div><b>建議 6 節課</b><p>第 1 節：認識比、比值<br>第 2 節：相等的比，配果汁實驗室<br>第 3 節：最簡整數比，配比的配對<br>第 4 節：占全部、分一分<br>第 5 節：比濃淡、生活題<br>第 6 節：分組闖關</p><small>可以照班上的進度增減。「看一看」每一張都有老師提示。</small></div>'+sp2.cg[sp2.cg.index('<div><b>練習的三段</b>'):sp2.cg.index('<div><b>六年級 N-6-7')]+C('六年級 N-6-6','比與比值：異類量的比與同類量的比之比值的意義。理解相等的比中牽涉到的兩種倍數關係（比例思考的基礎）。解決比的應用問題。','認識比、比值、相等的比、最簡整數比、占全部、分一分、比濃淡、生活題')+'<div><b>學習表現</b><p>n-Ⅲ-9</p><small>「知道差多少」比較難，只放在練習，闖關不考。「放大照片」和六年級的放大、縮小有關，可以先教也可以跳過。食譜的份量是教學用的。</small></div>'
+cg='<div><b>15 分鐘教學：相等的比與分一分</b><p>0 到 3 分：兩壺果汁都差 2 杯，先猜味道。<br>3 到 7 分：用相同水量比濃淡，說明為什麼不能只看相差多少。<br>7 到 12 分：用等份圖分一分，先找 1 份，再算題目要的量。<br>12 到 15 分：給學生一題，先自己畫圖，再說出分母或份數代表什麼。</p><small>看學生能不能指出比較的兩種量、能找出相差的份數、能用原比和題意檢查。如果不會，回到圖上對齊兩條；如果會，改變題目數字再解。</small></div><div><b>建議 6 節課</b><p>第 1 節：認識比、比值<br>第 2 節：相等的比，配果汁實驗室<br>第 3 節：最簡整數比，配比的配對<br>第 4 節：占全部、分一分<br>第 5 節：比濃淡、生活題<br>第 6 節：分組闖關</p><small>可以照班上的進度增減。「看一看」每一張都有老師提示。</small></div>'+sp2.cg[sp2.cg.index('<div><b>練習的三段</b>'):sp2.cg.index('<div><b>六年級 N-6-7')]+C('六年級 N-6-6','比與比值：異類量的比與同類量的比之比值的意義。理解相等的比中牽涉到的兩種倍數關係（比例思考的基礎）。解決比的應用問題。','認識比、比值、相等的比、最簡整數比、占全部、分一分、比濃淡、生活題')+'<div><b>學習表現</b><p>n-Ⅲ-9</p><small>「知道差多少」比較難，可在「看一看」與「練習」操作，闖關不考。「放大照片」和六年級的放大、縮小有關，可以先教也可以跳過。食譜的份量是教學用的。</small></div>'
 icon='<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="var(--soft)"/><path d="M18 24h20l-2 20H20z" fill="#e79a4c"/><path d="M16 14h24l-3 30H19z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg>'
 if __name__=='__main__':
     build('/home/claude/proto/ratio.html','比與比值','比與比值','ratio','國小六年級數學互動教學網頁「比與比值」。用調果汁認識比、比值、相等的比、最簡整數比、部分和全部，再解生活題，可以切換老師上課和學生自學。',icon,'rtx-',[6],css,js,sec,cg)
