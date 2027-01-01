@@ -61,7 +61,20 @@ css='''
 .nw{outline:4px solid #c9432d;outline-offset:4px}.pr{display:flex;gap:8px;margin-top:auto;padding-top:6px}.pr i{font-style:normal;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2.5px solid #27405e;background:linear-gradient(0deg,#fff var(--p),#ffffff50 var(--p));font-size:1.05rem}
 #tl .uc>a{display:flex}#tl .no{display:none}#tl p{word-break:normal;text-wrap:pretty}
 .mec{margin:0 0 26px}.mec h2{font-size:1.6rem;margin:0 0 6px;display:inline;background:linear-gradient(transparent 55%,var(--mk) 55% 92%,transparent 92%)}.mec .chips{margin-top:12px}.mec .chips button{border:2.5px solid var(--ink);border-radius:14px 10px 16px 9px;padding:2px 14px;background:var(--card)}.mec ul{list-style:none;margin:12px 0;padding:0}.mec li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;border-bottom:1.5px solid var(--line);padding:7px 0;font-size:1.12rem}.st{color:var(--mute)}.st.y{color:var(--ok)}
-#fr{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:var(--bg)}#qrw{position:fixed;inset:0;background:#0f1c2ab8;z-index:70;display:grid;place-items:center;padding:16px}#qrw>div{background:#fff;color:#27405e;border-radius:14px;padding:24px;display:grid;gap:12px;justify-items:center;text-align:center;width:min(94vw,560px)}#qrw h2{margin:0;font-size:1.8rem}#qr{width:min(74vw,52vh);aspect-ratio:1;display:grid;place-items:center}#qr img,#qr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}#qrw .btn{background:#fff;border-color:#27405e;color:#27405e}#qru{word-break:break-all;font-size:.95rem}
+#fr{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:var(--bg)}#qrw{position:fixed;inset:0;background:#0f1c2ab8;z-index:70;display:grid;place-items:center;padding:16px}#qrw>div{background:#fff;color:#27405e;border-radius:14px;padding:24px;display:grid;gap:12px;justify-items:center;text-align:center;width:min(94vw,560px)}#qrw h2{margin:0;font-size:1.8rem}#qr{width:min(74vw,52vh);aspect-ratio:1;display:grid;place-items:center}#qr img,#qr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}#qrw .btn{background:#fff;border-color:#27405e;color:#27405e}#qru{word-break:break-all;font-size:.95rem;user-select:all;-webkit-user-select:all}
+#qrw{overflow:auto;align-items:safe center}
+#qrw>div{width:min(100%,560px);min-width:0;padding:16px;grid-template-columns:minmax(0,1fr)}
+#qr{width:min(100%,48vh,420px)}
+@media(min-width:600px) and (max-height:500px){
+  #qrw>div{width:min(100%,800px);grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center}
+  #qr{grid-column:1;grid-row:1/4;width:min(100%,70vh)}
+}
+.shareBtns,.finder{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.finder{margin:0 auto 12px;max-width:42rem}
+.finder input{flex:1 1 9rem;min-width:0;padding:6px 12px;border:1px solid var(--ac);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:max(16px,1rem)}
+.finder input::placeholder{color:inherit;opacity:.75}
+.finder input,.finder button,.shareBtns button{min-height:44px;min-width:44px}
+#matches{text-align:center;margin:0 0 12px}
 @media(min-width:901px) and (orientation:landscape){.wrap{padding-inline:32px}}
 @media(max-width:560px){.sheet{padding:16px 12px 22px}.cardz{grid-template-columns:1fr 1fr;gap:20px 12px}.uc>a{padding:20px 8px 14px}.uc .ico{width:70px;height:70px}.uc h2{font-size:1.3rem}.uc p{font-size:.92rem}.uc .no{left:9px}.qb{width:44px;height:44px;right:3px;top:3px}.mec li{grid-template-columns:minmax(0,1fr) auto}.mec li .btn{grid-column:1/-1}.seg.gr button{min-width:40px;padding:0 4px}}
 '''
@@ -80,10 +93,27 @@ const has=p=>!!p&&(Object.keys(p.see||{}).length+Object.keys(p.go||{}).length>0|
 function me(){const L=Object.keys(NEW).filter(u=>has(PG[u])),rest=Object.keys(NEW).filter(u=>!L.includes(u)),st=u=>`<button class="btn${L.length?'':' pri'}" data-go="${u}" data-h="see-${Object.keys(NEW[u].T)[0]}">從「${NEW[u].t}」開始</button>`;if(!L.length){$('#meb').innerHTML=`<div class="mec"><h2>還沒有紀錄</h2><p>用「學生自學」做一個單元，這裡就會記下來。</p><div class="acts">${rest.map(st).join('')}</div></div>`;return}
   const wk=L.flatMap(u=>Object.entries(PG[u].weak||{}).map(([k,n])=>{const[a,b]=k.split('.'),T=NEW[u].T[a];return T&&T[1][b]?[n,u,a,(L.length>1?NEW[u].t+' ':'')+T[0]+'：'+T[1][b]]:null}).filter(Boolean)).sort((a,b)=>b[0]-a[0]).slice(0,4);
   $('#meb').innerHTML=(wk.length?`<div class="mec"><h2>這些再練一下</h2><div class="chips">${wk.map(([,u,a,t])=>`<button data-go="${u}" data-h="go-${a}">${t}</button>`).join('')}</div></div>`:'')+L.map(u=>{const p=PG[u],T=NEW[u].T;return`<div class="mec"><h2>${NEW[u].t}</h2><ul>${Object.keys(T).map(k=>{const g=p.go[k];return`<li><span>${T[k][0]}</span><span class="st ${g&&g[0]>=.8*g[1]?'y':''}">${p.see[k]?'看過了':'還沒看'}，${g?g[2]?`練習會了 ${g[0]}／${g[1]} 種`:`練習最好 ${g[0]}／${g[1]}`:'還沒練習'}</span><button class="btn" data-go="${u}" data-h="${p.see[k]?'go':'see'}-${k}">${p.see[k]?'去練習':'去看看'}</button></li>`}).join('')}</ul><p class="nt">闖關最好成績：${p.quiz?`${p.quiz[0]}／${p.quiz[1]}`:'還沒玩'}</p></div>`}).join('')+(rest.length?`<div class="acts">${rest.map(st).join('')}</div>`:'')+'<p class="nt">紀錄只存在這台裝置，不用填名字。</p><button class="btn" id="clr">清除紀錄</button>';let sure=false;$('#clr').onclick=e=>{if(!sure){sure=true;e.target.textContent='真的要清除嗎？再按一次';return}PG={};all.set('prog','{}');me()}}
+const field=$('#findUnit');
+function filterUnits(){
+  const term=field.value.trim().normalize('NFKC').toLowerCase();
+  let count=0;
+  byG(G).forEach((unit,i)=>{
+    const match=[unit.t,...unit.gr[G]].some(t=>t.normalize('NFKC').toLowerCase().includes(term));
+    $('#ul').children[i].hidden=!match;
+    if(match)count++;
+  });
+  $('#matches').hidden=!term;
+  $('#matches').textContent=count?'找到 '+count+' 項教具':'本年級找不到，請換個關鍵字或切換年級。';
+}
+field.oninput=filterUnits;
+field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){filterUnits();field.blur()}};
+$('#clearUnit').onclick=()=>{field.value='';filterUnits();field.focus()};
 const HS=[];let hv=null;
 function show(){const h=location.hash.slice(1),v=/^g[1-6]$/.test(h)?'grade':h=='tools'?'tools':h=='me'?'me':'home';if(v=='grade'){G=+h[1];all.set('gr',G)}['home','grade','tools','me'].forEach(x=>$('#'+x).hidden=x!=v);$('#nav2').hidden=v=='home';if(hv!==h){if(hv!=null){if(HS[HS.length-1]===h)HS.pop();else HS.push(hv)}hv=h}body.classList.toggle('athome',v=='home');$('#tip').textContent=MODE=='self'?'先選年級，一步一步學':'先選年級，開始上課';$('#gsel').hidden=v!='grade';$('#gt').textContent={home:'',grade:`${CN[G-1]}年級數學`,tools:'班級工具',me:'我的進度'}[v];$('#mdt').hidden=v!='grade';$('#mdt').textContent=MODE=='self'?'學生自學':'老師上課';
   press('#who button',b=>b.dataset.m==MODE);press('#mds button',b=>b.dataset.m==MODE);press('#gsel button',b=>b.dataset.g==G);root.dataset.mode=MODE;
-  $('#ul').innerHTML=byG(G).map(card).join('');{const n=byG(G).filter(u=>u.nw).map(u=>`「${u.t}」`).join('');$('#gn2').textContent=n?`有紅框的${n}使用筆記本版面，其他開啟原有互動教具。`:'此年級可使用原有互動教具。'}$('#gn').textContent=MODE=='self'?'照號碼一個一個學。':'號碼是建議順序，可以照課本調整。';if(v=='me')me();zy();scrollTo(0,0)}
+  if(field.dataset.grade!==String(G)||v!=='grade')field.value='';
+  field.dataset.grade=G;
+  $('#ul').innerHTML=byG(G).map(card).join('');filterUnits();{const n=byG(G).filter(u=>u.nw).map(u=>`「${u.t}」`).join('');$('#gn2').textContent=n?`有紅框的${n}使用筆記本版面，其他開啟原有互動教具。`:'此年級可使用原有互動教具。'}$('#gn').textContent=MODE=='self'?'照號碼一個一個學。':'號碼是建議順序，可以照課本調整。';if(v=='me')me();zy();scrollTo(0,0)}
 const zy=()=>{const s=all.get('hzy'),v=s==null?G<=2&&!$('#grade').hidden:s=='1';body.classList.toggle('nozy',!v);root.classList.toggle('zy',v);$('#zyb').setAttribute('aria-pressed',v)};
 const setM=m=>{MODE=m;all.set('mode',m);show()};
 $('#back2').onclick=()=>{location.hash=HS.length?HS[HS.length-1]:''};
@@ -95,8 +125,30 @@ document.addEventListener('pointerdown',e=>{if($('#set').open&&!e.target.closest
 const open=(id,h)=>{const f=document.createElement('iframe');f.id='fr';f.title='單元';f.name='dora:'+MODE;f.src=id+'.html'+(h?'#'+h:'');$('#fr').replaceWith(f);f.focus();body.style.overflow='hidden'};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-open],[data-go]');if(a){e.preventDefault();open(a.dataset.open||a.dataset.go,a.dataset.h);return}const q=e.target.closest('[data-qr]');if(q)qr(q.dataset.qr)});
 addEventListener('message',e=>{if(e.source!==$('#fr').contentWindow)return;const d=e.data||{};if(d.dora=='home'||d.dora=='top'){$('#fr').remove();{const x=document.createElement('iframe');x.id='fr';x.hidden=true;body.append(x)}body.style.overflow='';if(d.dora=='top')location.hash='';else if(!/^#(g[1-6]|me)$/.test(location.hash))location.hash='g6';show()}else if(d.dora=='mode')MODE=d.m=='self'?'self':'class';else if(d.dora=='prog'&&NEW[d.id]&&d.p){PG[d.id]=d.p;all.set('prog',JSON.stringify(PG))}});
-function qr(id){const x=UNITS.find(z=>z.id==id),u=x.nw?LIVE+'new/'+id+'.html?m=self':LIVE+id+'/';$('#qrw').hidden=false;$('#qrt').textContent=x.t;$('#qru').textContent=u;$('#qr').textContent='';try{new QRCode($('#qr'),{text:u,width:512,height:512,colorDark:'#22302A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(er){$('#qr').textContent='QR 暫時出不來，請用下面的網址。'}$('#qrx').focus()}
-$('#qrx').onclick=()=>$('#qrw').hidden=true;$('#qrw').onclick=e=>{if(e.target.id=='qrw')$('#qrw').hidden=true};
+function qr(id){const x=UNITS.find(z=>z.id==id),u=x.nw?LIVE+'new/'+id+'.html?m=self':LIVE+id+'/';$('#copyLink').textContent='複製連結';$('#qrw').hidden=false;$('main').inert=true;$('header').inert=true;qrButton=document.querySelector('[data-qr="'+id+'"]');$('#qrt').textContent=x.t;$('#qru').textContent=u;$('#qr').textContent='';try{new QRCode($('#qr'),{text:u,width:512,height:512,colorDark:'#22302A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(er){$('#qr').textContent='QR 暫時出不來，請用下面的網址。'}$('#qrx').focus()}
+let qrButton;
+function closeQR(){
+  $('#qrw').hidden=true;$('main').inert=false;$('header').inert=false;
+  qrButton?.focus();
+}
+$('#qrx').onclick=closeQR;
+$('#qrw').onclick=e=>{if(e.target.id==='qrw')closeQR()};
+$('#qrw').onkeydown=e=>{
+  if(e.key==='Escape')closeQR();
+  if(e.key==='Tab'){e.preventDefault();$(e.target.id==='qrx'?'#copyLink':'#qrx').focus()}
+};
+$('#copyLink').onclick=async()=>{
+  const link=$('#qru'),url=link.textContent;
+  try{
+    await navigator.clipboard.writeText(url);
+    if(url===link.textContent)$('#copyLink').textContent='已複製';
+  }catch{
+    if($('#qrw').hidden||url!==link.textContent)return;
+    const range=document.createRange();range.selectNodeContents(link);
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(range);
+    $('#copyLink').textContent='請手動複製網址';
+  }
+};
 $('#tl').innerHTML=TOOLS.map(x=>`<li class="uc"><a href="${x.u}" target="_blank" rel="noopener">${ico(x)}<h2>${x.t}</h2><p>${x.d}</p></a></li>`).join('');
 addEventListener('hashchange',show);fs(all.get('hfs')||'m');th(all.get('hth')||'light');show();
 '''
@@ -117,13 +169,13 @@ s=f'''<!DOCTYPE html>
 <details class="set" id="set"><summary>設定</summary><div class="setp"><div><span>模式</span><div class="seg" id="mds" role="group" aria-label="模式"><button data-m="class">老師上課</button><button data-m="self">學生自學</button></div></div><div><span>字級</span><div class="seg" id="fsz" role="group" aria-label="字級"><button data-fs="s">小</button><button data-fs="m">中</button><button data-fs="l">大</button><button data-fs="xl">特大</button></div></div><div><span>畫面</span><button class="tbtn" id="zyb">注音</button><button class="tbtn" id="thb">深色</button></div></div></details></div></header>
 <main class="wrap">
 <section class="view" id="home">{BG}<div class="hd"><h1>Dora<br>教學百寶箱</h1></div><div class="hr"><button class="hb" onclick="location.hash='me'">我的進度</button><button class="hb" onclick="location.hash='tools'">班級工具</button><a class="hb catalog-link" href="../catalog.html">全部教具</a></div>{SCH}<div class="who" id="who" role="group" aria-label="誰要用"><button data-m="class"><span>老師上課</span></button><button data-m="self"><span>學生自學</span></button></div><p class="tip" id="tip"></p></section>
-<section class="view sheet" id="grade" hidden><p class="nt gn"><span id="gn"></span><span id="gn2"></span></p><ol class="cardz" id="ul"></ol></section>
+<section class="view sheet" id="grade" hidden><p class="nt gn"><span id="gn"></span><span id="gn2"></span></p><div class="finder" role="search"><input id="findUnit" type="search" aria-label="搜尋本年級教具或活動" placeholder="搜尋教具或活動" enterkeyhint="search"><button class="btn" id="clearUnit">清除</button></div><p id="matches" role="status" hidden></p><ol class="cardz" id="ul"></ol></section>
 <section class="view sheet" id="tools" hidden><ul class="cardz" id="tl"></ul></section>
 <section class="view sheet" id="me" hidden><div id="meb"></div></section>
 </main>
 <footer><span style="display:block;font-family:'Noto Sans TC',sans-serif!important;font-size:.875rem;line-height:1.6;letter-spacing:normal;text-wrap:balance">© 2026 Dora 製作｜歡迎教學使用，請勿改作、轉載或商用</span></footer>
 <iframe id="fr" title="單元" hidden></iframe>
-<div id="qrw" hidden><div role="dialog" aria-modal="true" aria-labelledby="qrt"><h2 id="qrt"></h2><div id="qr"></div><span id="qru"></span><button class="btn" id="qrx">關閉</button></div></div>
+<div id="qrw" hidden><div role="dialog" aria-modal="true" aria-labelledby="qrt"><h2 id="qrt"></h2><div id="qr"></div><span id="qru"></span><div class="shareBtns"><button class="btn" id="copyLink" aria-live="polite">複製連結</button><button class="btn" id="qrx">關閉</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {{
